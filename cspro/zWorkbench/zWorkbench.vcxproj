@@ -22,15 +22,33 @@
     <ClCompile Include="StdAfx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="WorkbenchDoc.cpp" />
     <ClCompile Include="zWorkbench.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h" />
     <ClInclude Include="StdAfx.h" />
+    <ClInclude Include="WorkbenchDoc.h" />
     <ClInclude Include="zWorkbench.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="zWorkbench.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\frame.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\zDesignerF\zDesignerF.vcxproj">
+      <Project>{5a7c4b2c-3c72-4c23-994f-bc647ab0a882}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zToolsO\zToolsO.vcxproj">
+      <Project>{fb0e28ec-927d-41d0-996c-01c21a7a346b}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zUtilO\zUtilO.vcxproj">
+      <Project>{9b29cb57-8263-4e12-8908-cc9641fdf0dc}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

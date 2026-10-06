@@ -18,6 +18,9 @@
     <ClCompile Include="StdAfx.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="WorkbenchDoc.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="zWorkbench.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -29,6 +32,9 @@
     <ClInclude Include="StdAfx.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="WorkbenchDoc.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="zWorkbench.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -37,5 +43,10 @@
     <ResourceCompile Include="zWorkbench.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\frame.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
 </Project>

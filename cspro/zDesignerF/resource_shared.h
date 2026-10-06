@@ -3,6 +3,7 @@
 #define IDR_FORM_FRAME                  9005
 #define IDR_ORDER_FRAME                 9006
 #define IDR_TABLE_FRAME                 9007
+#define IDR_WORKBENCH_FRAME             9008
 #define ID_CHANGE_LANGUAGE              44509
 #define ID_CODE_PATH_ADJUSTER           44510
 #define ID_CODE_STRING_ENCODER          44511
