@@ -2,7 +2,7 @@
   "notes": [
     "Some projects share resource IDs in a resource_shared.h file.",
     "Some resource IDs need to be ordered so that ON_COMMAND_RANGE works properly",
-    "Information about message IDs is in: zUtilO/UWM.h (messages start with WM_APP [32768])"
+    "Information about message IDs is in: zUtilO/UWMRanges.h (messages start with WM_APP [32768])"
   ],
   "codeRoot": [
     "../../build-tools",
@@ -121,6 +121,11 @@
       "resource": 20201,
       "command": 50101,
       "control": 20300
+    },
+    "zWorkbench": {
+      "resource": 20401,
+      "command": 50201,
+      "control": 20500
     }
   },
   "orderedRanges": {

@@ -236,6 +236,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TestEngine", "tests\TestEng
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "zDocument", "zDocument\zDocument.vcxproj", "{C50FA4AD-7AF7-408B-B798-E8F01925B0CA}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "zWorkbench", "zWorkbench\zWorkbench.vcxproj", "{30D618BE-5A1C-45B5-A9F9-B4C86F743E21}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Win32 = Debug|Win32
@@ -1100,6 +1102,14 @@ Global
 		{C50FA4AD-7AF7-408B-B798-E8F01925B0CA}.Release|Win32.Build.0 = Release|Win32
 		{C50FA4AD-7AF7-408B-B798-E8F01925B0CA}.Release|x64.ActiveCfg = Release|x64
 		{C50FA4AD-7AF7-408B-B798-E8F01925B0CA}.Release|x64.Build.0 = Release|x64
+		{30D618BE-5A1C-45B5-A9F9-B4C86F743E21}.Debug|Win32.ActiveCfg = Debug|Win32
+		{30D618BE-5A1C-45B5-A9F9-B4C86F743E21}.Debug|Win32.Build.0 = Debug|Win32
+		{30D618BE-5A1C-45B5-A9F9-B4C86F743E21}.Debug|x64.ActiveCfg = Debug|x64
+		{30D618BE-5A1C-45B5-A9F9-B4C86F743E21}.Debug|x64.Build.0 = Debug|x64
+		{30D618BE-5A1C-45B5-A9F9-B4C86F743E21}.Release|Win32.ActiveCfg = Release|Win32
+		{30D618BE-5A1C-45B5-A9F9-B4C86F743E21}.Release|Win32.Build.0 = Release|Win32
+		{30D618BE-5A1C-45B5-A9F9-B4C86F743E21}.Release|x64.ActiveCfg = Release|x64
+		{30D618BE-5A1C-45B5-A9F9-B4C86F743E21}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
