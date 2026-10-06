@@ -51,6 +51,7 @@ BEGIN_MESSAGE_MAP(CCSProApp, CWinApp)
     ON_COMMAND(ID_FILE_MANAGE_FILES, OnManageFiles)
     ON_UPDATE_COMMAND_UI(ID_FILE_MANAGE_FILES, OnUpdateIsApplicationOpen)
     ON_COMMAND(ID_FILE_MANAGE_CREDENTIALS, OnManageCredentials)
+    ON_COMMAND(ID_TOOLS_WORKBENCH, OnOpenWorkbench)
     ON_COMMAND(ID_VIEW_ONKEY_CHAR_MAP, OnOnKeyCharacterMap)
     ON_COMMAND(ID_VIEW_COMMONSTORE, OnCommonStore)
     ON_COMMAND(ID_CHANGE_TAB, OnChangeTab) // 20100406
@@ -72,7 +73,10 @@ BEGIN_MESSAGE_MAP(CCSProApp, CWinApp)
 
     ON_COMMAND_RANGE(ID_VIEW_LISTING, ID_VIEW_LISTING, OnRunTool)
     ON_COMMAND_RANGE(ID_TOOLS_DATAMANAGER, ID_TOOLS_TEXTCONVERTER, OnRunTool)
-    ON_UPDATE_COMMAND_UI_RANGE(ID_TOOLS_DATAMANAGER, ID_TOOLS_TEXTCONVERTER, OnUpdateTool)
+    // ID_TOOLS_DATAMANAGER is listed separately so that ID_TOOLS_WORKBENCH
+    // is not included in the range, as it is not a traditional tool
+    ON_UPDATE_COMMAND_UI_RANGE(ID_TOOLS_DATAMANAGER, ID_TOOLS_DATAMANAGER, OnUpdateTool)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_TOOLS_TEXTVIEW, ID_TOOLS_TEXTCONVERTER, OnUpdateTool)
     ON_COMMAND(ID_TOOLS_VERSION_SHIFTER, OnToolsVersionShifter)
     ON_UPDATE_COMMAND_UI(ID_TOOLS_VERSION_SHIFTER, OnToolsVersionShifter)
 
@@ -3211,6 +3215,12 @@ void CCSProApp::OnManageCredentials()
 {
     ManageCredentialsDlg manage_credentials_dlg;
     manage_credentials_dlg.DoModal();
+}
+
+
+void CCSProApp::OnOpenWorkbench()
+{
+    // WB_TODO
 }
 
 

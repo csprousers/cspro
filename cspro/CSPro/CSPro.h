@@ -103,6 +103,8 @@ protected:
 
     afx_msg void OnManageCredentials();
 
+    afx_msg void OnOpenWorkbench();
+
     // Save As
 private:
     bool SaveAsDictionary(CDDDoc* pDictDoc);

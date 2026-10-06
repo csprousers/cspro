@@ -451,6 +451,7 @@
     "zDesignerF": [
       [
         "ID_TOOLS_DATAMANAGER",
+        "ID_TOOLS_WORKBENCH",
         "ID_TOOLS_TEXTVIEW",
         "ID_TOOLS_TABLEVIEW",
         "ID_TOOLS_FREQ",
