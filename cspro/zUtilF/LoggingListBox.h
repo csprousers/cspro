@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zUtilF/zUtilF.h>
 #include <mutex>
@@ -16,7 +16,7 @@ class CLASS_DECL_ZUTILF LoggingListBox : public CListBox
 {
 public:
     LoggingListBox();
-    virtual ~LoggingListBox() { }
+    virtual ~LoggingListBox() = default;
 
     BOOL Create(DWORD dwStyle, const RECT& rect, CWnd* pParentWnd, UINT nID) override;
 

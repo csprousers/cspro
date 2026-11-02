@@ -51,6 +51,7 @@
     <ClCompile Include="QuestionnaireView.cpp" />
     <ClCompile Include="ReportPropertiesPageDlg.cpp" />
     <ClCompile Include="ResourcePropertiesPageDlg.cpp" />
+    <ClCompile Include="RuntimeResultsView.cpp" />
     <ClCompile Include="StdAfx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
@@ -102,6 +103,7 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="ResourcePropertiesPageDlg.h" />
     <ClInclude Include="resource_shared.h" />
+    <ClInclude Include="RuntimeResultsView.h" />
     <ClInclude Include="StdAfx.h" />
     <ClInclude Include="StringEncoderDlg.h" />
     <ClInclude Include="TableSpecPropertiesPageDlg.h" />

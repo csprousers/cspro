@@ -8,8 +8,6 @@
 // MessageEditView
 //
 // This view is for editing message files as part of a DesignerDoc.
-//
-// The view is hosted in a tab page, MessageEditTabViewPage.
 // --------------------------------------------------------------------------
 
 class CLASS_DECL_ZDESIGNERF MessageEditView : public LogicView

@@ -2,6 +2,7 @@
 #include "LogicDialogBar.h"
 #include "CompilerOutputView.h"
 #include "MessageEditView.h"
+#include "RuntimeResultsView.h"
 #include <zUtilO/WindowFocusMgr.h>
 #include <afxtabctrl.h>
 
@@ -13,6 +14,7 @@
 namespace
 {
     constexpr const wchar_t* CompilerOutputTabText = L"Compiler Output";
+    constexpr const wchar_t* RuntimeResultsTabText = L"Runtime Results";
     constexpr const wchar_t* MessagesTabText       = L"Messages";
 
     constexpr size_t CompilerOutputTabIndex = 0;
@@ -44,10 +46,14 @@ LogicDialogBar::~LogicDialogBar()
 }
 
 
-bool LogicDialogBar::CreateAndDock(CFrameWnd* const frame_wnd, CDocument* const doc)
+bool LogicDialogBar::CreateAndDock(CFrameWnd* const frame_wnd, CDocument* const doc,
+                                   const bool use_runtime_results)
 {
     ASSERT(doc != nullptr);
     m_doc = doc;
+
+    if( use_runtime_results )
+        m_runtimeResultsView.emplace(nullptr);
 
     if( !Create(frame_wnd, IDD_LOGIC_BAR, CBRS_BOTTOM, static_cast<UINT>(-1)) )
         return false;
@@ -110,6 +116,13 @@ int LogicDialogBar::OnCreate(LPCREATESTRUCT lpCreateStruct)
         ASSERT(tab_index == CompilerOutputTabIndex);
 
         if( !create_tabbed_window(m_compilerOutputView, CompilerOutputTabText, IDC_COMPILER_OUTPUT_TAB) )
+            return -1;
+    }
+
+    // potentially create the runtime results window
+    if( m_runtimeResultsView.has_value() )
+    {
+        if( !create_tabbed_window(*m_runtimeResultsView, RuntimeResultsTabText, IDC_RUNTIME_RESULTS_TAB) )
             return -1;
     }
 

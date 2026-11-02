@@ -66,17 +66,18 @@
 #define IDC_RELATIVE_TO_PATH            9543
 #define IDC_REMOVE_FILE                 9544
 #define IDC_RESOURCE_FILES              9545
-#define IDC_SPECIAL_OUTPUT              9546
-#define IDC_SPLIT_NEWLINES              9547
-#define IDC_STRING_TEXT                 9548
-#define IDC_STRING_LOGIC                9549
-#define IDC_STRING_JSON                 9550
-#define IDC_STRING_PERCENT_ENCODING     9551
-#define IDC_TEXT                        9552
-#define IDC_TYPE                        9553
-#define IDC_USE_FORWARD_SLASHES         9554
-#define IDC_USE_VERBATIM_STRING_LITERALS 9555
-#define IDC_WORKING                     9556
+#define IDC_RUNTIME_RESULTS_TAB         9546
+#define IDC_SPECIAL_OUTPUT              9547
+#define IDC_SPLIT_NEWLINES              9548
+#define IDC_STRING_TEXT                 9549
+#define IDC_STRING_LOGIC                9550
+#define IDC_STRING_JSON                 9551
+#define IDC_STRING_PERCENT_ENCODING     9552
+#define IDC_TEXT                        9553
+#define IDC_TYPE                        9554
+#define IDC_USE_FORWARD_SLASHES         9555
+#define IDC_USE_VERBATIM_STRING_LITERALS 9556
+#define IDC_WORKING                     9557
 #define ID_ADD_CODE                     44501
 #define ID_ADD_DICTIONARY_EXTERNAL      44502
 #define ID_ADD_DICTIONARY_WORKING       44503
@@ -92,7 +93,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        9024
 #define _APS_NEXT_COMMAND_VALUE         44571
-#define _APS_NEXT_CONTROL_VALUE         9557
+#define _APS_NEXT_CONTROL_VALUE         9558
 #define _APS_NEXT_SYMED_VALUE           9024
 #endif
 #endif

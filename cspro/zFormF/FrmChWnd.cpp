@@ -207,7 +207,7 @@ BOOL CFormChildWnd::Create(LPCTSTR lpszClassName, LPCTSTR lpszWindowName, DWORD 
     EnableDocking(CBRS_ALIGN_ANY);
 
     // create the compiler output and messages tabs
-    if( !m_logicDlgBar.CreateAndDock(this, pContext->m_pCurrentDoc) )
+    if( !m_logicDlgBar.CreateAndDock(this, pContext->m_pCurrentDoc, false) )
         return FALSE;
 
     m_logicDlgBar.ShowWindow(SW_HIDE);
