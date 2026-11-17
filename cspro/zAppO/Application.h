@@ -23,7 +23,7 @@ class CTabSet;
 namespace JsonSpecFile { class ReaderMessageLogger; }
 
 
-enum class EngineAppType : int { Invalid = -1, Entry = 1, Tabulation, Batch };
+enum class EngineAppType : int { Invalid = -1, Entry = 1, Tabulation, Batch, Script };
 ZAPPO_API const char* ToString(EngineAppType application_type);
 
 enum class CaseTreeType : int { Never = -1, MobileOnly, DesktopOnly, Always };

@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "AppFileType.h"
 
 
@@ -32,6 +32,7 @@ const char* ToString(const AppFileType app_file_type)
     {
         case AppFileType::ApplicationBatch:      return "Batch Edit Application";
         case AppFileType::ApplicationEntry:      return "Data Entry Application";
+        case AppFileType::ApplicationScript:     return "Script Application";
         case AppFileType::ApplicationTabulation: return "Tabulation Application";
         case AppFileType::Dictionary:            return "Dictionary";
         case AppFileType::Form:                  return "Form";
