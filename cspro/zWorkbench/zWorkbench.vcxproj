@@ -22,12 +22,14 @@
     <ClCompile Include="StdAfx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="WorkbenchChildWnd.cpp" />
     <ClCompile Include="WorkbenchDoc.cpp" />
     <ClCompile Include="zWorkbench.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h" />
     <ClInclude Include="StdAfx.h" />
+    <ClInclude Include="WorkbenchChildWnd.h" />
     <ClInclude Include="WorkbenchDoc.h" />
     <ClInclude Include="zWorkbench.h" />
   </ItemGroup>
@@ -42,12 +44,21 @@
       <Project>{5a7c4b2c-3c72-4c23-994f-bc647ab0a882}</Project>
       <Private>false</Private>
     </ProjectReference>
+    <ProjectReference Include="..\zEditO\zEditO.vcxproj">
+      <Project>{adef6fc1-00ee-4f3a-84dd-43ee2f108bb0}</Project>
+      <Private>false</Private>
+    </ProjectReference>
     <ProjectReference Include="..\zToolsO\zToolsO.vcxproj">
       <Project>{fb0e28ec-927d-41d0-996c-01c21a7a346b}</Project>
       <Private>false</Private>
     </ProjectReference>
     <ProjectReference Include="..\zUtilO\zUtilO.vcxproj">
       <Project>{9b29cb57-8263-4e12-8908-cc9641fdf0dc}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zUToolO\zUToolO.vcxproj">
+      <Project>{28f15179-5b3d-4a06-a076-2774611ca534}</Project>
+      <Private>false</Private>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

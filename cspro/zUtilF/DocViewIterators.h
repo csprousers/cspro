@@ -11,6 +11,9 @@ ViewType* GetFirstView(CDocument& doc);
 template<typename ViewType = CView>
 ViewType* GetFirstView(CDocument* doc);
 
+template<typename FrameType = CFrameWnd>
+FrameType* GetParentFrame(CDocument& doc);
+
 
 // --------------------------------------------------------------------------
 // With... functions
@@ -75,6 +78,16 @@ ViewType* GetFirstView(CDocument* const doc)
 }
 
 
+template<typename FrameType/* = CFrameWnd*/>
+FrameType* GetParentFrame(CDocument& doc)
+{
+    CView* const view = GetFirstView(doc);
+
+    return ( view != nullptr ) ? assert_nullable_cast<FrameType*>(view->GetParentFrame())
+                               : nullptr;
+}
+
+
 template<typename ViewType/* = CView*/, typename CF>
 void WithFirstView(CDocument& doc, const CF& callback_function)
 {
@@ -88,17 +101,7 @@ void WithFirstView(CDocument& doc, const CF& callback_function)
 template<typename CF>
 void WithParentFrame(CDocument& doc, const CF& callback_function)
 {
-    POSITION view_pos = doc.GetFirstViewPosition();
-
-    if( view_pos == nullptr )
-        return;
-
-    CView* const view = doc.GetNextView(view_pos);
-
-    if( view == nullptr )
-        return;
-
-    CFrameWnd* const frame_wnd = view->GetParentFrame();
+    CFrameWnd* const frame_wnd = GetParentFrame(doc);
 
     if( frame_wnd != nullptr )
         callback_function(*frame_wnd);

@@ -12,6 +12,7 @@
 #include "StartDlg.h"
 #include "VersionShifterDlg.h"
 #include <zUtilO/ArrUtil.h>
+#include <zUtilO/FileFreeDocManager.h>
 #include <zUtilO/FileUtil.h>
 #include <zUtilO/TreeCtrlHelpers.h>
 #include <zUtilO/WindowFocusMgr.h>
@@ -19,11 +20,12 @@
 #include <zUtilF/ManageCredentialsDlg.h>
 #include <zUtilF/resource_shared.h>
 #include <zListingO/Lister.h>
+#include <zNetwork/SyncLog.h>
 #include <zDesignerF/ManageFilesDlg.h>
 #include <zDictF/Ddgview.h>
 #include <zTableF/TabView.h>
 #include <zTableF/TabChWnd.h>
-#include <zNetwork/SyncLog.h>
+#include <zWorkbench/WorkbenchChildWnd.h>
 #include <afxvisualmanageroffice2007.h>
 #include <../src/mfc/afximpl.h>
 
@@ -111,9 +113,12 @@ CCSProApp theApp;
 // CCSProApp construction
 
 CCSProApp::CCSProApp()
-    :   m_pWindowFocusMgr(nullptr),
+    :   m_pSessionDoc(nullptr),
+        m_pAplTemplate(nullptr),
+        m_workbenchTemplate(nullptr),
+        m_pWindowFocusMgr(nullptr),
+        m_hIcon(nullptr),
         m_bFileNew(false)
-
 {
     InitializeCSProEnvironment();
 
@@ -272,6 +277,16 @@ BOOL CCSProApp::InitInstance()
             RUNTIME_CLASS(CChildFrame), // custom MDI child frame
             RUNTIME_CLASS(CCSProView));
     AddDocTemplate(m_pAplTemplate);
+
+    // template for the Logic Workbench
+    m_workbenchTemplate = new CMultiDocTemplate(
+        IDR_WORKBENCH_FRAME,
+        RUNTIME_CLASS(WorkbenchDoc),
+        RUNTIME_CLASS(WorkbenchChildWnd),
+        RUNTIME_CLASS(LogicView)
+    );
+    AddDocTemplate(m_workbenchTemplate);
+
 
     // create main MDI Frame window
     CMainFrame* pMainFrame = new CMainFrame;
@@ -3218,7 +3233,20 @@ void CCSProApp::OnManageCredentials()
 
 void CCSProApp::OnOpenWorkbench()
 {
-    // WB_TODO
+    ASSERT(m_workbenchTemplate != nullptr);
+
+    // only one logic workbench will be be open at any given time
+    if( FileFreeDocManager::FindAndActivateOpenDocumentOfType(m_workbenchTemplate) != nullptr )
+        return;
+
+    // create a new logic workbench session
+    CDocument* const doc = m_workbenchTemplate->OpenDocumentFile(nullptr);
+
+    if( doc == nullptr )
+        return;
+
+    // SetInitialViews will show the frame maximized
+    SetInitialViews(doc);
 }
 
 

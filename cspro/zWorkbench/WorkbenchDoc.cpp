@@ -1,6 +1,8 @@
 #include "StdAfx.h"
 #include "WorkbenchDoc.h"
+#include "WorkbenchChildWnd.h"
 #include <zUtilO/TextSourceEditable.h>
+#include <zUtilF/DocViewIterators.h>
 
 
 namespace
@@ -13,7 +15,12 @@ namespace
 IMPLEMENT_DYNCREATE(WorkbenchDoc, CDocument)
 
 
-WorkbenchDoc::WorkbenchDoc() = default;
+WorkbenchDoc::WorkbenchDoc()
+    :   m_workbenchChildWnd(nullptr)
+{
+}
+
+
 WorkbenchDoc::~WorkbenchDoc() = default;
 
 
@@ -64,4 +71,19 @@ std::shared_ptr<TextSourceEditable> WorkbenchDoc::GetMessageTextSource()
     }
 
     return m_messageTextSource;
+}
+
+
+WorkbenchChildWnd* WorkbenchDoc::GetWorkbenchChildWnd()
+{
+    if( m_workbenchChildWnd == nullptr )
+        m_workbenchChildWnd = GetParentFrame<WorkbenchChildWnd>(*this);
+
+    return m_workbenchChildWnd;
+}
+
+
+ApplicationChildWnd* WorkbenchDoc::GetApplicationChildWnd()
+{
+    return GetWorkbenchChildWnd();
 }
