@@ -99,14 +99,8 @@ void WorkbenchChildWnd::OnViewCode(const UINT nID)
     const bool is_logic = ( nID == ID_VIEW_CSPRO_LOGIC );
     ASSERT(is_logic || nID == ID_VIEW_JAVASCRIPT);
 
-    WorkbenchProperties& properties = GetWorkbenchDoc().GetProperties();
-
-    if( is_logic == properties.IsViewingLogic() )
-        return;
-
-    properties.SetViewingLogic(is_logic);
-
-    GetWorkbenchLogicView().PostMessage(UWM::Workbench::RefreshCode);
+    WorkbenchLogicView& workbench_logic_view = GetWorkbenchLogicView();
+    workbench_logic_view.SetViewingLogic(is_logic);
 }
 
 
@@ -115,8 +109,8 @@ void WorkbenchChildWnd::OnUpdateViewCode(CCmdUI* const pCmdUI)
     const bool is_logic = ( pCmdUI->m_nID == ID_VIEW_CSPRO_LOGIC );
     ASSERT(is_logic || pCmdUI->m_nID == ID_VIEW_JAVASCRIPT);
 
-    const WorkbenchProperties& properties = GetWorkbenchDoc().GetProperties();
-    pCmdUI->SetCheck(( is_logic == properties.IsViewingLogic() ));
+    const WorkbenchLogicView& workbench_logic_view = GetWorkbenchLogicView();
+    pCmdUI->SetCheck(( is_logic == workbench_logic_view.IsViewingLogic() ));
 }
 
 
@@ -130,7 +124,7 @@ void WorkbenchChildWnd::OnRun()
 {
     // save the files before running
     WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
-    workbench_doc.SaveFiles();
+    workbench_doc.SaveTextSources();
 
     AfxMessageBox(L"WB_TODO OnRun");
 }

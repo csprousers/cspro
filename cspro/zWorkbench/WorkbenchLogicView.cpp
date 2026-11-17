@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "WorkbenchLogicView.h"
+#include <zToolsO/WinSettings.h>
 #include <zDesignerF/OnUpdateHints.h>
 
 
@@ -9,6 +10,12 @@ IMPLEMENT_DYNCREATE(WorkbenchLogicView, LogicView)
 BEGIN_MESSAGE_MAP(WorkbenchLogicView, LogicView)
     ON_MESSAGE(UWM::Workbench::RefreshCode, OnRefreshCode)
 END_MESSAGE_MAP()
+
+
+WorkbenchLogicView::WorkbenchLogicView()
+    :   m_viewingLogic(( WinSettings::Read<DWORD>(WinSettings::Type::WorkbenchViewLogic, 1) != 0 ))
+{
+}
 
 
 WorkbenchDoc& WorkbenchLogicView::GetWorkbenchDoc()
@@ -33,12 +40,23 @@ void WorkbenchLogicView::OnUpdate(CView* const pSender, const LPARAM lHint, CObj
 }
 
 
+void WorkbenchLogicView::SetViewingLogic(const bool viewing_logic)
+{
+    if( viewing_logic == m_viewingLogic )
+        return;
+
+    m_viewingLogic = viewing_logic;
+    WinSettings::Write<DWORD>(WinSettings::Type::WorkbenchViewLogic, m_viewingLogic);
+
+    PostMessage(UWM::Workbench::RefreshCode);
+}
+
+
 LRESULT WorkbenchLogicView::OnRefreshCode(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
     WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
-    const WorkbenchProperties& properties = workbench_doc.GetProperties();
 
-    const std::shared_ptr<TextSourceEditable> text_source = properties.IsViewingLogic()
+    const std::shared_ptr<TextSourceEditable> text_source = m_viewingLogic
         ? workbench_doc.GetLogicTextSource()
         : workbench_doc.GetJavaScriptTextSource();
     ASSERT(text_source != nullptr);
@@ -47,7 +65,7 @@ LRESULT WorkbenchLogicView::OnRefreshCode(WPARAM /*wParam*/, LPARAM /*lParam*/)
     RegisterTextSourceModifier(nullptr);
 
     // set the proper lexer
-    m_logicCtrl->ToggleLexer(properties.IsViewingLogic() ?
+    m_logicCtrl->ToggleLexer(m_viewingLogic ?
         Lexers::GetLexer_Logic(workbench_doc.GetLogicSettings()) :
         SCLEX_JAVASCRIPT
     );

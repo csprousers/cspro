@@ -1,6 +1,6 @@
 #pragma once
 
-#include <zAppO/LogicSettings.h>
+#include <zAppO/Application.h>
 
 
 class WorkbenchProperties
@@ -14,17 +14,13 @@ public:
     // Errors writing the file are ignored.
     void SaveProperties() const noexcept;
 
-    // Returns true if viewing CSPro logic (as opposed to JavaScript).
-    bool IsViewingLogic() const noexcept              { return m_viewingLogic; }
-    void SetViewingLogic(bool viewing_logic) noexcept { m_viewingLogic = viewing_logic; }
-
-    const LogicSettings& GetLogicSettings() const noexcept { return *m_logicSettings; }
+    const Application& GetApplication() const noexcept { return *m_application; }
+    Application& GetApplication() noexcept             { return *m_application; }
 
 private:
     void ParseProperties(const JsonNode& json_node);
 
 private:
     std::string m_propertiesFilePath;
-    bool m_viewingLogic;
-    std::optional<LogicSettings> m_logicSettings;
+    std::optional<Application> m_application;
 };

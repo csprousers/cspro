@@ -2,13 +2,11 @@
 #include "WorkbenchProperties.h"
 
 
-CREATE_JSON_VALUE_TEXT_OVERRIDE(CSProLogic, CSPro-Logic)
-CREATE_JSON_VALUE(JavaScript)
+CREATE_JSON_KEY(application)
 
 
 WorkbenchProperties::WorkbenchProperties(std::string properties_file_path) noexcept
-    :   m_propertiesFilePath(std::move(properties_file_path)),
-        m_viewingLogic(true)
+    :   m_propertiesFilePath(std::move(properties_file_path))
 {
     ASSERT(!m_propertiesFilePath.empty());
 
@@ -27,15 +25,16 @@ WorkbenchProperties::WorkbenchProperties(std::string properties_file_path) noexc
         }
     }
 
-    // set the default properties
-    m_logicSettings = LogicSettings::GetUserDefaultSettings();
+    // set the default properties when they cannot be read
+    m_application.emplace();
+    m_application->SetEngineAppType(EngineAppType::Script);
+    m_application->SetLogicSettings(LogicSettings::GetUserDefaultSettings());
 }
 
 
 void WorkbenchProperties::ParseProperties(const JsonNode& json_node)
 {
-    m_viewingLogic = ( json_node.GetFromStringOptions(JK::view, { JV::CSProLogic, JV::JavaScript }) == 0 );
-    m_logicSettings = LogicSettings::CreateFromJson(json_node.Get(JK::logicSettings));
+    m_application.emplace(json_node.Get<Application>(JK::application));
 }
 
 
@@ -46,8 +45,7 @@ void WorkbenchProperties::SaveProperties() const noexcept
         const std::unique_ptr<JsonFileWriter> json_writer = Json::CreateFileWriter(m_propertiesFilePath);
 
         json_writer->BeginObject()
-                    .Write(JK::view, m_viewingLogic ? JV::CSProLogic : JV::JavaScript)
-                    .Write(JK::logicSettings, *m_logicSettings)
+                    .Write(JK::application, *m_application)
                     .EndObject();
     }
 

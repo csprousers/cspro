@@ -17,9 +17,9 @@ protected:
 public:
     ~WorkbenchDoc();
 
-    // Saves the logic, JavaScript, and message text sources, as well as the workbench properties.
+    // Saves the logic, JavaScript, and message text sources.
     // Errors are suppressed (but reported using ErrorMessage::PostMessageForDisplay).
-    void SaveFiles();
+    void SaveTextSources();
 
     const WorkbenchProperties& GetProperties() const noexcept { return *m_properties; }
     WorkbenchProperties& GetProperties() noexcept             { return *m_properties; }

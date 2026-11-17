@@ -9,7 +9,14 @@ class ZWORKBENCH_API WorkbenchLogicView : public LogicView
     DECLARE_DYNCREATE(WorkbenchLogicView)
 
 protected:
-    WorkbenchLogicView() = default;
+    WorkbenchLogicView();
+
+public:
+    // Returns true if viewing CSPro logic (as opposed to JavaScript).
+    bool IsViewingLogic() const noexcept { return m_viewingLogic; }
+
+    // Modifies whether CSPro logic or JavaScript is shown.
+    void SetViewingLogic(bool viewing_logic);
 
 protected:
     DECLARE_MESSAGE_MAP()
@@ -20,4 +27,7 @@ protected:
 
 private:
     WorkbenchDoc& GetWorkbenchDoc();
+
+private:
+    bool m_viewingLogic;
 };

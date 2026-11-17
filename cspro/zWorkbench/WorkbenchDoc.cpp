@@ -85,9 +85,8 @@ BOOL WorkbenchDoc::OnNewDocument()
 }
 
 
-void WorkbenchDoc::SaveFiles()
+void WorkbenchDoc::SaveTextSources()
 {
-    // save the text sources
     auto save_text_source = [](TextSourceEditable& text_source)
     {
         try
@@ -104,16 +103,13 @@ void WorkbenchDoc::SaveFiles()
     save_text_source(*m_csTextSource);
     save_text_source(*m_jsTextSource);
     save_text_source(*m_messageTextSource);
-
-    // save the properties
-    m_properties->SaveProperties();
 }
 
 
 void WorkbenchDoc::OnCloseDocument()
 {
     // automatically save the workbench files when the workbench is closed
-    SaveFiles();
+    SaveTextSources();
 
     __super::OnCloseDocument();
 }
@@ -121,7 +117,7 @@ void WorkbenchDoc::OnCloseDocument()
 
 BOOL WorkbenchDoc::DoFileSave()
 {
-    SaveFiles();
+    SaveTextSources();
 
     return TRUE;
 }
@@ -129,7 +125,7 @@ BOOL WorkbenchDoc::DoFileSave()
 
 const LogicSettings& WorkbenchDoc::GetLogicSettings()
 {
-    return m_properties->GetLogicSettings();
+    return m_properties->GetApplication().GetLogicSettings();
 }
 
 
