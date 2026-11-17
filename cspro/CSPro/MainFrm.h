@@ -20,11 +20,8 @@ public:
     CMainFrame();
     ~CMainFrame();
 
-    HMENU DictMenu();
-    HMENU TableMenu();
-    HMENU FormMenu();
-    HMENU OrderMenu();
-    HMENU DefaultMenu();
+    HMENU CreateSharedMenu(UINT frame_id);
+    HMENU CreateDefaultMenu();
 
 protected:
     BOOL PreCreateWindow(CREATESTRUCT& cs) override;
@@ -273,10 +270,7 @@ private:
     LPCTSTR m_pszClassName;
     CString m_csWindowText;
 
-    BCMenu m_DictMenu;
-    BCMenu m_TableMenu;
-    BCMenu m_FormMenu;
-    BCMenu m_OrderMenu;
+    std::vector<std::unique_ptr<BCMenu>> m_sharedMenus;
     BCMenu m_DefaultMenu;
 
     CStatusBar m_wndStatusBar;

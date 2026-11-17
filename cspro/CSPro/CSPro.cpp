@@ -288,14 +288,12 @@ BOOL CCSProApp::InitInstance()
 
     pMainFrame->GetDlgBar().m_OrderTree.SetDocTemplate(pOrderTemplate);
 
-    // This code replace the MFC crated menus with the ownerdrawn versions
-
-    pDictTemplate->m_hMenuShared = pMainFrame->DictMenu();
-
-    pTableTemplate->m_hMenuShared = pMainFrame->TableMenu();
-    pFormTemplate->m_hMenuShared = pMainFrame->FormMenu();
-    pOrderTemplate->m_hMenuShared = pMainFrame->OrderMenu();
-    pMainFrame->m_hMenuDefault = pMainFrame->DefaultMenu();
+    // This code replaces the MFC created menus with the owner drawn versions
+    pDictTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_DICT_FRAME);
+    pTableTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_TABLE_FRAME);
+    pFormTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_FORM_FRAME);
+    pOrderTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_ORDER_FRAME);
+    pMainFrame->m_hMenuDefault = pMainFrame->CreateDefaultMenu();
     pMainFrame->OnUpdateFrameMenu(pMainFrame->m_hMenuDefault);
 
 

@@ -31,16 +31,6 @@ constexpr int FORMTOOLBARPOS = 3;
 constexpr int ORDERTOOLBARPOS = 4;
 constexpr int LANGDBARPOS = 5;
 
-static UINT toolbars[] =
-{
-    IDR_MAINFRAME,
-    IDR_DICT_FRAME,
-    IDR_TABLE_FRAME,
-    IDR_FORM_FRAME,
-    IDR_ORDER_FRAME
-};
-
-
 
 /////////////////////////////////////////////////////////////////////////////
 // CMainFrame
@@ -347,6 +337,8 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     }
 
     // Create rebar
+    // Note that the positions of the bars are defined at the top of this file (DICTTOOLBARPOS, etc.).
+    // If you add a bar make sure that you specify the positions corrrectly.
     if( !m_wndReBar.Create(this) ||
         !m_wndReBar.AddBar(m_pWndToolBar.get()) ||
         !m_wndReBar.AddBar(m_pWndDictTBar.get()) ||
@@ -355,13 +347,6 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         !m_wndReBar.AddBar(m_pWndOrderTBar.get()) ||
         !m_wndReBar.AddBar(&m_wndLangDlgBar))
     {
-        /*these ints are positions of the bars defined at the top of this file. if u add a bar make sure that u specify the positions corrrectly
-            const int DICTTOOLBARPOS = 1;
-            const int TABTOOLBARPOS = 2;
-            const int FORMTOOLBARPOS = 3;
-            const int ORDERTOOLBARPOS = 4;
-            const int LANGDBARPOS = 5;
-        */
         TRACE0("Failed to create rebar\n");
         return -1;      // fail to create
     }
@@ -2995,71 +2980,39 @@ LRESULT CMainFrame::OnUpdateSymbolTblFlag(WPARAM wParam, LPARAM /*lParam*/)
 
 /////////////////////////////////////////////////////////////////////////////
 //
-//                             CMainFrame::DictMenu
+//                             CMainFrame::CreateSharedMenu
 //
 /////////////////////////////////////////////////////////////////////////////
 
-HMENU CMainFrame::DictMenu()
+HMENU CMainFrame::CreateSharedMenu(const UINT frame_id)
 {
-    m_DictMenu.LoadMenu(IDR_DICT_FRAME);
-    m_DictMenu.LoadToolbars(toolbars, 5);
+    constexpr UINT toolbar_ids[] =
+    {
+        IDR_MAINFRAME,
+        IDR_DICT_FRAME,
+        IDR_TABLE_FRAME,
+        IDR_FORM_FRAME,
+        IDR_ORDER_FRAME,
+    };
 
-    return(m_DictMenu.Detach());
+    ASSERT(std::find(std::cbegin(toolbar_ids), std::cend(toolbar_ids), frame_id) != std::cend(toolbar_ids));
+
+    BCMenu& menu = *m_sharedMenus.emplace_back(std::make_unique<BCMenu>());
+
+    menu.LoadMenu(frame_id);
+    menu.LoadToolbars(toolbar_ids, _countof(toolbar_ids));
+
+    return menu.Detach();
 }
 
 
 /////////////////////////////////////////////////////////////////////////////
 //
-//                             CMainFrame::TableMenu
+//                             CMainFrame::CreateDefaultMenu
 //
 /////////////////////////////////////////////////////////////////////////////
 
-HMENU CMainFrame::TableMenu()
-{
-    m_TableMenu.LoadMenu(IDR_TABLE_FRAME);
-    m_TableMenu.LoadToolbars(toolbars, 5);
-
-    return(m_TableMenu.Detach());
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-//
-//                             CMainFrame::FormMenu
-//
-/////////////////////////////////////////////////////////////////////////////
-
-HMENU CMainFrame::FormMenu()
-{
-    m_FormMenu.LoadMenu(IDR_FORM_FRAME);
-    m_FormMenu.LoadToolbars(toolbars, 5);
-
-    return(m_FormMenu.Detach());
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-//
-//                             CMainFrame::OrderMenu
-//
-/////////////////////////////////////////////////////////////////////////////
-
-HMENU CMainFrame::OrderMenu()
-{
-    m_OrderMenu.LoadMenu(IDR_ORDER_FRAME);
-    m_OrderMenu.LoadToolbars(toolbars, 5);
-
-    return(m_OrderMenu.Detach());
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-//
-//                             CMainFrame::DefaultMenu
-//
-/////////////////////////////////////////////////////////////////////////////
-
-HMENU CMainFrame::DefaultMenu()
+HMENU CMainFrame::CreateDefaultMenu()
 {
     m_DefaultMenu.LoadMenu(IDR_MAINFRAME);
     m_DefaultMenu.LoadToolbar(IDR_MAINFRAME);
