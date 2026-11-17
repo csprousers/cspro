@@ -9,6 +9,7 @@ IMPLEMENT_DYNCREATE(WorkbenchChildWnd, ApplicationChildWnd)
 
 
 BEGIN_MESSAGE_MAP(WorkbenchChildWnd, ApplicationChildWnd)
+    ON_WM_MDIACTIVATE()
     ON_COMMAND(ID_PROPERTIES, OnProperties)
     ON_COMMAND_RANGE(ID_VIEW_CSPRO_LOGIC, ID_VIEW_CSPRO_LOGIC, OnViewCode)
     ON_COMMAND_RANGE(ID_VIEW_JAVASCRIPT, ID_VIEW_JAVASCRIPT, OnViewCode)
@@ -61,6 +62,14 @@ LogicCtrl* WorkbenchChildWnd::GetSourceLogicCtrl()
     LogicView* const logic_view = WorkbenchChildWnd::GetSourceLogicView();
     ASSERT(logic_view != nullptr);
     return logic_view->GetLogicCtrl();
+}
+
+
+void WorkbenchChildWnd::OnMDIActivate(const BOOL bActivate, CWnd* const pActivateWnd, CWnd* const pDeactivateWnd)
+{
+    __super::OnMDIActivate(bActivate, pActivateWnd, pDeactivateWnd);
+
+    WindowsDesktopMessage::Send(bActivate ? UWM::Designer::ShowToolbar : UWM::Designer::HideToolbar, 0, this);
 }
 
 

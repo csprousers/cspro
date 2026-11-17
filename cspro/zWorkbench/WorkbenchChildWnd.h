@@ -29,6 +29,8 @@ protected:
     LogicReferenceWnd& GetLogicReferenceWnd() override { return m_logicReferenceWnd; }
 
     // message handlers
+    void OnMDIActivate(BOOL bActivate, CWnd* pActivateWnd, CWnd* pDeactivateWnd);
+
     void OnProperties();
 
     void OnViewCode(UINT nID);

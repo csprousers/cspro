@@ -308,6 +308,7 @@ BOOL CCSProApp::InitInstance()
     pTableTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_TABLE_FRAME);
     pFormTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_FORM_FRAME);
     pOrderTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_ORDER_FRAME);
+    m_workbenchTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_WORKBENCH_FRAME);
     pMainFrame->m_hMenuDefault = pMainFrame->CreateDefaultMenu();
     pMainFrame->OnUpdateFrameMenu(pMainFrame->m_hMenuDefault);
 

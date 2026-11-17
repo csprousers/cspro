@@ -54,5 +54,8 @@
     <Image Include="res\frame.ico">
       <Filter>Resource Files</Filter>
     </Image>
+    <Image Include="res\toolbar.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
 </Project>

@@ -284,6 +284,48 @@ END
 
 /////////////////////////////////////////////////////////////////////////////
 //
+// Toolbar
+//
+
+IDR_WORKBENCH_FRAME TOOLBAR 16, 15
+BEGIN
+    BUTTON      ID_FILE_NEW
+    BUTTON      ID_FILE_OPEN
+    SEPARATOR
+    BUTTON      ID_COMPILE
+    BUTTON      ID_RUN
+    BUTTON      ID_STOP
+    SEPARATOR
+    BUTTON      ID_EDIT_UNDO
+    BUTTON      ID_EDIT_REDO
+    SEPARATOR
+    BUTTON      ID_EDIT_CUT
+    BUTTON      ID_EDIT_COPY
+    BUTTON      ID_EDIT_PASTE
+    BUTTON      ID_EDIT_FIND
+    SEPARATOR
+    BUTTON      ID_VIEW_CSPRO_LOGIC
+    BUTTON      ID_VIEW_JAVASCRIPT
+    SEPARATOR
+    BUTTON      ID_WINDOW_DICTS
+    BUTTON      ID_WINDOW_FORMS
+    BUTTON      ID_WINDOW_ORDER
+    BUTTON      ID_WINDOW_TABLES
+    SEPARATOR
+    BUTTON      ID_HELP_FINDER
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+
+IDR_WORKBENCH_FRAME     BITMAP                  "res\\toolbar.bmp"
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
 // Icon
 //
 

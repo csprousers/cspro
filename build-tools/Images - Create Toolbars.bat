@@ -42,3 +42,4 @@ REM BMP toolbars (icons are 16x15, file saved with height 16)
 %gh% "Image Inputs\Toolbar - zOrderF.txt"                    "..\cspro\zOrderF\res\Toolbar (save as 16).bmp"
 %gh% "Image Inputs\Toolbar - zTableF.txt"                    "..\cspro\zTableF\res\Toolbar (save as 16).bmp"
 %gh% "Image Inputs\Toolbar - zTableF - Print Navigation.txt" "..\cspro\zTableF\res\toolbar1 (save as 16).bmp"
+%gh% "Image Inputs\Toolbar - zWorkbench.txt"                 "..\cspro\zWorkbench\res\toolbar (save as 16).bmp"

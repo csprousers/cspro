@@ -23,13 +23,15 @@
 #include <zSrcMgrO/DesignerCompiler.h>
 #include <zEngineF/EngineUI.h>
 #include <zExTab/RunTab.h>
+#include <zWorkbench/WorkbenchChildWnd.h>
 
 
 constexpr int DICTTOOLBARPOS = 1;
 constexpr int TABTOOLBARPOS = 2;
 constexpr int FORMTOOLBARPOS = 3;
 constexpr int ORDERTOOLBARPOS = 4;
-constexpr int LANGDBARPOS = 5;
+constexpr int WORKBENCHTOOLBARPOS = 5;
+constexpr int LANGDBARPOS = 6;
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -191,6 +193,7 @@ CMainFrame::CMainFrame()
         m_bFormToolbar(FALSE),
         m_bOrderToolbar(FALSE),
         m_bTabToolbar(FALSE),
+        m_bWorkbenchToolbar(FALSE),
         m_eProcess(ALL_STUFF),
         m_updateViewsDocument(nullptr),
         m_bRemovingPossibleDuplicateProcs(false)
@@ -329,6 +332,15 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
     m_pWndOrderTBarImages = Load24BitColorToolbarImages(m_pWndOrderTBar.get(), IDR_ORDER_FRAME);
 
+    // Create Workbench tool bar
+    m_pWndWorkbenchTBar = std::make_unique<CToolBar>();
+
+    if( !m_pWndWorkbenchTBar->CreateEx(this, TBSTYLE_FLAT, WS_CHILD | WS_VISIBLE | CBRS_ALIGN_TOP, CRect(), ID_TOOLBAR_WORKBENCH) ||
+        !m_pWndWorkbenchTBar->LoadToolBar(IDR_WORKBENCH_FRAME) )
+    {
+        return -1;      // fail to create
+    }
+
     //Create language bar
     if (!m_wndLangDlgBar.Create(this, IDD_LANGDLGBAR, CBRS_ALIGN_TOP | CBRS_TOOLTIPS | CBRS_FLYBY, IDD_LANGDLGBAR))
     {
@@ -345,6 +357,7 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         !m_wndReBar.AddBar(m_pWndTabTBar.get()) ||
         !m_wndReBar.AddBar(m_pWndFormTBar.get()) ||
         !m_wndReBar.AddBar(m_pWndOrderTBar.get()) ||
+        !m_wndReBar.AddBar(m_pWndWorkbenchTBar.get()) ||
         !m_wndReBar.AddBar(&m_wndLangDlgBar))
     {
         TRACE0("Failed to create rebar\n");
@@ -373,11 +386,13 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_pWndTabTBar->SetBarStyle(m_pWndTabTBar->GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY);
     m_pWndFormTBar->SetBarStyle(m_pWndFormTBar->GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY);
     m_pWndOrderTBar->SetBarStyle(m_pWndOrderTBar->GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY);
+    m_pWndWorkbenchTBar->SetBarStyle(m_pWndWorkbenchTBar->GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY);
 
     m_wndReBar.GetReBarCtrl().ShowBand(DICTTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(TABTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(FORMTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(ORDERTOOLBARPOS, FALSE);
+    m_wndReBar.GetReBarCtrl().ShowBand(WORKBENCHTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(LANGDBARPOS, FALSE);
 
     EnableDocking(CBRS_ALIGN_ANY);
@@ -705,20 +720,41 @@ LRESULT CMainFrame::OnGetObjectTransporter(WPARAM /*wParam*/, LPARAM /*lParam*/)
 }
 
 
-LRESULT CMainFrame::ShowToolBar(WPARAM wParam, LPARAM /*lParam*/)
+LRESULT CMainFrame::ShowToolBar(const WPARAM wParam, const LPARAM lParam)
 {
-    FrameType frame_type = static_cast<FrameType>(wParam);
+    m_bDictToolbar = FALSE;
+    m_bFormToolbar = FALSE;
+    m_bOrderToolbar = FALSE;
+    m_bTabToolbar = FALSE;
+    m_bWorkbenchToolbar = FALSE;
 
-    m_bDictToolbar = ( frame_type == FrameType::Dictionary );
-    m_bTabToolbar = ( frame_type == FrameType::Table );
-    m_bFormToolbar = ( frame_type == FrameType::Form );
-    m_bOrderToolbar = ( frame_type == FrameType::Order );
+    if( wParam != 0 )
+    {
+        switch( static_cast<FrameType>(wParam) )
+        {
+            case FrameType::Dictionary: m_bDictToolbar  = TRUE; break;
+            case FrameType::Table:      m_bTabToolbar   = TRUE; break;
+            case FrameType::Form:       m_bFormToolbar  = TRUE; break;
+            case FrameType::Order:      m_bOrderToolbar = TRUE; break;
+            default:                    ASSERT(false);          break;
+        }
+    }
+
+    else
+    {
+        CFrameWnd* const frame_wnd = reinterpret_cast<CFrameWnd*>(lParam);
+        ASSERT(frame_wnd != nullptr);
+
+        if( frame_wnd->IsKindOf(RUNTIME_CLASS(WorkbenchChildWnd)) ) m_bWorkbenchToolbar = TRUE;
+        else                                                        ASSERT(false);
+    }
 
     m_wndReBar.GetReBarCtrl().ShowBand(0, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(DICTTOOLBARPOS, m_bDictToolbar);
     m_wndReBar.GetReBarCtrl().ShowBand(TABTOOLBARPOS, m_bTabToolbar);
     m_wndReBar.GetReBarCtrl().ShowBand(FORMTOOLBARPOS, m_bFormToolbar);
     m_wndReBar.GetReBarCtrl().ShowBand(ORDERTOOLBARPOS, m_bOrderToolbar);
+    m_wndReBar.GetReBarCtrl().ShowBand(WORKBENCHTOOLBARPOS, m_bWorkbenchToolbar);
 
     // the language bar is only shown for dictionaries, forms, and orders
     bool show_language_bar = false;
@@ -749,12 +785,14 @@ LRESULT CMainFrame::HideToolBar(WPARAM /*wParam*/, LPARAM /*lParam*/)
     m_bTabToolbar = FALSE;
     m_bFormToolbar = FALSE;
     m_bOrderToolbar = FALSE;
+    m_bWorkbenchToolbar = FALSE;
 
     m_wndReBar.GetReBarCtrl().ShowBand(0, TRUE);
     m_wndReBar.GetReBarCtrl().ShowBand(DICTTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(TABTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(FORMTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(ORDERTOOLBARPOS, FALSE);
+    m_wndReBar.GetReBarCtrl().ShowBand(WORKBENCHTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(LANGDBARPOS, FALSE);
 
     return 0;
@@ -2993,6 +3031,7 @@ HMENU CMainFrame::CreateSharedMenu(const UINT frame_id)
         IDR_TABLE_FRAME,
         IDR_FORM_FRAME,
         IDR_ORDER_FRAME,
+        IDR_WORKBENCH_FRAME,
     };
 
     ASSERT(std::find(std::cbegin(toolbar_ids), std::cend(toolbar_ids), frame_id) != std::cend(toolbar_ids));

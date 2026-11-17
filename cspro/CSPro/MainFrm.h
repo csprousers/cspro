@@ -285,11 +285,13 @@ private:
     std::unique_ptr<CToolBar> m_pWndOrderTBar;
     std::unique_ptr<CImageList> m_pWndOrderTBarImages;
     std::unique_ptr<CToolBar> m_pWndTabTBar;
+    std::unique_ptr<CToolBar> m_pWndWorkbenchTBar;
 
     BOOL m_bDictToolbar;
     BOOL m_bFormToolbar;
     BOOL m_bOrderToolbar;
     BOOL m_bTabToolbar;
+    BOOL m_bWorkbenchToolbar;
 
     CMDlgBar m_SizeDlgBar;
 
