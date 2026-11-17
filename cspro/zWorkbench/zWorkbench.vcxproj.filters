@@ -24,6 +24,12 @@
     <ClCompile Include="WorkbenchDoc.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="WorkbenchLogicView.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WorkbenchProperties.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="zWorkbench.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -35,10 +41,19 @@
     <ClInclude Include="StdAfx.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="UWM.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="WorkbenchChildWnd.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="WorkbenchDoc.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkbenchLogicView.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkbenchProperties.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="zWorkbench.h">

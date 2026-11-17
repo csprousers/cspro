@@ -26,6 +26,8 @@
 #include <zTableF/TabView.h>
 #include <zTableF/TabChWnd.h>
 #include <zWorkbench/WorkbenchChildWnd.h>
+#include <zWorkbench/WorkbenchDoc.h>
+#include <zWorkbench/WorkbenchLogicView.h>
 #include <afxvisualmanageroffice2007.h>
 #include <../src/mfc/afximpl.h>
 
@@ -283,7 +285,7 @@ BOOL CCSProApp::InitInstance()
         IDR_WORKBENCH_FRAME,
         RUNTIME_CLASS(WorkbenchDoc),
         RUNTIME_CLASS(WorkbenchChildWnd),
-        RUNTIME_CLASS(LogicView)
+        RUNTIME_CLASS(WorkbenchLogicView)
     );
     AddDocTemplate(m_workbenchTemplate);
 
@@ -3248,6 +3250,10 @@ void CCSProApp::OnOpenWorkbench()
 
     // SetInitialViews will show the frame maximized
     SetInitialViews(doc);
+
+    // initiate the DesignerDoc-based routine that sets the message text;
+    // this will also fill the editor with CSPro logic or JavaScript
+    doc->UpdateAllViews(nullptr, Hint::DesignerDocLoaded, doc);
 }
 
 

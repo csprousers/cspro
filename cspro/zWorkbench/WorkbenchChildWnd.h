@@ -1,10 +1,12 @@
 #pragma once
 
 #include <zWorkbench/zWorkbench.h>
-#include <zWorkbench/WorkbenchDoc.h>
 #include <zDesignerF/ApplicationChildWnd.h>
 #include <zDesignerF/LogicDialogBar.h>
 #include <zDesignerF/LogicReferenceWnd.h>
+
+class WorkbenchDoc;
+class WorkbenchLogicView;
 
 
 class ZWORKBENCH_API WorkbenchChildWnd : public ApplicationChildWnd
@@ -34,13 +36,18 @@ protected:
     void OnProperties();
 
     void OnViewCode(UINT nID);
+    void OnUpdateViewCode(CCmdUI* pCmdUI);
 
     void OnCompile();
     void OnRun();
     void OnStop();
 
 private:
+    WorkbenchDoc& GetWorkbenchDoc();
+    WorkbenchLogicView& GetWorkbenchLogicView();
+
+private:
     LogicDialogBar m_logicDlgBar;
     LogicReferenceWnd m_logicReferenceWnd;
-    LogicView* m_logicView;
+    WorkbenchLogicView* m_workbenchLogicView;
 };

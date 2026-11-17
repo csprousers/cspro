@@ -4,4 +4,10 @@
 #include <StandardIncludes/strict_errors.h>
 
 #include <zWorkbench/resource.h>
+#include <zWorkbench/UWM.h>
+#include <zWorkbench/WorkbenchDoc.h>
+#include <zWorkbench/WorkbenchProperties.h>
 #include <zUtilO/Interapp.h>
+#include <zUtilO/TextSourceEditable.h>
+#include <zUtilF/DocViewIterators.h>
+#include <zJson/Json.h>

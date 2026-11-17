@@ -1,14 +1,11 @@
 #include "StdAfx.h"
 #include "WorkbenchDoc.h"
 #include "WorkbenchChildWnd.h"
-#include <zUtilO/TextSourceEditable.h>
-#include <zUtilF/DocViewIterators.h>
 
 
 namespace
 {
-    constexpr std::string_view WorkbenchDirectoryName_sv = "workbench";
-    constexpr std::string_view MessageFileName_sv        = "workbench.mgf";
+    constexpr std::string_view WorkbenchDirectoryAndFileName_sv = "workbench";
 }
 
 
@@ -41,13 +38,41 @@ void WorkbenchDoc::SetTitle(LPCTSTR /*lpszTitle*/)
 
 BOOL WorkbenchDoc::OnNewDocument()
 {
+    ASSERT(!IsModified());
+
     try
     {
         // workbench files will be stored in the CSPro's AppData directory
-        m_workbenchDirectory = Path::Combine(GetAppDataPath(), WorkbenchDirectoryName_sv);
+        m_workbenchDirectory = Path::Combine(GetAppDataPath(), WorkbenchDirectoryAndFileName_sv);
 
         if( !PortableFunctions::PathMakeDirectories(m_workbenchDirectory) )
             throw CSProException("The workbench cannot be opened due to errors creating: " + m_workbenchDirectory);
+
+        // load the properties
+        m_properties = std::make_unique<WorkbenchProperties>(
+            PortableFunctions::CreateFilePath(m_workbenchDirectory, "properties.json")
+        );
+
+        // load the text sources
+        auto create_workbench_file_path = [&](const std::string_view extension_sv)
+        {
+            return PortableFunctions::CreateFilePath(m_workbenchDirectory, WorkbenchDirectoryAndFileName_sv, extension_sv);
+        };
+
+        m_csTextSource = std::make_unique<TextSourceEditable>(
+            create_workbench_file_path(FileExtensions::Logic),
+            "// Logic Workbench: CSPro logic\n\ndisplay(\"Hello, World!\");\n"
+        );
+
+        m_jsTextSource = std::make_unique<TextSourceEditable>(
+            create_workbench_file_path(FileExtensions::JavaScript),
+            "// Logic Workbench: JavaScript\n\nprint(\"Hello, World!\");\n"
+        );
+
+        m_messageTextSource = std::make_unique<TextSourceEditable>(
+            create_workbench_file_path(FileExtensions::Message),
+            "// Logic Workbench: Messages\n"
+        );
     }
 
     catch( const std::exception& exception )
@@ -60,17 +85,51 @@ BOOL WorkbenchDoc::OnNewDocument()
 }
 
 
-std::shared_ptr<TextSourceEditable> WorkbenchDoc::GetMessageTextSource()
+void WorkbenchDoc::SaveFiles()
 {
-    if( m_messageTextSource == nullptr )
+    // save the text sources
+    auto save_text_source = [](TextSourceEditable& text_source)
     {
-        m_messageTextSource = std::make_unique<TextSourceEditable>(
-            PortableFunctions::CreateFilePath(m_workbenchDirectory, WorkbenchDirectoryName_sv, FileExtensions::Message),
-            "// Logic Workbench messages\n"
-        );
-    }
+        try
+        {
+            text_source.Save();
+        }
 
-    return m_messageTextSource;
+        catch( const std::exception& exception )
+        {
+            ErrorMessage::PostMessageForDisplay(exception);
+        }
+    };
+
+    save_text_source(*m_csTextSource);
+    save_text_source(*m_jsTextSource);
+    save_text_source(*m_messageTextSource);
+
+    // save the properties
+    m_properties->SaveProperties();
+}
+
+
+void WorkbenchDoc::OnCloseDocument()
+{
+    // automatically save the workbench files when the workbench is closed
+    SaveFiles();
+
+    __super::OnCloseDocument();
+}
+
+
+BOOL WorkbenchDoc::DoFileSave()
+{
+    SaveFiles();
+
+    return TRUE;
+}
+
+
+const LogicSettings& WorkbenchDoc::GetLogicSettings()
+{
+    return m_properties->GetLogicSettings();
 }
 
 

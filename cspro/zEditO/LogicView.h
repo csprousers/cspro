@@ -30,7 +30,8 @@ public:
     LogicCtrl* GetLogicCtrl() noexcept { return m_logicCtrl; }
 
     // Adds an object to the editable text source that manages the modification flag
-    // and keeps the text source's buffer in sync.
+    // and keeps the text source's buffer in sync. If text_source is nullptr,
+    // the modifier is removed.
     void RegisterTextSourceModifier(std::shared_ptr<TextSourceEditable> text_source);
 
     // Processes the code folding setting (set via the Code menu).

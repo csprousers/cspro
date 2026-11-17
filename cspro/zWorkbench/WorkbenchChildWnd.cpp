@@ -1,6 +1,6 @@
 #include "StdAfx.h"
 #include "WorkbenchChildWnd.h"
-#include <zEditO/LogicView.h>
+#include "WorkbenchLogicView.h"
 #include <zDesignerF/resource_shared.h>
 #include <zDesignerF/UWM.h>
 
@@ -12,7 +12,9 @@ BEGIN_MESSAGE_MAP(WorkbenchChildWnd, ApplicationChildWnd)
     ON_WM_MDIACTIVATE()
     ON_COMMAND(ID_PROPERTIES, OnProperties)
     ON_COMMAND_RANGE(ID_VIEW_CSPRO_LOGIC, ID_VIEW_CSPRO_LOGIC, OnViewCode)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_CSPRO_LOGIC, OnUpdateViewCode)
     ON_COMMAND_RANGE(ID_VIEW_JAVASCRIPT, ID_VIEW_JAVASCRIPT, OnViewCode)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_JAVASCRIPT, OnUpdateViewCode)
     ON_COMMAND(ID_COMPILE, OnCompile)
     ON_COMMAND(ID_RUN, OnRun)
     ON_COMMAND(ID_STOP, OnStop)
@@ -20,7 +22,7 @@ END_MESSAGE_MAP()
 
 
 WorkbenchChildWnd::WorkbenchChildWnd()
-    :   m_logicView(nullptr)
+    :   m_workbenchLogicView(nullptr)
 {
 }
 
@@ -48,20 +50,33 @@ BOOL WorkbenchChildWnd::Create(LPCTSTR lpszClassName, LPCTSTR lpszWindowName,
 }
 
 
+WorkbenchDoc& WorkbenchChildWnd::GetWorkbenchDoc()
+{
+    return *assert_cast<WorkbenchDoc*>(GetActiveDocument());
+}
+
+
+WorkbenchLogicView& WorkbenchChildWnd::GetWorkbenchLogicView()
+{
+    if( m_workbenchLogicView == nullptr )
+    {
+        m_workbenchLogicView = GetFirstView<WorkbenchLogicView>(GetActiveDocument());
+        ASSERT(m_workbenchLogicView != nullptr);
+    }
+
+    return *m_workbenchLogicView;
+}
+
+
 LogicView* WorkbenchChildWnd::GetSourceLogicView()
 {
-    if( m_logicView == nullptr )
-        m_logicView = assert_nullable_cast<LogicView*>(GetActiveView());
-
-    return m_logicView;
+    return &GetWorkbenchLogicView();
 }
 
 
 LogicCtrl* WorkbenchChildWnd::GetSourceLogicCtrl()
 {
-    LogicView* const logic_view = WorkbenchChildWnd::GetSourceLogicView();
-    ASSERT(logic_view != nullptr);
-    return logic_view->GetLogicCtrl();
+    return GetWorkbenchLogicView().GetLogicCtrl();
 }
 
 
@@ -81,7 +96,27 @@ void WorkbenchChildWnd::OnProperties()
 
 void WorkbenchChildWnd::OnViewCode(const UINT nID)
 {
-    AfxMessageBox("WB_TODO OnViewCode " + IntToString(nID));
+    const bool is_logic = ( nID == ID_VIEW_CSPRO_LOGIC );
+    ASSERT(is_logic || nID == ID_VIEW_JAVASCRIPT);
+
+    WorkbenchProperties& properties = GetWorkbenchDoc().GetProperties();
+
+    if( is_logic == properties.IsViewingLogic() )
+        return;
+
+    properties.SetViewingLogic(is_logic);
+
+    GetWorkbenchLogicView().PostMessage(UWM::Workbench::RefreshCode);
+}
+
+
+void WorkbenchChildWnd::OnUpdateViewCode(CCmdUI* const pCmdUI)
+{
+    const bool is_logic = ( pCmdUI->m_nID == ID_VIEW_CSPRO_LOGIC );
+    ASSERT(is_logic || pCmdUI->m_nID == ID_VIEW_JAVASCRIPT);
+
+    const WorkbenchProperties& properties = GetWorkbenchDoc().GetProperties();
+    pCmdUI->SetCheck(( is_logic == properties.IsViewingLogic() ));
 }
 
 
@@ -93,6 +128,10 @@ void WorkbenchChildWnd::OnCompile()
 
 void WorkbenchChildWnd::OnRun()
 {
+    // save the files before running
+    WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
+    workbench_doc.SaveFiles();
+
     AfxMessageBox(L"WB_TODO OnRun");
 }
 

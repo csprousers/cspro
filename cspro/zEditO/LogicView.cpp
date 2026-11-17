@@ -57,8 +57,10 @@ LogicView::~LogicView() noexcept = default;
 
 void LogicView::RegisterTextSourceModifier(std::shared_ptr<TextSourceEditable> text_source)
 {
-    ASSERT(m_textSourceModifier == nullptr);
-    m_textSourceModifier = std::make_unique<TextSourceModifier>(*this, std::move(text_source));
+    m_textSourceModifier.reset();
+
+    if( text_source != nullptr )
+        m_textSourceModifier = std::make_unique<TextSourceModifier>(*this, std::move(text_source));
 }
 
 

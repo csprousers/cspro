@@ -83,8 +83,12 @@ namespace UWM::Ranges
     constexpr unsigned UToolStart      = UtilOLast + 1;
     constexpr unsigned UToolLast       = UToolStart + 5;
 
+    // zWorkbench
+    constexpr unsigned WorkbenchStart  = UToolLast + 1;
+    constexpr unsigned WorkbenchLast   = WorkbenchStart + 10;
+
     // executables
-    constexpr unsigned ExeStart        = UToolLast + 1;
+    constexpr unsigned ExeStart        = WorkbenchLast + 1;
     constexpr unsigned ExeLast         = ExeStart + 30;
 
 
