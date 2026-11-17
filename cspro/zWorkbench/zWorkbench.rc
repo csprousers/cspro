@@ -98,6 +98,190 @@ BEGIN
     END
 END
 
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_WORKBENCH_FRAME MENU
+BEGIN
+    POPUP "&File"
+    BEGIN
+        MENUITEM "&New\tCtrl+N",                ID_FILE_NEW
+        MENUITEM "&Open...\tCtrl+O",            ID_FILE_OPEN
+        MENUITEM "&Close\tCtrl+F4",             ID_FILE_CLOSE
+        MENUITEM SEPARATOR
+        MENUITEM "Manage Credentials...",       ID_FILE_MANAGE_CREDENTIALS
+        MENUITEM SEPARATOR
+        MENUITEM "Co&mpile\tCtrl+K",            ID_COMPILE
+        MENUITEM "&Run...\tCtrl+R",             ID_RUN
+        MENUITEM "Stop...\tCtrl+Q",             ID_STOP
+        MENUITEM SEPARATOR
+        MENUITEM "Recent File",                 ID_FILE_MRU_FILE1, GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM "E&xit\tAlt+F4",               ID_APP_EXIT
+    END
+    POPUP "&Edit"
+    BEGIN
+        MENUITEM "&Undo\tCtrl+Z",               ID_EDIT_UNDO
+        MENUITEM "&Redo\tCtrl+Y",               ID_EDIT_REDO
+        MENUITEM SEPARATOR
+        MENUITEM "Cu&t\tCtrl+X",                ID_EDIT_CUT
+        MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
+        MENUITEM "&Paste\tCtrl+V",              ID_EDIT_PASTE
+        MENUITEM SEPARATOR
+        MENUITEM "&Find\tCtrl+F",               ID_EDIT_FIND
+        MENUITEM "Find &Next\tF3",              ID_EDIT_REPEAT
+        MENUITEM "R&eplace\tCtrl+H",            ID_EDIT_REPLACE
+        MENUITEM SEPARATOR
+        MENUITEM "Format Logic",                ID_FORMAT_CSPRO_LOGIC
+    END
+    POPUP "&View"
+    BEGIN
+        MENUITEM "&Names in Tree\tCtrl+T",      ID_VIEW_NAMES
+        MENUITEM "Append Labels to Names in Tree", ID_VIEW_NAMES_WITH_LABELS
+        MENUITEM "&Full Screen\tCtrl+J",        ID_VIEW_FULLSCREEN
+        MENUITEM SEPARATOR
+        MENUITEM "OnKey Character Map",         ID_VIEW_ONKEY_CHAR_MAP
+        MENUITEM "User and Configuration &Settings", ID_VIEW_COMMONSTORE
+    END
+    POPUP "Work&bench"
+    BEGIN
+        MENUITEM "Properties",                  ID_PROPERTIES
+        MENUITEM SEPARATOR
+        MENUITEM "CSPro &Logic",                ID_VIEW_CSPRO_LOGIC
+        MENUITEM "&JavaScript",                 ID_VIEW_JAVASCRIPT
+    END
+    POPUP "&Code"
+    BEGIN
+        MENUITEM "Paste as String Literal\tCtrl+""", ID_CODE_PASTE_STRING_LITERAL
+        MENUITEM SEPARATOR
+        MENUITEM "String Encoder",              ID_CODE_STRING_ENCODER
+        MENUITEM "Path Adjuster",               ID_CODE_PATH_ADJUSTER
+        MENUITEM SEPARATOR
+        POPUP "Deprecation &Warnings"
+        BEGIN
+            MENUITEM "&None",                       ID_CODE_DEPRECATION_WARNINGS_NONE
+            MENUITEM "&Most",                       ID_CODE_DEPRECATION_WARNINGS_MOST
+            MENUITEM "&All",                        ID_CODE_DEPRECATION_WARNINGS_ALL
+        END
+        POPUP "Code Folding"
+        BEGIN
+            MENUITEM "Fold All\tAlt+0",             ID_CODE_FOLDING_FOLD_ALL
+            MENUITEM "Unfold All\tAlt+Shift+0",     ID_CODE_FOLDING_UNFOLD_ALL
+            MENUITEM "Toggle Current Level\tCtrl+Alt+F", ID_CODE_FOLDING_TOGGLE
+            MENUITEM SEPARATOR
+            POPUP "Level"
+            BEGIN
+                MENUITEM "None",                        ID_CODE_FOLDING_LEVEL_NONE
+                MENUITEM "Procedures and Functions Only", ID_CODE_FOLDING_LEVEL_PROCS_FUNCS
+                MENUITEM "All",                         ID_CODE_FOLDING_LEVEL_ALL
+            END
+        END
+    END
+    POPUP "&Tools"
+    BEGIN
+        MENUITEM "&Data Manager",               ID_TOOLS_DATAMANAGER
+        MENUITEM "Logic &Workbench",            ID_TOOLS_WORKBENCH
+        MENUITEM SEPARATOR
+        MENUITEM "&Text Viewer",                ID_TOOLS_TEXTVIEW
+        MENUITEM "Ta&ble Viewer",               ID_TOOLS_TABLEVIEW
+        MENUITEM SEPARATOR
+        MENUITEM "Tabulate &Frequencies",       ID_TOOLS_FREQ
+        MENUITEM SEPARATOR
+        MENUITEM "Deploy Application",          ID_TOOLS_DEPLOY
+        MENUITEM "&Pack Application",           ID_TOOLS_PACK
+        MENUITEM SEPARATOR
+        MENUITEM "&Compare Data",               ID_TOOLS_COMPARE
+        MENUITEM "Conc&atenate Data",           ID_TOOLS_CONCAT
+        MENUITEM "Excel to CSPro",              ID_TOOLS_EXCEL2CSPRO
+        MENUITEM "&Export Data",                ID_TOOLS_EXPORT
+        MENUITEM "&Index Data",                 ID_TOOLS_INDEX
+        MENUITEM "&Reformat Data",              ID_TOOLS_REFORMAT
+        MENUITEM "&Sort Data",                  ID_TOOLS_SORT
+        MENUITEM SEPARATOR
+        MENUITEM "Paradata Concatenator",       ID_TOOLS_PARADATACONCAT
+        MENUITEM "Paradata Viewer",             ID_TOOLS_PARADATAVIEWER
+        MENUITEM SEPARATOR
+        MENUITEM "CSCode",                      ID_TOOLS_CSCODE
+        MENUITEM "CSDocument",                  ID_TOOLS_CSDOCUMENT
+        MENUITEM "CSView",                      ID_TOOLS_CSVIEW
+        MENUITEM SEPARATOR
+        MENUITEM "PFF Editor",                  ID_TOOLS_PFFEDITOR
+        MENUITEM "Production Runner",           ID_TOOLS_PRODUCTIONRUNNER
+        MENUITEM "Operator Statistics Viewer",  ID_TOOLS_OPERATORSTATSVIEWER
+        MENUITEM "Save Array Viewer",           ID_TOOLS_SAVEARRAYVIEWER
+        MENUITEM "Text Encoding Converter",     ID_TOOLS_TEXTCONVERTER
+    END
+    POPUP "&Window"
+    BEGIN
+        MENUITEM "&Cascade",                    ID_WINDOW_CASCADE
+        MENUITEM "&Tile Top to Bottom",         ID_WINDOW_TILE_HORZ
+        MENUITEM "Tile &Side by Side",          ID_WINDOW_TILE_VERT
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&Help Topics\tF1",            ID_HELP_FINDER
+        MENUITEM SEPARATOR
+        MENUITEM "What's &New in CSPro?",       ID_HELP_WHAT_IS_NEW
+        MENUITEM "&Examples Folder",            ID_HELP_EXAMPLES
+        MENUITEM "Feature Showcases",           ID_HELP_FEATURE_SHOWCASES
+        MENUITEM SEPARATOR
+        POPUP "CSPro Users"
+        BEGIN
+            MENUITEM "Forum",                       ID_HELP_CSPROUSERS_FORUM
+            MENUITEM "GitHub",                      ID_HELP_CSPROUSERS_GITHUB
+        END
+        MENUITEM SEPARATOR
+        MENUITEM "Mailing &List Signup",        ID_HELP_MAILING_LIST
+        POPUP "&Troubleshooting"
+        BEGIN
+            MENUITEM "&Technical Support",          ID_HELP_TROUBLESHOOTING
+            MENUITEM "&Sync.log file",              ID_HELP_SHOW_SYNC_LOG
+        END
+        MENUITEM SEPARATOR
+        MENUITEM "Android CS&Entry App",        ID_HELP_GOOGLEPLAY
+        MENUITEM SEPARATOR
+        MENUITEM "&About CSPro",                ID_APP_ABOUT
+    END
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Accelerator
+//
+
+IDR_WORKBENCH_FRAME ACCELERATORS
+BEGIN
+    "0",            ID_CODE_FOLDING_FOLD_ALL, VIRTKEY, ALT, NOINVERT
+    "F",            ID_CODE_FOLDING_TOGGLE, VIRTKEY, CONTROL, ALT, NOINVERT
+    "0",            ID_CODE_FOLDING_UNFOLD_ALL, VIRTKEY, SHIFT, ALT, NOINVERT
+    VK_OEM_7,       ID_CODE_PASTE_STRING_LITERAL, VIRTKEY, CONTROL, NOINVERT
+    VK_OEM_2,       ID_COMMENT_LINE,        VIRTKEY, CONTROL, NOINVERT
+    "K",            ID_COMPILE,             VIRTKEY, CONTROL, NOINVERT
+    "C",            ID_EDIT_COPY,           VIRTKEY, CONTROL, NOINVERT
+    "X",            ID_EDIT_CUT,            VIRTKEY, CONTROL, NOINVERT
+    "F",            ID_EDIT_FIND,           VIRTKEY, CONTROL, NOINVERT
+    "V",            ID_EDIT_PASTE,          VIRTKEY, CONTROL, NOINVERT
+    "Y",            ID_EDIT_REDO,           VIRTKEY, CONTROL, NOINVERT
+    VK_F3,          ID_EDIT_REPEAT,         VIRTKEY, NOINVERT
+    "H",            ID_EDIT_REPLACE,        VIRTKEY, CONTROL, NOINVERT
+    VK_BACK,        ID_EDIT_UNDO,           VIRTKEY, ALT, NOINVERT
+    "Z",            ID_EDIT_UNDO,           VIRTKEY, CONTROL, NOINVERT
+    VK_F4,          ID_FILE_CLOSE,          VIRTKEY, CONTROL, NOINVERT
+    "N",            ID_FILE_NEW,            VIRTKEY, CONTROL, NOINVERT
+    "O",            ID_FILE_OPEN,           VIRTKEY, CONTROL, NOINVERT
+    VK_F12,         ID_GOTO_LOGIC_DECLARATION, VIRTKEY, NOINVERT
+    "R",            ID_RUN,                 VIRTKEY, CONTROL, NOINVERT
+    "R",            ID_RUN,                 VIRTKEY, SHIFT, CONTROL, NOINVERT
+    VK_F12,         ID_SHOW_LOGIC_REFERENCE, VIRTKEY, ALT, NOINVERT
+    "T",            ID_VIEW_NAMES,          VIRTKEY, CONTROL, NOINVERT
+    "Q",            ID_STOP,                VIRTKEY, CONTROL, NOINVERT
+END
+
+
 /////////////////////////////////////////////////////////////////////////////
 //
 // Icon
@@ -116,6 +300,46 @@ IDR_WORKBENCH_FRAME     ICON                    "res\\frame.ico"
 STRINGTABLE
 BEGIN
     IDR_WORKBENCH_FRAME     "Logic Workbench"
+END
+
+STRINGTABLE
+BEGIN
+    ID_FILE_NEW             "Create a new document\nNew"
+    ID_FILE_OPEN            "Open an existing document\nOpen"
+END
+
+STRINGTABLE
+BEGIN
+    ID_EDIT_COPY            "Copy the selection and put it on the Clipboard\nCopy"
+    ID_EDIT_CUT             "Cut the selection and put it on the Clipboard\nCut"
+    ID_EDIT_FIND            "Find the specified text\nFind"
+    ID_EDIT_PASTE           "Insert Clipboard contents\nPaste"
+    ID_EDIT_UNDO            "Undo the last action\nUndo"
+    ID_EDIT_REDO            "Redo the last action\nRedo"
+END
+
+STRINGTABLE
+BEGIN
+    ID_WINDOW_NEW           "Open another window for the active document\nNew Window"
+    ID_WINDOW_ARRANGE       "Arrange icons at the bottom of the window\nArrange Icons"
+    ID_WINDOW_CASCADE       "Arrange windows so they overlap\nCascade"
+    ID_WINDOW_TILE_HORZ     "Arrange windows top to bottom\nTile Top to Bottom"
+    ID_WINDOW_TILE_VERT     "Arrange windows side by side\nTile Side by Side"
+END
+
+STRINGTABLE
+BEGIN
+    ID_APP_ABOUT            "Display program information and version number\nAbout"
+    ID_APP_EXIT             "Quit the application; prompts to save documents\nExit"
+    ID_HELP_FINDER          "Show help contents and index\nHelp Topics"
+END
+
+STRINGTABLE
+BEGIN
+    ID_PROPERTIES           "Modify Logic Workbech properties\nProperties"
+    ID_STOP                 "Stop running logic\nStop"
+    ID_VIEW_CSPRO_LOGIC     "View CSPro Logic"
+    ID_VIEW_JAVASCRIPT      "View JavaScript"
 END
 
 #endif    // English (United States) resources

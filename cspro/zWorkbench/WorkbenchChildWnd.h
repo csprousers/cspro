@@ -28,6 +28,15 @@ protected:
     LogicDialogBar& GetLogicDialogBar() override       { return m_logicDlgBar; }
     LogicReferenceWnd& GetLogicReferenceWnd() override { return m_logicReferenceWnd; }
 
+    // message handlers
+    void OnProperties();
+
+    void OnViewCode(UINT nID);
+
+    void OnCompile();
+    void OnRun();
+    void OnStop();
+
 private:
     LogicDialogBar m_logicDlgBar;
     LogicReferenceWnd m_logicReferenceWnd;
