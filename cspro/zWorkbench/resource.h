@@ -7,7 +7,7 @@
 #define IDC_ERRMSG_BOTH                 20501
 #define IDC_ERRMSG_DISPLAY              20502
 #define IDC_ERRMSG_LOG                  20503
-#define IDC_EVALUATE_JAVASCRIPT_BEFORE_LOGIC 20504
+#define IDC_EVALUATE_JAVASCRIPT_WITH_LOGIC 20504
 #define ID_PROPERTIES                   50201
 #define ID_STOP                         50202
 #define ID_VIEW_CSPRO_LOGIC             50203

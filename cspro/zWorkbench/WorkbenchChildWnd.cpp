@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "WorkbenchChildWnd.h"
+#include "WorkbenchEngine.h"
 #include "WorkbenchExecutor.h"
 #include "WorkbenchLogicView.h"
 #include "WorkbenchPropertiesDlg.h"
@@ -38,7 +39,7 @@ WorkbenchChildWnd::WorkbenchChildWnd()
 
 WorkbenchChildWnd::~WorkbenchChildWnd()
 {
-    ASSERT(m_scriptExecutor == nullptr);
+    ASSERT(m_workbenchExecutor == nullptr);
 }
 
 
@@ -162,13 +163,13 @@ void WorkbenchChildWnd::OnUpdateViewCode(CCmdUI* const pCmdUI)
 
 void WorkbenchChildWnd::OnUpdateScriptNotRunning(CCmdUI* const pCmdUI)
 {
-    pCmdUI->Enable(( m_scriptExecutor == nullptr ));
+    pCmdUI->Enable(( m_workbenchExecutor == nullptr ));
 }
 
 
 LRESULT WorkbenchChildWnd::OnIsScriptRunningToPreventClose(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    if( m_scriptExecutor == nullptr )
+    if( m_workbenchExecutor == nullptr )
         return 0;
 
     if( !m_closeAfterScriptCompletion )
@@ -179,9 +180,9 @@ LRESULT WorkbenchChildWnd::OnIsScriptRunningToPreventClose(WPARAM /*wParam*/, LP
             MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION
         );
 
-        if( m_scriptExecutor != nullptr )
+        if( m_workbenchExecutor != nullptr )
         {
-            m_scriptExecutor->Cancel();
+            m_workbenchExecutor->Cancel();
 
             if( result == IDYES )
                 m_closeAfterScriptCompletion = true;
@@ -200,9 +201,9 @@ LRESULT WorkbenchChildWnd::OnIsScriptRunningToPreventClose(WPARAM /*wParam*/, LP
 
 LRESULT WorkbenchChildWnd::OnScriptComplete(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    ASSERT(m_scriptExecutor != nullptr);
+    ASSERT(m_workbenchExecutor != nullptr);
 
-    m_scriptExecutor.reset();
+    m_workbenchExecutor.reset();
 
     m_stopPending = false;
 
@@ -215,47 +216,93 @@ LRESULT WorkbenchChildWnd::OnScriptComplete(WPARAM /*wParam*/, LPARAM /*lParam*/
 
 void WorkbenchChildWnd::OnCompile()
 {
-    ASSERT(m_scriptExecutor == nullptr && !m_stopPending);
+    ASSERT(m_workbenchExecutor == nullptr && !m_stopPending);
 
-    AfxMessageBox(L"WB_TODO OnCompile");
+    Compile();
 }
 
 
 void WorkbenchChildWnd::OnRun()
 {
-    ASSERT(m_scriptExecutor == nullptr && !m_stopPending);
+    ASSERT(m_workbenchExecutor == nullptr && !m_stopPending);
 
     // save the files before running
     WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
     workbench_doc.SaveTextSources();
 
-    m_scriptExecutor = std::make_unique<WorkbenchExecutor>();
+    if( !Compile() )
+        return;
 
-    m_scriptExecutor->Run(*this);
+    // prior to running the code, switch to the the Runtime Results tab
+    m_logicDlgBar.SelectRuntimeResultsTab();
+
+    ASSERT(m_workbenchEngine != nullptr);
+    m_workbenchExecutor = std::make_unique<WorkbenchExecutor>(*m_workbenchEngine);
+
+    m_workbenchExecutor->Run(*this);
 }
 
 
 void WorkbenchChildWnd::OnStop()
 {
-    ASSERT(m_scriptExecutor != nullptr && !m_stopPending);
+    ASSERT(m_workbenchExecutor != nullptr && !m_stopPending);
 
     const int result = AfxMessageBox(
         L"Are you sure that want to cancel the script?",
         MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION
     );
 
-    if( result == IDYES && m_scriptExecutor != nullptr )
+    if( result == IDYES && m_workbenchExecutor != nullptr )
     {
         m_stopPending = true;
-        m_scriptExecutor->Cancel();
+        m_workbenchExecutor->Cancel();
     }
 }
 
 
 void WorkbenchChildWnd::OnUpdateStop(CCmdUI* const pCmdUI)
 {
-    pCmdUI->Enable(( m_scriptExecutor != nullptr &&
+    pCmdUI->Enable(( m_workbenchExecutor != nullptr &&
                      !m_stopPending ));
+}
+
+
+bool WorkbenchChildWnd::Compile()
+{
+    try
+    {
+        WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
+        const WorkbenchProperties& properties = workbench_doc.GetProperties();
+        const WBProperties& wb_properties = properties.GetWBProperties();
+
+        const bool process_logic = GetWorkbenchLogicView().IsViewingLogic();
+        const bool process_js = ( !process_logic || wb_properties.evaluate_js_with_logic );
+
+        if( m_workbenchEngine == nullptr )
+        {
+            ASSERT(m_logicDlgBar.GetRuntimeResultsView() != nullptr);
+
+            m_workbenchEngine = std::make_unique<WorkbenchEngine>(
+                *m_logicDlgBar.GetRuntimeResultsView()
+            );
+        }
+
+        m_workbenchEngine->Compile(
+            properties,
+            wb_properties.add_open_dictionaries ? GetOpenDictionaries() : nullptr,
+            workbench_doc.GetMessageTextSource()->GetTextAsSharableString(),
+            process_logic ? workbench_doc.GetLogicTextSource()->GetTextAsSharableString() : SharableString(),
+            process_js ? workbench_doc.GetJavaScriptTextSource()->GetTextAsSharableString() : SharableString()
+        );
+
+        return true;
+    }
+
+    catch( const std::exception& exception )
+    {
+        ErrorMessage::PostMessageForDisplay(exception);
+        return false;
+    }
 }
 
 

@@ -37,6 +37,10 @@ public:
     CompilerOutputView& GetCompilerOutputView() noexcept;
     void SelectCompilerOutputTab();
 
+    // Returns, or selects, the "Runtime Results" tab.
+    RuntimeResultsView* GetRuntimeResultsView() noexcept;
+    void SelectRuntimeResultsTab();
+
     // Selects the "Messages" tab and returns the control used to edit messages.
     LogicCtrl* SelectMessageEditTab();
 
@@ -55,6 +59,7 @@ private:
     CDocument* m_doc;
     CompilerOutputView* m_compilerOutputView;
     std::optional<RuntimeResultsView*> m_runtimeResultsView;
+    int m_runtimeResultsTabIndex;
     MessageEditView* m_messageEditView;
     int m_messageEditTabIndex;
 };

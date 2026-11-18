@@ -6,6 +6,7 @@
 #include <zDesignerF/LogicReferenceWnd.h>
 
 class WorkbenchDoc;
+class WorkbenchEngine;
 class WorkbenchExecutor;
 class WorkbenchLogicView;
 
@@ -55,6 +56,9 @@ private:
     WorkbenchDoc& GetWorkbenchDoc();
     WorkbenchLogicView& GetWorkbenchLogicView();
 
+    // Compiles the script, returning false if there are errors.
+    bool Compile();
+
     std::shared_ptr<const std::vector<std::shared_ptr<const CDataDict>>> GetOpenDictionaries();
 
 private:
@@ -62,7 +66,9 @@ private:
     LogicReferenceWnd m_logicReferenceWnd;
     WorkbenchLogicView* m_workbenchLogicView;
 
-    std::unique_ptr<WorkbenchExecutor> m_scriptExecutor;
+    std::unique_ptr<WorkbenchEngine> m_workbenchEngine;
+
+    std::unique_ptr<WorkbenchExecutor> m_workbenchExecutor;
     bool m_stopPending;
     bool m_closeAfterScriptCompletion;
 

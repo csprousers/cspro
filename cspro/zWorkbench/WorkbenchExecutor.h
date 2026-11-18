@@ -1,13 +1,14 @@
 #pragma once
 
-#include <zToolsO/CancelFlag.h>
 #include <thread>
+
+class WorkbenchEngine;
 
 
 class WorkbenchExecutor
 {
 public:
-    WorkbenchExecutor();
+    WorkbenchExecutor(WorkbenchEngine& workbench_engine) noexcept;
     ~WorkbenchExecutor() noexcept;
 
     // Runs the workbench script in a thread, posting the
@@ -19,9 +20,6 @@ public:
     void Cancel();
 
 private:
-    void RunScript();
-
-private:
-    CancelFlag m_cancelFlag;
+    WorkbenchEngine& m_workbenchEngine;
     std::optional<std::thread> m_scriptThread;
 };

@@ -61,7 +61,7 @@ void WorkbenchPropertiesDlg::DoDataExchange(CDataExchange* const pDX)
     CDialog::DoDataExchange(pDX);
 
     DDX_Check(pDX, IDC_AUTO_ADD_OPEN_DICTS, m_wbDlgRunner.m_dialogWbProperties->add_open_dictionaries);
-    DDX_Check(pDX, IDC_EVALUATE_JAVASCRIPT_BEFORE_LOGIC, m_wbDlgRunner.m_dialogWbProperties->evaluate_js_before_logic);
+    DDX_Check(pDX, IDC_EVALUATE_JAVASCRIPT_WITH_LOGIC, m_wbDlgRunner.m_dialogWbProperties->evaluate_js_with_logic);
     DDX_Radio(pDX, IDC_ERRMSG_LOG, m_errmsgMode);
 }
 

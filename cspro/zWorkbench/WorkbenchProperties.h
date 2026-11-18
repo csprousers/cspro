@@ -10,7 +10,7 @@
 struct WBProperties
 {
     bool add_open_dictionaries = true;
-    bool evaluate_js_before_logic = false;
+    bool evaluate_js_with_logic = false;
 
     enum class ErrmsgMode { Log, Display, Both };
     ErrmsgMode errmsg_mode = ErrmsgMode::Log;

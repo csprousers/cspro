@@ -1,8 +1,10 @@
 #include "StdAfx.h"
 #include "WorkbenchExecutor.h"
+#include "WorkbenchEngine.h"
 
 
-WorkbenchExecutor::WorkbenchExecutor()
+WorkbenchExecutor::WorkbenchExecutor(WorkbenchEngine& workbench_engine) noexcept
+    :   m_workbenchEngine(workbench_engine)
 {
 }
 
@@ -28,7 +30,7 @@ void WorkbenchExecutor::Run(CWnd& wnd)
     m_scriptThread.emplace(
         [this, wnd_ = &wnd]()
         {
-            RunScript();
+            m_workbenchEngine.Run();
             wnd_->PostMessage(UWM::Workbench::ScriptComplete);
         }
     );
@@ -38,11 +40,5 @@ void WorkbenchExecutor::Run(CWnd& wnd)
 void WorkbenchExecutor::Cancel()
 {
     if( m_scriptThread.has_value() && m_scriptThread->joinable() )
-        m_cancelFlag = true;
-}
-
-
-void WorkbenchExecutor::RunScript()
-{
-    // WB_TODO
+        m_workbenchEngine.GetCancelFlag() = true;
 }

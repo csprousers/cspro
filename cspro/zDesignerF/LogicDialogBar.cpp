@@ -35,6 +35,7 @@ LogicDialogBar::LogicDialogBar()
         m_tabCtrl(std::make_unique<CMFCTabCtrl>()),
         m_doc(nullptr),
         m_compilerOutputView(nullptr),
+        m_runtimeResultsTabIndex(-1),
         m_messageEditView(nullptr),
         m_messageEditTabIndex(-1)
 {
@@ -122,6 +123,8 @@ int LogicDialogBar::OnCreate(LPCREATESTRUCT lpCreateStruct)
     // potentially create the runtime results window
     if( m_runtimeResultsView.has_value() )
     {
+        m_runtimeResultsTabIndex = tab_index;
+
         if( !create_tabbed_window(*m_runtimeResultsView, RuntimeResultsTabText, IDC_RUNTIME_RESULTS_TAB) )
             return -1;
     }
@@ -165,6 +168,21 @@ CompilerOutputView& LogicDialogBar::GetCompilerOutputView() noexcept
 void LogicDialogBar::SelectCompilerOutputTab()
 {
     m_tabCtrl->SetActiveTab(CompilerOutputTabIndex);
+}
+
+
+RuntimeResultsView* LogicDialogBar::GetRuntimeResultsView() noexcept
+{
+    return m_runtimeResultsView.has_value()
+        ? *m_runtimeResultsView
+        : nullptr;
+}
+
+
+void LogicDialogBar::SelectRuntimeResultsTab()
+{
+    ASSERT(m_runtimeResultsTabIndex != -1);
+    m_tabCtrl->SetActiveTab(m_runtimeResultsTabIndex);
 }
 
 

@@ -5,7 +5,7 @@
 CREATE_JSON_KEY(addOpenDictionaries)
 CREATE_JSON_KEY(application)
 CREATE_JSON_KEY(errmsgMode)
-CREATE_JSON_KEY(evaluateJavaScriptBeforeLogic)
+CREATE_JSON_KEY(evaluateJavaScriptWithLogic)
 
 CREATE_ENUM_JSON_SERIALIZER(WBProperties::ErrmsgMode,
     { WBProperties::ErrmsgMode::Log,     "log" },
@@ -59,7 +59,7 @@ WorkbenchProperties::WorkbenchProperties(std::string properties_file_path) noexc
 void WorkbenchProperties::ParseProperties(const JsonNode& json_node)
 {
     m_wbProperties.add_open_dictionaries = json_node.Get<bool>(JK::addOpenDictionaries);
-    m_wbProperties.evaluate_js_before_logic = json_node.Get<bool>(JK::evaluateJavaScriptBeforeLogic);
+    m_wbProperties.evaluate_js_with_logic = json_node.Get<bool>(JK::evaluateJavaScriptWithLogic);
     m_wbProperties.errmsg_mode = json_node.Get<WBProperties::ErrmsgMode>(JK::errmsgMode);
 
     m_application.emplace(json_node.Get<Application>(JK::application));
@@ -74,7 +74,7 @@ void WorkbenchProperties::SaveProperties() const noexcept
 
         json_writer->BeginObject()
                     .Write(JK::addOpenDictionaries, m_wbProperties.add_open_dictionaries)
-                    .Write(JK::evaluateJavaScriptBeforeLogic, m_wbProperties.evaluate_js_before_logic)
+                    .Write(JK::evaluateJavaScriptWithLogic, m_wbProperties.evaluate_js_with_logic)
                     .Write(JK::errmsgMode, m_wbProperties.errmsg_mode)
                     .Write(JK::application, *m_application)
                     .EndObject();
