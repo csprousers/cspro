@@ -30,6 +30,9 @@
     <ClCompile Include="WorkbenchProperties.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="WorkbenchPropertiesDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="zWorkbench.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

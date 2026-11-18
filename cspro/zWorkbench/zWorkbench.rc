@@ -337,6 +337,54 @@ IDR_WORKBENCH_FRAME     ICON                    "res\\frame.ico"
 
 /////////////////////////////////////////////////////////////////////////////
 //
+// Dialog
+//
+
+IDD_WORKBENCH_PROPERTIES DIALOGEX 0, 0, 438, 288
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Logic Workbench Properties"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    GROUPBOX        "General Options",IDC_STATIC,0,0,235,51
+    CONTROL         "Add all open dictionaries to CSPro logic as external dictionaries",IDC_AUTO_ADD_OPEN_DICTS,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,9,15,215,10
+    CONTROL         "Evaluate JavaScript as a global script before running CSPro logic",IDC_EVALUATE_JAVASCRIPT_BEFORE_LOGIC,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,9,31,224,10
+    GROUPBOX        "Result of 'errmsg' Function",IDC_STATIC,0,61,235,60
+    CONTROL         "Log message to Runtime Results",IDC_ERRMSG_LOG,"Button",BS_AUTORADIOBUTTON | WS_GROUP,9,73,119,10
+    CONTROL         "Display message visually",IDC_ERRMSG_DISPLAY,"Button",BS_AUTORADIOBUTTON,9,88,94,10
+    CONTROL         "Both (log and display)",IDC_ERRMSG_BOTH,"Button",BS_AUTORADIOBUTTON,9,103,85,10
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO
+BEGIN
+    IDD_WORKBENCH_PROPERTIES, DIALOG
+    BEGIN
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// AFX_DIALOG_LAYOUT
+//
+
+IDD_WORKBENCH_PROPERTIES AFX_DIALOG_LAYOUT
+BEGIN
+    0
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
 // String Table
 //
 

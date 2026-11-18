@@ -3,6 +3,8 @@
 #include <zDesignerF/zDesignerF.h>
 #include <zAppO/Application.h>
 
+class PropertiesDlgPage;
+
 
 // --------------------------------------------------------------------------
 // PropertiesDlgRunner provides a way, from zDesignerF, to access the
@@ -24,6 +26,9 @@ public:
     std::optional<Application> ShowDialog();
 
     virtual bool AddApplicationPropertiesFilePage() const noexcept { return true; }
+
+    using AddCustomPagesCallback = std::function<void(const wchar_t* caption, CDialog* const dialog, UINT dialog_template_id, std::shared_ptr<PropertiesDlgPage> page)>;
+    virtual void AddCustomPages(const AddCustomPagesCallback& add_page_callback) { add_page_callback; }
 
 private:
     const Application& m_referenceApplication;

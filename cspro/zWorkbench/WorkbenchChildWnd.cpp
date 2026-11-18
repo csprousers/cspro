@@ -93,16 +93,27 @@ void WorkbenchChildWnd::OnProperties()
 {
     WorkbenchProperties& properties = GetWorkbenchDoc().GetProperties();
 
-    WorkbenchPropertiesDlgRunner properties_dlg_runner(properties.GetApplication());
+    WorkbenchPropertiesDlgRunner properties_dlg_runner(properties);
 
-    std::optional<Application> modified_application = properties_dlg_runner.ShowDialog();
+    std::tuple<std::optional<Application>, std::optional<WBProperties>> modified_application_and_properties = properties_dlg_runner.ShowDialog();
 
-    if( !modified_application.has_value() )
+    if( !std::get<0>(modified_application_and_properties).has_value() &&
+        !std::get<1>(modified_application_and_properties).has_value() )
+    {
         return;
+    }
 
-    const bool logic_settings_changed = ( modified_application->GetLogicSettings() != properties.GetApplication().GetLogicSettings() );
+    bool logic_settings_changed = false;
 
-    properties.SetApplication(std::move(modified_application.value()));
+    if( std::get<0>(modified_application_and_properties).has_value() )
+    {
+        logic_settings_changed = ( std::get<0>(modified_application_and_properties)->GetLogicSettings() != properties.GetApplication().GetLogicSettings() );
+        properties.SetApplication(std::move(*std::get<0>(modified_application_and_properties)));
+    }
+
+    if( std::get<1>(modified_application_and_properties).has_value() )
+        properties.SetWBProperties(std::move(*std::get<1>(modified_application_and_properties)));
+
     properties.SaveProperties();
 
     if( logic_settings_changed )

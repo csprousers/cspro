@@ -3,6 +3,27 @@
 #include <zAppO/Application.h>
 
 
+// --------------------------------------------------------------------------
+// WBProperties: Workbench-specific properties
+// --------------------------------------------------------------------------
+
+struct WBProperties
+{
+    bool add_open_dictionaries = true;
+    bool evaluate_js_before_logic = false;
+
+    enum class ErrmsgMode { Log, Display, Both };
+    ErrmsgMode errmsg_mode = ErrmsgMode::Log;
+
+    bool operator==(const WBProperties& rhs) const noexcept;
+    bool operator!=(const WBProperties& rhs) const noexcept { return !( *this == rhs ); }
+};
+
+
+// --------------------------------------------------------------------------
+// WorkbenchProperties: Application, and workbench-specific, properties
+// --------------------------------------------------------------------------
+
 class WorkbenchProperties
 {
 public:
@@ -14,8 +35,10 @@ public:
     // Errors writing the file are ignored.
     void SaveProperties() const noexcept;
 
+    const WBProperties& GetWBProperties() const noexcept      { return m_wbProperties; }
+    void SetWBProperties(WBProperties wb_properties) noexcept { m_wbProperties = std::move(wb_properties); }
+
     const Application& GetApplication() const noexcept    { return *m_application; }
-    Application& GetApplication() noexcept                { return *m_application; }
     void SetApplication(Application application) noexcept { m_application.emplace(std::move(application)); }
 
 private:
@@ -23,5 +46,6 @@ private:
 
 private:
     std::string m_propertiesFilePath;
+    WBProperties m_wbProperties;
     std::optional<Application> m_application;
 };

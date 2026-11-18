@@ -20,6 +20,18 @@ PropertiesDlg::PropertiesDlg(const Application& application, PropertiesDlgRunner
         m_propertiesDlgRunner(properties_dlg_runner),
         m_applicationProperties(application.GetApplicationProperties())
 {
+    // add any custom pages
+    if( m_propertiesDlgRunner != nullptr )
+    {
+        m_propertiesDlgRunner->AddCustomPages(
+            [&](const wchar_t* const caption, CDialog* const dialog,
+                const UINT dialog_template_id, std::shared_ptr<PropertiesDlgPage> page)
+            {
+                AddPage(caption, dialog, dialog_template_id, std::move(page));
+            }
+        );
+    }
+
     // paradata
     AddPage(
         L"Paradata",
@@ -103,16 +115,24 @@ void PropertiesDlg::ResizeDlg(const CRect& /*new_page_rect*/)
 }
 
 
-template<typename T>
-std::shared_ptr<T> PropertiesDlg::AddPage(const TCHAR* const caption, std::shared_ptr<T> page, CDialog* const parent_page/* = nullptr*/)
+void PropertiesDlg::AddPage(const wchar_t* const caption, CDialog* const dialog, const UINT dialog_template_id,
+                            std::shared_ptr<PropertiesDlgPage> page, CDialog* const parent_page/* = nullptr*/)
 {
-    CDialog* const dialog = std::dynamic_pointer_cast<T, CDialog>(page).get();
-    ASSERT(dialog != nullptr);
+    ASSERT(dialog != nullptr && page != nullptr);
 
-    dialog->Create(T::IDD, this);
+    dialog->Create(dialog_template_id, this);
     CTreePropertiesDlg::AddPage(dialog, caption, parent_page);
 
-    m_propertiesDlgPagesMap.try_emplace(dialog, page);
+    m_propertiesDlgPagesMap.try_emplace(dialog, std::move(page));
+}
+
+
+template<typename T>
+std::shared_ptr<T> PropertiesDlg::AddPage(const wchar_t* const caption, std::shared_ptr<T> page, CDialog* const parent_page/* = nullptr*/)
+{
+    CDialog* const dialog = std::dynamic_pointer_cast<T, CDialog>(page).get();
+
+    AddPage(caption, dialog, T::IDD, page, parent_page);
 
     return page;
 }

@@ -31,8 +31,11 @@ protected:
     void OnResetProperties();
 
 private:
+    void AddPage(const wchar_t* caption, CDialog* dialog, UINT dialog_template_id,
+                 std::shared_ptr<PropertiesDlgPage> page, CDialog* parent_page = nullptr);
+
     template<typename T>
-    std::shared_ptr<T> AddPage(const TCHAR* caption, std::shared_ptr<T> page, CDialog* parent_page = nullptr);
+    std::shared_ptr<T> AddPage(const wchar_t* caption, std::shared_ptr<T> page, CDialog* parent_page = nullptr);
 
 private:
     PropertiesDlgRunner* m_propertiesDlgRunner;

@@ -26,6 +26,7 @@
     <ClCompile Include="WorkbenchDoc.cpp" />
     <ClCompile Include="WorkbenchLogicView.cpp" />
     <ClCompile Include="WorkbenchProperties.cpp" />
+    <ClCompile Include="WorkbenchPropertiesDlg.cpp" />
     <ClCompile Include="zWorkbench.cpp" />
   </ItemGroup>
   <ItemGroup>
