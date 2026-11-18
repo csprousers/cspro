@@ -55,6 +55,8 @@ private:
     WorkbenchDoc& GetWorkbenchDoc();
     WorkbenchLogicView& GetWorkbenchLogicView();
 
+    std::shared_ptr<const std::vector<std::shared_ptr<const CDataDict>>> GetOpenDictionaries();
+
 private:
     LogicDialogBar m_logicDlgBar;
     LogicReferenceWnd m_logicReferenceWnd;
@@ -63,4 +65,6 @@ private:
     std::unique_ptr<WorkbenchExecutor> m_scriptExecutor;
     bool m_stopPending;
     bool m_closeAfterScriptCompletion;
+
+    std::shared_ptr<std::vector<std::shared_ptr<const CDataDict>>> m_dictionaries;
 };

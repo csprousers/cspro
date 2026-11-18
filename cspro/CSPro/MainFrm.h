@@ -176,6 +176,8 @@ protected:
     LRESULT OnGetCurrentLanguageName(WPARAM wParam, LPARAM lParam);
     afx_msg void OnChangeDictionaryLanguage();
 
+    LRESULT OnCreateCopiesOfOpenDictionaries(WPARAM wParam, LPARAM lParam);
+
 
     // document functions
     // --------------------------------------------------------------------------

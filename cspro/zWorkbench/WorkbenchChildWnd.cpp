@@ -99,6 +99,11 @@ void WorkbenchChildWnd::OnMDIActivate(const BOOL bActivate, CWnd* const pActivat
 {
     __super::OnMDIActivate(bActivate, pActivateWnd, pDeactivateWnd);
 
+    // reset the cached queried dictionaries so that we requery them in case
+    // they are modified while the workbench is not open
+    if( !bActivate )
+        m_dictionaries.reset();
+
     WindowsDesktopMessage::Send(bActivate ? UWM::Designer::ShowToolbar : UWM::Designer::HideToolbar, 0, this);
 }
 
@@ -251,4 +256,18 @@ void WorkbenchChildWnd::OnUpdateStop(CCmdUI* const pCmdUI)
 {
     pCmdUI->Enable(( m_scriptExecutor != nullptr &&
                      !m_stopPending ));
+}
+
+
+std::shared_ptr<const std::vector<std::shared_ptr<const CDataDict>>> WorkbenchChildWnd::GetOpenDictionaries()
+{
+    if( m_dictionaries == nullptr )
+    {
+        m_dictionaries = std::make_unique<std::vector<std::shared_ptr<const CDataDict>>>();
+
+        if( WindowsDesktopMessage::Send(UWM::Designer::CreateCopiesOfOpenDictionaries, m_dictionaries.get()) == 0 )
+            throw CSProException("There was an error accessing the dictionaries.");
+    }
+
+    return m_dictionaries;
 }

@@ -164,6 +164,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_MESSAGE(UWM::Designer::GetCurrentLanguageName, OnGetCurrentLanguageName)
     ON_COMMAND(ID_CHANGE_LANGUAGE, OnChangeDictionaryLanguage)
 
+    ON_MESSAGE(UWM::Designer::CreateCopiesOfOpenDictionaries, OnCreateCopiesOfOpenDictionaries)
+
     // Code Menu
     ON_COMMAND(ID_CODE_STRING_ENCODER, OnStringEncoder)
     ON_COMMAND(ID_CODE_PATH_ADJUSTER, OnPathAdjuster)
@@ -5750,6 +5752,32 @@ LRESULT CMainFrame::OnGetLexerLanguage(const WPARAM /*wParam*/, const LPARAM lPa
     {
         ASSERT(pWnd->GetActiveDocument()->IsKindOf(RUNTIME_CLASS(CTabulateDoc)));
         lexer_language = Lexers::GetLexer_Logic(pAplDoc->GetAppObject());
+    }
+
+    return 1;
+}
+
+
+LRESULT CMainFrame::OnCreateCopiesOfOpenDictionaries(const WPARAM wParam, LPARAM /*lParam*/)
+{
+    const auto dictionaries = reinterpret_cast<std::vector<std::shared_ptr<const CDataDict>>*>(wParam);
+    ASSERT(dictionaries != nullptr && dictionaries->empty());
+
+    CDDTreeCtrl& dict_tree = m_SizeDlgBar.m_DictTree;
+    HTREEITEM hItem = dict_tree.GetRootItem();
+
+    while( hItem != nullptr )
+    {
+        DictTreeNode* const dict_tree_node = dict_tree.GetTreeNode(hItem);
+        ASSERT(dict_tree_node != nullptr && dict_tree_node->GetDDDoc() != nullptr);
+
+        const std::shared_ptr<const CDataDict> dictionary = dict_tree_node->GetDDDoc()->GetSharedDictionary();
+        ASSERT(dictionary != nullptr);
+
+        // add a copy of the dictionary
+        dictionaries->emplace_back(std::make_unique<CDataDict>(*dictionary));
+
+        hItem = dict_tree.GetNextSiblingItem(hItem);
     }
 
     return 1;
