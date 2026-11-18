@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "WorkbenchChildWnd.h"
+#include "WorkbenchExecutor.h"
 #include "WorkbenchLogicView.h"
 #include "WorkbenchPropertiesDlg.h"
 #include <zDesignerF/resource_shared.h>
@@ -16,15 +17,28 @@ BEGIN_MESSAGE_MAP(WorkbenchChildWnd, ApplicationChildWnd)
     ON_UPDATE_COMMAND_UI(ID_VIEW_CSPRO_LOGIC, OnUpdateViewCode)
     ON_COMMAND_RANGE(ID_VIEW_JAVASCRIPT, ID_VIEW_JAVASCRIPT, OnViewCode)
     ON_UPDATE_COMMAND_UI(ID_VIEW_JAVASCRIPT, OnUpdateViewCode)
+    ON_MESSAGE(UWM::Workbench::IsScriptRunningToPreventClose, OnIsScriptRunningToPreventClose)
+    ON_MESSAGE(UWM::Workbench::ScriptComplete, OnScriptComplete)
     ON_COMMAND(ID_COMPILE, OnCompile)
+    ON_UPDATE_COMMAND_UI(ID_COMPILE, OnUpdateScriptNotRunning)
     ON_COMMAND(ID_RUN, OnRun)
+    ON_UPDATE_COMMAND_UI(ID_RUN, OnUpdateScriptNotRunning)
     ON_COMMAND(ID_STOP, OnStop)
+    ON_UPDATE_COMMAND_UI(ID_STOP, OnUpdateStop)
 END_MESSAGE_MAP()
 
 
 WorkbenchChildWnd::WorkbenchChildWnd()
-    :   m_workbenchLogicView(nullptr)
+    :   m_workbenchLogicView(nullptr),
+        m_stopPending(false),
+        m_closeAfterScriptCompletion(false)
 {
+}
+
+
+WorkbenchChildWnd::~WorkbenchChildWnd()
+{
+    ASSERT(m_scriptExecutor == nullptr);
 }
 
 
@@ -141,23 +155,100 @@ void WorkbenchChildWnd::OnUpdateViewCode(CCmdUI* const pCmdUI)
 }
 
 
+void WorkbenchChildWnd::OnUpdateScriptNotRunning(CCmdUI* const pCmdUI)
+{
+    pCmdUI->Enable(( m_scriptExecutor == nullptr ));
+}
+
+
+LRESULT WorkbenchChildWnd::OnIsScriptRunningToPreventClose(WPARAM /*wParam*/, LPARAM /*lParam*/)
+{
+    if( m_scriptExecutor == nullptr )
+        return 0;
+
+    if( !m_closeAfterScriptCompletion )
+    {
+        const int result = AfxMessageBox(
+            L"The Logic Workbench is currently running a script and cannot be closed until it completes.\n\n"
+            "Do you want to cancel the script and close the Logic Workbench?",
+            MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION
+        );
+
+        if( m_scriptExecutor != nullptr )
+        {
+            m_scriptExecutor->Cancel();
+
+            if( result == IDYES )
+                m_closeAfterScriptCompletion = true;
+        }
+
+        // if the script completed while the dialog was up, potentially close the dialog
+        else if( result == IDYES )
+        {
+            PostMessage(WM_CLOSE);
+        }
+    }
+
+    return 1;
+}
+
+
+LRESULT WorkbenchChildWnd::OnScriptComplete(WPARAM /*wParam*/, LPARAM /*lParam*/)
+{
+    ASSERT(m_scriptExecutor != nullptr);
+
+    m_scriptExecutor.reset();
+
+    m_stopPending = false;
+
+    if( m_closeAfterScriptCompletion )
+        PostMessage(WM_CLOSE);
+
+    return 1;
+}
+
+
 void WorkbenchChildWnd::OnCompile()
 {
+    ASSERT(m_scriptExecutor == nullptr && !m_stopPending);
+
     AfxMessageBox(L"WB_TODO OnCompile");
 }
 
 
 void WorkbenchChildWnd::OnRun()
 {
+    ASSERT(m_scriptExecutor == nullptr && !m_stopPending);
+
     // save the files before running
     WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
     workbench_doc.SaveTextSources();
 
-    AfxMessageBox(L"WB_TODO OnRun");
+    m_scriptExecutor = std::make_unique<WorkbenchExecutor>();
+
+    m_scriptExecutor->Run(*this);
 }
 
 
 void WorkbenchChildWnd::OnStop()
 {
-    AfxMessageBox(L"WB_TODO OnStop");
+    ASSERT(m_scriptExecutor != nullptr && !m_stopPending);
+
+    const int result = AfxMessageBox(
+        L"Are you sure that want to cancel the script?",
+        MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION
+    );
+
+    if( result == IDYES && m_scriptExecutor != nullptr )
+    {
+        m_stopPending = true;
+        m_scriptExecutor->Cancel();
+    }
+}
+
+
+void WorkbenchChildWnd::OnUpdateStop(CCmdUI* const pCmdUI)
+{
+    pCmdUI->Enable(( m_scriptExecutor != nullptr &&
+                     !m_stopPending ));
 }

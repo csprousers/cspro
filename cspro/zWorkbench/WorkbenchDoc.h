@@ -40,8 +40,10 @@ protected:
 
     BOOL DoFileSave() override;
 
+    BOOL SaveModified() override;
+
 private:
-    WorkbenchChildWnd* GetWorkbenchChildWnd();
+    WorkbenchChildWnd& GetWorkbenchChildWnd();
 
 private:
     std::string m_workbenchDirectory;

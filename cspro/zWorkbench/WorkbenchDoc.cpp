@@ -123,22 +123,31 @@ BOOL WorkbenchDoc::DoFileSave()
 }
 
 
+BOOL WorkbenchDoc::SaveModified()
+{
+    return ( GetWorkbenchChildWnd().SendMessage(UWM::Workbench::IsScriptRunningToPreventClose) == 0 );
+}
+
+
 const LogicSettings& WorkbenchDoc::GetLogicSettings()
 {
     return m_properties->GetApplication().GetLogicSettings();
 }
 
 
-WorkbenchChildWnd* WorkbenchDoc::GetWorkbenchChildWnd()
+WorkbenchChildWnd& WorkbenchDoc::GetWorkbenchChildWnd()
 {
     if( m_workbenchChildWnd == nullptr )
+    {
         m_workbenchChildWnd = GetParentFrame<WorkbenchChildWnd>(*this);
+        ASSERT(m_workbenchChildWnd != nullptr);
+    }
 
-    return m_workbenchChildWnd;
+    return *m_workbenchChildWnd;
 }
 
 
 ApplicationChildWnd* WorkbenchDoc::GetApplicationChildWnd()
 {
-    return GetWorkbenchChildWnd();
+    return &GetWorkbenchChildWnd();
 }

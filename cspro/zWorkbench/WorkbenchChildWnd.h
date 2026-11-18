@@ -6,6 +6,7 @@
 #include <zDesignerF/LogicReferenceWnd.h>
 
 class WorkbenchDoc;
+class WorkbenchExecutor;
 class WorkbenchLogicView;
 
 
@@ -17,6 +18,8 @@ protected:
     WorkbenchChildWnd();
 
 public:
+    ~WorkbenchChildWnd();
+
     BOOL Create(LPCTSTR lpszClassName, LPCTSTR lpszWindowName, DWORD dwStyle = WS_CHILD | WS_VISIBLE | WS_OVERLAPPEDWINDOW,
                 const RECT& rect = rectDefault, CMDIFrameWnd* pParentWnd = nullptr, CCreateContext* pContext = nullptr) override;
 
@@ -38,9 +41,15 @@ protected:
     void OnViewCode(UINT nID);
     void OnUpdateViewCode(CCmdUI* pCmdUI);
 
+    void OnUpdateScriptNotRunning(CCmdUI* pCmdUI);
+    LRESULT OnIsScriptRunningToPreventClose(WPARAM wParam, LPARAM lParam);
+    LRESULT OnScriptComplete(WPARAM wParam, LPARAM lParam);
+
     void OnCompile();
     void OnRun();
+
     void OnStop();
+    void OnUpdateStop(CCmdUI* pCmdUI);
 
 private:
     WorkbenchDoc& GetWorkbenchDoc();
@@ -50,4 +59,8 @@ private:
     LogicDialogBar m_logicDlgBar;
     LogicReferenceWnd m_logicReferenceWnd;
     WorkbenchLogicView* m_workbenchLogicView;
+
+    std::unique_ptr<WorkbenchExecutor> m_scriptExecutor;
+    bool m_stopPending;
+    bool m_closeAfterScriptCompletion;
 };
