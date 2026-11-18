@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "WorkbenchChildWnd.h"
 #include "WorkbenchLogicView.h"
+#include "WorkbenchPropertiesDlg.h"
 #include <zDesignerF/resource_shared.h>
 #include <zDesignerF/UWM.h>
 
@@ -90,7 +91,22 @@ void WorkbenchChildWnd::OnMDIActivate(const BOOL bActivate, CWnd* const pActivat
 
 void WorkbenchChildWnd::OnProperties()
 {
-    AfxMessageBox(L"WB_TODO OnProperties");
+    WorkbenchProperties& properties = GetWorkbenchDoc().GetProperties();
+
+    WorkbenchPropertiesDlgRunner properties_dlg_runner(properties.GetApplication());
+
+    std::optional<Application> modified_application = properties_dlg_runner.ShowDialog();
+
+    if( !modified_application.has_value() )
+        return;
+
+    const bool logic_settings_changed = ( modified_application->GetLogicSettings() != properties.GetApplication().GetLogicSettings() );
+
+    properties.SetApplication(std::move(modified_application.value()));
+    properties.SaveProperties();
+
+    if( logic_settings_changed )
+        GetActiveDocument()->UpdateAllViews(nullptr, Hint::LogicSettingsChanged);
 }
 
 

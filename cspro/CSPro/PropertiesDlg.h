@@ -1,7 +1,8 @@
-﻿#pragma once
+#pragma once
 
 #include <CSPro/PropertiesDlgPage.h>
 #include <zUToolO/TreePrps.h>
+#include <zDesignerF/PropertiesDlgRunner.h>
 
 class PropertiesDlgApplicationPropertiesFilePage;
 class PropertiesDlgLogicSettingsPage;
@@ -10,7 +11,7 @@ class PropertiesDlgLogicSettingsPage;
 class PropertiesDlg : public CTreePropertiesDlg
 {
 public:
-    PropertiesDlg(const Application& application, CWnd* pParent = nullptr);
+    PropertiesDlg(const Application& application, PropertiesDlgRunner* properties_dlg_runner, CWnd* pParent = nullptr);
 
     ApplicationProperties ReleaseApplicationProperties() { return std::move(m_applicationProperties); }
 
@@ -34,6 +35,7 @@ private:
     std::shared_ptr<T> AddPage(const TCHAR* caption, std::shared_ptr<T> page, CDialog* parent_page = nullptr);
 
 private:
+    PropertiesDlgRunner* m_propertiesDlgRunner;
     ApplicationProperties m_applicationProperties;
 
     std::map<CDialog*, std::shared_ptr<PropertiesDlgPage>> m_propertiesDlgPagesMap;

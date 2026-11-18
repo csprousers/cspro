@@ -84,6 +84,9 @@
     <ClCompile Include="PathAdjusterDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="PropertiesDlgRunner.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="PropertyGrid\BoolProperty.cpp">
       <Filter>Source Files\PropertyGrid</Filter>
     </ClCompile>
@@ -225,6 +228,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="PathAdjusterDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="PropertiesDlgRunner.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="PropertyGrid\CustomProperties.h">

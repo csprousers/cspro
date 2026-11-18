@@ -1,7 +1,6 @@
 #include "StdAfx.h"
 #include "WorkbenchLogicView.h"
 #include <zToolsO/WinSettings.h>
-#include <zDesignerF/OnUpdateHints.h>
 
 
 IMPLEMENT_DYNCREATE(WorkbenchLogicView, LogicView)
@@ -34,6 +33,17 @@ void WorkbenchLogicView::OnUpdate(CView* const pSender, const LPARAM lHint, CObj
         {
             ASSERT(&GetWorkbenchDoc() == assert_cast<DesignerDoc*>(pHint));
             SendMessage(UWM::Workbench::RefreshCode);
+            break;
+        }
+
+        case Hint::LogicSettingsChanged:
+        {
+            if( m_viewingLogic )
+            {
+                WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
+                m_logicCtrl->ToggleLexer(Lexers::GetLexer_Logic(workbench_doc.GetLogicSettings()));
+            }
+
             break;
         }
     }

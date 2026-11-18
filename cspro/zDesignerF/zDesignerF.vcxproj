@@ -40,6 +40,7 @@
     <ClCompile Include="MessageEditView.cpp" />
     <ClCompile Include="NewFileCreator.cpp" />
     <ClCompile Include="PathAdjusterDlg.cpp" />
+    <ClCompile Include="PropertiesDlgRunner.cpp" />
     <ClCompile Include="PropertyGrid\BoolProperty.cpp" />
     <ClCompile Include="PropertyGrid\CStringProperty.cpp" />
     <ClCompile Include="PropertyGrid\CustomProperties.cpp" />
@@ -91,6 +92,7 @@
     <ClInclude Include="NewFileCreator.h" />
     <ClInclude Include="OnUpdateHints.h" />
     <ClInclude Include="PathAdjusterDlg.h" />
+    <ClInclude Include="PropertiesDlgRunner.h" />
     <ClInclude Include="PropertyGrid\CustomProperties.h" />
     <ClInclude Include="PropertyGrid\FilenamePropertyBase.h" />
     <ClInclude Include="PropertyGrid\ListPropertyBuilder.h" />

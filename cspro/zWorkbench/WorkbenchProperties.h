@@ -14,8 +14,9 @@ public:
     // Errors writing the file are ignored.
     void SaveProperties() const noexcept;
 
-    const Application& GetApplication() const noexcept { return *m_application; }
-    Application& GetApplication() noexcept             { return *m_application; }
+    const Application& GetApplication() const noexcept    { return *m_application; }
+    Application& GetApplication() noexcept                { return *m_application; }
+    void SetApplication(Application application) noexcept { m_application.emplace(std::move(application)); }
 
 private:
     void ParseProperties(const JsonNode& json_node);

@@ -36,6 +36,7 @@
     <ClInclude Include="WorkbenchDoc.h" />
     <ClInclude Include="WorkbenchLogicView.h" />
     <ClInclude Include="WorkbenchProperties.h" />
+    <ClInclude Include="WorkbenchPropertiesDlg.h" />
     <ClInclude Include="zWorkbench.h" />
   </ItemGroup>
   <ItemGroup>

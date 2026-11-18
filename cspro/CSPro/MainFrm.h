@@ -165,6 +165,7 @@ protected:
     afx_msg void OnDropFiles(HDROP hDropInfo); // 20110128
     afx_msg void OnUpdateIfApplicationIsAvailable(CCmdUI* pCmdUI);
     afx_msg void OnOptionsProperties();
+    LRESULT OnShowPropertiesDialog(WPARAM wParam, LPARAM lParam);
     LRESULT OnSetExternalApplicationProperties(WPARAM wParam, LPARAM lParam);
     LRESULT OnShowFileProperties(WPARAM wParam, LPARAM lParam);
     LRESULT OnIsReservedWord(WPARAM wParam, LPARAM lParam);

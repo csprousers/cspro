@@ -134,6 +134,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
 
     ON_UPDATE_COMMAND_UI(ID_OPTIONS_APPLICATION_PROPERTIES, OnUpdateIfApplicationIsAvailable)
     ON_COMMAND(ID_OPTIONS_APPLICATION_PROPERTIES, OnOptionsProperties)
+    ON_MESSAGE(UWM::Designer::ShowPropertiesDialog, OnShowPropertiesDialog)
     ON_MESSAGE(UWM::CSPro::SetExternalApplicationProperties, OnSetExternalApplicationProperties)
 
     ON_MESSAGE(UWM::Designer::ShowFileProperties, OnShowFileProperties)
@@ -5191,7 +5192,7 @@ void CMainFrame::OnOptionsProperties()
     CAplDoc* pAplDoc = ProcessFOForSrcCode(*pDoc);
     Application& application = pAplDoc->GetAppObject();
 
-    PropertiesDlg properties_dlg(application);
+    PropertiesDlg properties_dlg(application, nullptr);
 
     if( properties_dlg.DoModal() != IDOK )
         return;
@@ -5242,7 +5243,7 @@ void CMainFrame::OnOptionsProperties()
 
         // refresh the Scintilla lexers in case the logic version changed
 
-        // update the logic
+        // update the logic ... TODO: refactor ApplicationLogicView subclasses to instead respond to Hint::LogicSettingsChanged
         assert_cast<ApplicationChildWnd*>(pWnd)->GetSourceLogicCtrl()->PostMessage(UWM::Edit::RefreshLexer);
 
         // update the messages
@@ -5251,6 +5252,31 @@ void CMainFrame::OnOptionsProperties()
 
     // reset any cached objects (e.g., if the logic version changed, the user message files need to be processed again)
     DesignerApplicationLoader::ResetCachedObjects();
+}
+
+
+LRESULT CMainFrame::OnShowPropertiesDialog(const WPARAM wParam, LPARAM /*lParam*/)
+{
+    PropertiesDlgRunner& properties_dlg_runner = *reinterpret_cast<PropertiesDlgRunner*>(wParam);
+    const Application& reference_application = properties_dlg_runner.GetReferenceApplication();
+
+    PropertiesDlg properties_dlg(reference_application, &properties_dlg_runner);
+
+    if( properties_dlg.DoModal() != IDOK )
+        return 0;
+
+    Application modified_application = reference_application;
+    modified_application.SetApplicationProperties(properties_dlg.ReleaseApplicationProperties());
+
+    // some properties are not part of the ApplicationProperties object
+    modified_application.SetLogicSettings(properties_dlg.GetLogicSettings());
+
+    properties_dlg_runner.SetApplication(std::move(modified_application));
+
+    // reset any cached objects (e.g., if the logic version changed, the user message files need to be processed again)
+    DesignerApplicationLoader::ResetCachedObjects();
+
+    return 1;
 }
 
 

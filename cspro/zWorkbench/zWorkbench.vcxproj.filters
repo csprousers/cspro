@@ -56,6 +56,9 @@
     <ClInclude Include="WorkbenchProperties.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="WorkbenchPropertiesDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="zWorkbench.h">
       <Filter>Header Files</Filter>
     </ClInclude>
