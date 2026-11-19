@@ -11,4 +11,5 @@
 #include <zUtilO/TextSourceEditable.h>
 #include <zUtilF/DocViewIterators.h>
 #include <zJson/Json.h>
+#include <zDictO/DDClass.h>
 #include <zDesignerF/OnUpdateHints.h>

@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "WorkbenchEngine.h"
-#include <zDictO/DDClass.h>
+#include "WorkbenchApplicationLoader.h"
+#include <zEngineO/ApplicationBuilder.h>
 
 
 WorkbenchEngine::WorkbenchEngine(RuntimeResultsView& runtime_results_view)
@@ -15,11 +16,14 @@ void WorkbenchEngine::Compile(const WorkbenchProperties& properties,
                               const SharableString& logic,
                               const SharableString& js_script)
 {
-    m_cancelFlag = false;
+    m_data.cancel_flag = false;
 
-    m_dictionaries = std::move(dictionaries);
+    m_data.dictionaries = std::move(dictionaries);
 
     SetApplicationProperties(properties);
+
+    // build the workbench script application
+    BuildApplication(std::make_unique<WorkbenchApplicationLoader>(m_data), EngineAppType::Script);
 
     ASSERT(messages.IsSet());
     CompileMessages(*messages);
@@ -34,17 +38,17 @@ void WorkbenchEngine::Compile(const WorkbenchProperties& properties,
 
 void WorkbenchEngine::SetApplicationProperties(const WorkbenchProperties& properties)
 {
-    m_wbProperties = properties.GetWBProperties();
-    m_application = std::make_unique<Application>(properties.GetApplication());
+    m_data.wb_properties = properties.GetWBProperties();
+    m_data.application = std::make_unique<Application>(properties.GetApplication());
 
     // add any open dictionaries as external dictionaries
-    if( m_dictionaries != nullptr )
+    if( m_data.dictionaries != nullptr )
     {
-        ASSERT(m_wbProperties.add_open_dictionaries);
+        ASSERT(m_data.wb_properties.add_open_dictionaries);
 
         std::set<std::string> dictionary_names;
 
-        for( const std::shared_ptr<CDataDict>& dictionary : *m_dictionaries )
+        for( const std::shared_ptr<CDataDict>& dictionary : *m_data.dictionaries )
         {
             // in case there are multiple dictionaries with the same name
             // (e.g., two working storage dictionaries), only add the "first" one
@@ -53,15 +57,13 @@ void WorkbenchEngine::SetApplicationProperties(const WorkbenchProperties& proper
 
             dictionary_names.insert(dictionary->GetName());
 
-            m_application->AddDictionaryDescription(DictionaryDescription(
+            m_data.application->AddDictionaryDescription(DictionaryDescription(
                 dictionary->GetFilePath(),
                 std::string(), // parent_file_path,
                 DictionaryType::External
             ));
 
-            m_application->AddExternalDictionary(dictionary->GetFilePath());
-
-            m_application->AddRuntimeExternalDictionary(dictionary);
+            m_data.application->AddExternalDictionary(dictionary->GetFilePath());
         }
     }
 }
@@ -87,6 +89,6 @@ void WorkbenchEngine::CompileJavaScript(const std::string& js_script)
 
 void WorkbenchEngine::Run()
 {
-    ASSERT(!m_cancelFlag);
+    ASSERT(!m_data.cancel_flag);
     // WB_TODO
 }

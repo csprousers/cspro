@@ -22,6 +22,7 @@
     <ClCompile Include="StdAfx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="WorkbenchApplicationLoader.cpp" />
     <ClCompile Include="WorkbenchChildWnd.cpp" />
     <ClCompile Include="WorkbenchDoc.cpp" />
     <ClCompile Include="WorkbenchEngine.cpp" />
@@ -35,7 +36,9 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="StdAfx.h" />
     <ClInclude Include="UWM.h" />
+    <ClInclude Include="WorkbenchApplicationLoader.h" />
     <ClInclude Include="WorkbenchChildWnd.h" />
+    <ClInclude Include="WorkbenchData.h" />
     <ClInclude Include="WorkbenchDoc.h" />
     <ClInclude Include="WorkbenchEngine.h" />
     <ClInclude Include="WorkbenchExecutor.h" />
@@ -66,6 +69,10 @@
     </ProjectReference>
     <ProjectReference Include="..\zEditO\zEditO.vcxproj">
       <Project>{adef6fc1-00ee-4f3a-84dd-43ee2f108bb0}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zEngineO\zEngineO.vcxproj">
+      <Project>{45dadbf6-072a-4a5f-94b3-39fb607807f2}</Project>
       <Private>false</Private>
     </ProjectReference>
     <ProjectReference Include="..\zJson\zJson.vcxproj">

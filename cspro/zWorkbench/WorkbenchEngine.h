@@ -1,6 +1,6 @@
 #pragma once
 
-#include <zToolsO/CancelFlag.h>
+#include <zWorkbench/WorkbenchData.h>
 
 class RuntimeResultsView;
 
@@ -17,7 +17,7 @@ public:
     WorkbenchEngine(RuntimeResultsView& runtime_results_view);
 
     // Returns the cancelation flag.
-    CancelFlag& GetCancelFlag() noexcept { return m_cancelFlag; }
+    CancelFlag& GetCancelFlag() noexcept { return m_data.cancel_flag; }
 
     // Resets any variables related to previously compiled bytecode and
     // compiles the provided sources. The SharableString::IsSet method
@@ -44,9 +44,5 @@ private:
 
 private:
     RuntimeResultsView& m_runtimeResultsView;
-    CancelFlag m_cancelFlag;
-
-    WBProperties m_wbProperties;
-    std::unique_ptr<Application> m_application;
-    std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> m_dictionaries;
+    WorkbenchData m_data;
 };
