@@ -59,7 +59,7 @@ private:
     // Compiles the script, returning false if there are errors.
     bool Compile();
 
-    std::shared_ptr<const std::vector<std::shared_ptr<const CDataDict>>> GetOpenDictionaries();
+    std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> GetOpenDictionaries();
 
 private:
     LogicDialogBar m_logicDlgBar;
@@ -72,5 +72,5 @@ private:
     bool m_stopPending;
     bool m_closeAfterScriptCompletion;
 
-    std::shared_ptr<std::vector<std::shared_ptr<const CDataDict>>> m_dictionaries;
+    std::shared_ptr<std::vector<std::shared_ptr<CDataDict>>> m_dictionaries;
 };

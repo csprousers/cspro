@@ -23,11 +23,11 @@ public:
     // compiles the provided sources. The SharableString::IsSet method
     // is used to determine whether the logic and / or JavaScript
     // is compiled.
-    void Compile(WorkbenchProperties properties,
-                 std::shared_ptr<const std::vector<std::shared_ptr<const CDataDict>>> dictionaries,
-                 SharableString messages,
-                 SharableString logic,
-                 SharableString js_script);
+    void Compile(const WorkbenchProperties& properties,
+                 std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> dictionaries,
+                 const SharableString& messages,
+                 const SharableString& logic,
+                 const SharableString& js_script);
 
 private:
     friend class WorkbenchExecutor;
@@ -36,6 +36,8 @@ private:
     void Run();
 
 private:
+    void SetApplicationProperties(const WorkbenchProperties& properties);
+
     void CompileMessages(const std::string& messages);
     void CompileLogic(const std::string& logic);
     void CompileJavaScript(const std::string& js_script);
@@ -43,6 +45,8 @@ private:
 private:
     RuntimeResultsView& m_runtimeResultsView;
     CancelFlag m_cancelFlag;
-    std::optional<WorkbenchProperties> m_properties;
-    std::shared_ptr<const std::vector<std::shared_ptr<const CDataDict>>> m_dictionaries;
+
+    WBProperties m_wbProperties;
+    std::unique_ptr<Application> m_application;
+    std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> m_dictionaries;
 };

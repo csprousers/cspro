@@ -306,11 +306,11 @@ bool WorkbenchChildWnd::Compile()
 }
 
 
-std::shared_ptr<const std::vector<std::shared_ptr<const CDataDict>>> WorkbenchChildWnd::GetOpenDictionaries()
+std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> WorkbenchChildWnd::GetOpenDictionaries()
 {
     if( m_dictionaries == nullptr )
     {
-        m_dictionaries = std::make_unique<std::vector<std::shared_ptr<const CDataDict>>>();
+        m_dictionaries = std::make_unique<std::vector<std::shared_ptr<CDataDict>>>();
 
         if( WindowsDesktopMessage::Send(UWM::Designer::CreateCopiesOfOpenDictionaries, m_dictionaries.get()) == 0 )
             throw CSProException("There was an error accessing the dictionaries.");

@@ -5760,7 +5760,7 @@ LRESULT CMainFrame::OnGetLexerLanguage(const WPARAM /*wParam*/, const LPARAM lPa
 
 LRESULT CMainFrame::OnCreateCopiesOfOpenDictionaries(const WPARAM wParam, LPARAM /*lParam*/)
 {
-    const auto dictionaries = reinterpret_cast<std::vector<std::shared_ptr<const CDataDict>>*>(wParam);
+    const auto dictionaries = reinterpret_cast<std::vector<std::shared_ptr<CDataDict>>*>(wParam);
     ASSERT(dictionaries != nullptr && dictionaries->empty());
 
     CDDTreeCtrl& dict_tree = m_SizeDlgBar.m_DictTree;
