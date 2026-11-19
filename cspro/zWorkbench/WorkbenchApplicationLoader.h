@@ -7,13 +7,24 @@
 class WorkbenchApplicationLoader : public ApplicationLoader
 {
 public:
-    WorkbenchApplicationLoader(WorkbenchData& data) noexcept;
+    WorkbenchApplicationLoader(
+        WorkbenchData& data,
+        std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> dictionaries,
+        std::shared_ptr<const TextSourceEditable> messages_text_source
+    ) noexcept;
 
     // The errors flag indicates if there are errors that preventing running the application.
     bool HasErrors() const noexcept { return m_hasErrors; }
     void SetHasErrors() noexcept    { m_hasErrors = true; }
 
+    // Returns any dictionaries to be added as external dictionaries.
+    const std::vector<std::shared_ptr<CDataDict>>* GetDictionaries() noexcept { return m_dictionaries.get(); }
+
+
+    // --------------------------------------------------------------------------
     // ApplicationLoader overrides
+    // --------------------------------------------------------------------------
+
     Application* GetApplication() override;
 
     std::shared_ptr<CDataDict> GetDictionary(const std::string& dictionary_file_path) override;
@@ -28,4 +39,6 @@ public:
 private:
     WorkbenchData& m_data;
     bool m_hasErrors;
+    std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> m_dictionaries;
+    std::shared_ptr<const TextSourceEditable> m_messagesTextSource;
 };

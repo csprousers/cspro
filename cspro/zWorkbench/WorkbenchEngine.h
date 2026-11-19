@@ -17,6 +17,9 @@ class WorkbenchEngine
 public:
     WorkbenchEngine(RuntimeResultsView& runtime_results_view);
 
+    // Returns the workbench data.
+    WorkbenchData& GetWorkbenchData() noexcept { return m_data; }
+
     // Returns the cancelation flag.
     CancelFlag& GetCancelFlag() noexcept { return m_data.cancel_flag; }
 
@@ -25,9 +28,8 @@ public:
     // is used to determine whether the logic and / or JavaScript
     // is compiled. This compilation must happen in the UI thread, as the
     // text sources are accessed during compilation.
-    void Compile(const WorkbenchProperties& properties,
-                 std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> dictionaries,
-                 std::shared_ptr<const TextSourceEditable> messages_text_source,
+    void Compile(std::shared_ptr<WorkbenchApplicationLoader> workbench_application_loader,
+                 const WorkbenchProperties& properties,
                  const SharableString& logic,
                  const SharableString& js_script);
 

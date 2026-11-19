@@ -3,10 +3,16 @@
 #include <zMessageO/SystemMessages.h>
 
 
-WorkbenchApplicationLoader::WorkbenchApplicationLoader(WorkbenchData& data) noexcept
+WorkbenchApplicationLoader::WorkbenchApplicationLoader(
+    WorkbenchData& data,
+    std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> dictionaries,
+    std::shared_ptr<const TextSourceEditable> messages_text_source
+) noexcept
     :   m_data(data),
-        m_hasErrors(false)
+        m_dictionaries(std::move(dictionaries)),
+        m_messagesTextSource(std::move(messages_text_source))
 {
+    ASSERT(m_messagesTextSource != nullptr);
 }
 
 
@@ -18,14 +24,14 @@ Application* WorkbenchApplicationLoader::GetApplication()
 
 std::shared_ptr<CDataDict> WorkbenchApplicationLoader::GetDictionary(const std::string& dictionary_file_path)
 {
-    if( m_data.dictionaries != nullptr )
+    if( m_dictionaries != nullptr )
     {
         const auto& lookup = std::find_if(
-            m_data.dictionaries->cbegin(), m_data.dictionaries->cend(),
+            m_dictionaries->cbegin(), m_dictionaries->cend(),
             [&](const std::shared_ptr<CDataDict>& dictionary) { return SO::EqualsNoCase(dictionary_file_path, dictionary->GetFilePath()); }
         );
 
-        if( lookup != m_data.dictionaries->cend() )
+        if( lookup != m_dictionaries->cend() )
             return *lookup;
     }
 
@@ -48,39 +54,36 @@ std::shared_ptr<CTabSet> WorkbenchApplicationLoader::GetTableSpec(const std::str
 std::shared_ptr<MessageManager> WorkbenchApplicationLoader::GetSystemMessages()
 {
     // the user cannot specify any messages as system messages for a workbench script,
-    // so long the default system messages
-    SystemMessages::LoadMessages(
-        { }, // application_file_path,
-        { } // additional_message_text_sources
-    );
+    // so load the default system messages
+    if( m_data.system_message_manager == nullptr )
+    {
+        m_data.system_message_manager = std::make_unique<MessageManager>(
+            SystemMessages::GetSharedMessageFile()
+        );
+    }
 
-    return std::make_unique<MessageManager>(SystemMessages::GetSharedMessageFile());
+    return m_data.system_message_manager;
 }
 
 
 std::shared_ptr<MessageManager> WorkbenchApplicationLoader::GetUserMessages()
 {
-    ASSERT(m_data.messages_text_source != nullptr);
-
     // only compile the messages when changed
-    if( m_data.cached_user_message_manager.has_value() &&
-        std::get<0>(*m_data.cached_user_message_manager) == m_data.messages_text_source->GetModifiedIteration() )
+    const int64_t iteration_messages = m_messagesTextSource->GetModifiedIteration();
+
+    if( iteration_messages != m_data.compiled_iteration_messages )
     {
-        return std::get<1>(*m_data.cached_user_message_manager);
+        m_data.user_message_manager = std::make_unique<MessageManager>();
+
+        m_data.user_message_manager->Load(
+            *m_messagesTextSource,
+            m_data.application->GetLogicSettings().GetVersion()
+        );
+
+        m_data.compiled_iteration_messages = iteration_messages;
     }
 
-    auto user_message_manager = std::make_shared<MessageManager>();
+    ASSERT(m_data.user_message_manager != nullptr);
 
-    user_message_manager->Load(
-        *m_data.messages_text_source,
-        m_data.application->GetLogicSettings().GetVersion()
-    );
-
-    // cache the compiled messages
-    m_data.cached_user_message_manager.emplace(
-        m_data.messages_text_source->GetModifiedIteration(),
-        user_message_manager
-    );
-
-    return user_message_manager;
+    return m_data.user_message_manager;
 }

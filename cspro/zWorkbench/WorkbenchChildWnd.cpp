@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "WorkbenchChildWnd.h"
+#include "WorkbenchApplicationLoader.h"
 #include "WorkbenchEngine.h"
 #include "WorkbenchExecutor.h"
 #include "WorkbenchLogicView.h"
@@ -287,10 +288,15 @@ bool WorkbenchChildWnd::Compile()
             );
         }
 
-        m_workbenchEngine->Compile(
-            properties,
+        auto workbench_application_loader = std::make_unique<WorkbenchApplicationLoader>(
+            m_workbenchEngine->GetWorkbenchData(),
             wb_properties.add_open_dictionaries ? GetOpenDictionaries() : nullptr,
-            workbench_doc.GetMessageTextSource(),
+            workbench_doc.GetMessageTextSource()
+        );
+
+        m_workbenchEngine->Compile(
+            std::move(workbench_application_loader),
+            properties,
             process_logic ? workbench_doc.GetLogicTextSource()->GetTextAsSharableString() : SharableString(),
             process_js ? workbench_doc.GetJavaScriptTextSource()->GetTextAsSharableString() : SharableString()
         );
