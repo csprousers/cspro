@@ -9,7 +9,11 @@ class WorkbenchApplicationLoader : public ApplicationLoader
 public:
     WorkbenchApplicationLoader(WorkbenchData& data) noexcept;
 
-protected:
+    // The errors flag indicates if there are errors that preventing running the application.
+    bool HasErrors() const noexcept { return m_hasErrors; }
+    void SetHasErrors() noexcept    { m_hasErrors = true; }
+
+    // ApplicationLoader overrides
     Application* GetApplication() override;
 
     std::shared_ptr<CDataDict> GetDictionary(const std::string& dictionary_file_path) override;
@@ -23,4 +27,5 @@ protected:
 
 private:
     WorkbenchData& m_data;
+    bool m_hasErrors;
 };

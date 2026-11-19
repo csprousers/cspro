@@ -12,4 +12,5 @@
 #include <zUtilF/DocViewIterators.h>
 #include <zJson/Json.h>
 #include <zDictO/DDClass.h>
+#include <zMessageO/MessageManager.h>
 #include <zDesignerF/OnUpdateHints.h>

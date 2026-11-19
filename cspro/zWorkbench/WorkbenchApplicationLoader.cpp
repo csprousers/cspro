@@ -1,9 +1,11 @@
 #include "StdAfx.h"
 #include "WorkbenchApplicationLoader.h"
+#include <zMessageO/SystemMessages.h>
 
 
 WorkbenchApplicationLoader::WorkbenchApplicationLoader(WorkbenchData& data) noexcept
-    :   m_data(data)
+    :   m_data(data),
+        m_hasErrors(false)
 {
 }
 
@@ -43,13 +45,42 @@ std::shared_ptr<CTabSet> WorkbenchApplicationLoader::GetTableSpec(const std::str
 }
 
 
-std::shared_ptr<MessageManager> WorkbenchApplicationLoader::GetSystemMessages() // WB_TODO
+std::shared_ptr<MessageManager> WorkbenchApplicationLoader::GetSystemMessages()
 {
-    throw ProgrammingErrorException();
+    // the user cannot specify any messages as system messages for a workbench script,
+    // so long the default system messages
+    SystemMessages::LoadMessages(
+        { }, // application_file_path,
+        { } // additional_message_text_sources
+    );
+
+    return std::make_unique<MessageManager>(SystemMessages::GetSharedMessageFile());
 }
 
 
-std::shared_ptr<MessageManager> WorkbenchApplicationLoader::GetUserMessages() // WB_TODO
+std::shared_ptr<MessageManager> WorkbenchApplicationLoader::GetUserMessages()
 {
-    throw ProgrammingErrorException();
+    ASSERT(m_data.messages_text_source != nullptr);
+
+    // only compile the messages when changed
+    if( m_data.cached_user_message_manager.has_value() &&
+        std::get<0>(*m_data.cached_user_message_manager) == m_data.messages_text_source->GetModifiedIteration() )
+    {
+        return std::get<1>(*m_data.cached_user_message_manager);
+    }
+
+    auto user_message_manager = std::make_shared<MessageManager>();
+
+    user_message_manager->Load(
+        *m_data.messages_text_source,
+        m_data.application->GetLogicSettings().GetVersion()
+    );
+
+    // cache the compiled messages
+    m_data.cached_user_message_manager.emplace(
+        m_data.messages_text_source->GetModifiedIteration(),
+        user_message_manager
+    );
+
+    return user_message_manager;
 }

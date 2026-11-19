@@ -290,7 +290,7 @@ bool WorkbenchChildWnd::Compile()
         m_workbenchEngine->Compile(
             properties,
             wb_properties.add_open_dictionaries ? GetOpenDictionaries() : nullptr,
-            workbench_doc.GetMessageTextSource()->GetTextAsSharableString(),
+            workbench_doc.GetMessageTextSource(),
             process_logic ? workbench_doc.GetLogicTextSource()->GetTextAsSharableString() : SharableString(),
             process_js ? workbench_doc.GetJavaScriptTextSource()->GetTextAsSharableString() : SharableString()
         );
