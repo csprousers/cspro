@@ -46,6 +46,8 @@ protected:
     void OnViewCode(UINT nID);
     void OnUpdateViewCode(CCmdUI* pCmdUI);
 
+    LRESULT GoToLogicViewLine(WPARAM wParam, LPARAM lParam);
+
     void OnUpdateScriptNotRunning(CCmdUI* pCmdUI);
     LRESULT OnIsScriptRunningToPreventClose(WPARAM wParam, LPARAM lParam);
     LRESULT OnScriptComplete(WPARAM wParam, LPARAM lParam);

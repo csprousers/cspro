@@ -24,13 +24,22 @@
     <ClCompile Include="WorkbenchChildWnd.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="WorkbenchData.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="WorkbenchDoc.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="WorkbenchEngine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="WorkbenchEngineAccessor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="WorkbenchExecutor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WorkbenchLogicCompiler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="WorkbenchLogicView.cpp">
@@ -71,7 +80,13 @@
     <ClInclude Include="WorkbenchEngine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="WorkbenchEngineAccessor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="WorkbenchExecutor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkbenchLogicCompiler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="WorkbenchLogicView.h">

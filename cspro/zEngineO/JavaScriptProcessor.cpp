@@ -31,8 +31,13 @@ EngineJavaScriptProcessor::EngineJavaScriptProcessor(EngineData& engine_data)
 }
 
 
-EngineJavaScriptProcessor::~EngineJavaScriptProcessor()
+EngineJavaScriptProcessor::~EngineJavaScriptProcessor() = default;
+
+
+void EngineJavaScriptProcessor::Reset()
 {
+    m_executorEvaluationState = ExecutorEvaluationState::None;
+    m_bytecodeData.clear();
 }
 
 

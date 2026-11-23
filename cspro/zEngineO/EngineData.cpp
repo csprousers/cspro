@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "EngineData.h"
 #include "AllSymbols.h"
 #include "JavaScriptProcessor.h"
@@ -32,7 +32,7 @@ int EngineData::AddSymbol(std::shared_ptr<Symbol> symbol, const Logic::SymbolTab
     // some symbols are also stored in container-based tables
     auto add_symbol_to_container = [&](auto& objects, auto* object)
     {
-        object->SetContainerIndex(objects.size());
+        object->SetContainerIndex(int32_cast(objects.size()));
         objects.emplace_back(object);
     };
 
@@ -152,6 +152,15 @@ void EngineData::Clear()
     variables.clear();
 
     question_text_string_writer.reset();
+}
+
+
+void EngineData::ResetForCompilation()
+{
+    Clear();
+
+    if( javascript_processor != nullptr )
+        javascript_processor->Reset();
 }
 
 

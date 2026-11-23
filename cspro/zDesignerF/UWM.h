@@ -29,7 +29,8 @@ namespace UWM::Designer
     constexpr unsigned CreateCapiLogicCompiler         = UWM::Ranges::DesignerStart + 19;
     constexpr unsigned ShowPropertiesDialog            = UWM::Ranges::DesignerStart + 20;
     constexpr unsigned CreateCopiesOfOpenDictionaries  = UWM::Ranges::DesignerStart + 21;
-    constexpr unsigned TEXT_ENCODING_TODO_UseNewSettings = UWM::Ranges::DesignerStart + 22;
+    constexpr unsigned GoToLogicViewLine               = UWM::Ranges::DesignerStart + 22;
+    constexpr unsigned TEXT_ENCODING_TODO_UseNewSettings = UWM::Ranges::DesignerStart + 23;
 
     CHECK_MESSAGE_NUMBERING(TEXT_ENCODING_TODO_UseNewSettings, UWM::Ranges::DesignerLast)
 }

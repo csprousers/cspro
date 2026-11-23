@@ -10,7 +10,9 @@ public:
     WorkbenchApplicationLoader(
         WorkbenchData& data,
         std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> dictionaries,
-        AppMessageFile app_message_file
+        AppMessageFile app_message_file,
+        std::shared_ptr<TextSource> logic_text_source,
+        std::unique_ptr<CodeFile> js_code_file
     ) noexcept;
 
     // Returns, or adds, parser / compilation errors.
@@ -23,8 +25,14 @@ public:
     // Returns any dictionaries to be added as external dictionaries.
     const std::vector<std::shared_ptr<CDataDict>>* GetDictionaries() noexcept { return m_dictionaries.get(); }
 
-    // Returns the messages text source.
-    const AppMessageFile& GetAppMessageFile() noexcept { return m_appMessageFile; }
+    // Returns the messages.
+    const AppMessageFile& GetAppMessageFile() const noexcept { return m_appMessageFile; }
+
+    // Returns the CSPro logic (when it should be part of the compilation).
+    const TextSource* GetLogicTextSource() const noexcept { return m_logicTextSource.get(); }
+
+    // Returns the JavaScript code (when it should be part of the compilation).
+    const CodeFile* GetJavaScriptCodeFile() const noexcept { return m_jsCodeFile.get(); }
 
 
     // --------------------------------------------------------------------------
@@ -47,4 +55,6 @@ private:
     std::vector<Logic::ParserMessage> m_parserMessages;
     std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> m_dictionaries;
     AppMessageFile m_appMessageFile;
+    std::shared_ptr<TextSource> m_logicTextSource;
+    std::unique_ptr<CodeFile> m_jsCodeFile;
 };

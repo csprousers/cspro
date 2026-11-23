@@ -16,6 +16,9 @@ public:
     // Returns the JavaScript executor.
     JavaScript::Executor& GetExecutor() { return *m_executor; }
 
+    // Clears any compiled bytecode and resets the JavaScript executor to its initial state.
+    void Reset();
+
     // Compiles the script and stores the bytecode for later evaluation using the bytecode index.
     size_t CompileScript(SharableString script, JavaScript::ModuleType module_type);
 

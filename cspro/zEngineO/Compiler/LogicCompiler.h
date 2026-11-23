@@ -72,7 +72,6 @@ public:
 
 private:
     virtual void CompileExternalCodeLogic(const CodeFile& code_file) = 0; // COMPILER_DLL_TODO remove virtual
-    virtual void CompileExternalCodeJavaScript(const CodeFile& code_file) = 0; // COMPILER_DLL_TODO remove virtual
 
 
     // --------------------------------------------------------------------------
@@ -440,6 +439,10 @@ public:
     // --------------------------------------------------------------------------
 public:
     int CompileJavaScriptFunctions();
+
+protected:
+    // Compiles the JavaScript code, returning true if there are no errors.
+    virtual bool CompileExternalCodeJavaScript(const CodeFile& code_file);
 
 private:
     std::tuple<int, int> CompileJavaScriptConvertableValue();

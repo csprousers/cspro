@@ -2,6 +2,7 @@
 
 #include <zWorkbench/WorkbenchData.h>
 
+class LogicCompiler;
 class RuntimeResultsView;
 class WorkbenchApplicationLoader;
 
@@ -23,15 +24,11 @@ public:
     // Returns the cancelation flag.
     CancelFlag& GetCancelFlag() noexcept { return m_data.cancel_flag; }
 
-    // Resets any variables related to previously compiled bytecode and
-    // compiles the provided sources. The SharableString::IsSet method
-    // is used to determine whether the logic and / or JavaScript
-    // is compiled. This compilation must happen in the UI thread, as the
-    // text sources are accessed during compilation.
+    // Resets any variables related to previously compiled bytecode and compiles
+    // the inputs attached to the WorkbenchApplicationLoader. This compilation must
+    // happen in the UI thread, as the text sources are accessed during compilation.
     void Compile(std::shared_ptr<WorkbenchApplicationLoader> workbench_application_loader,
-                 const WorkbenchProperties& properties,
-                 const SharableString& logic,
-                 const SharableString& js_script);
+                 const WorkbenchProperties& properties);
 
 private:
     friend class WorkbenchExecutor;
@@ -42,9 +39,11 @@ private:
 private:
     void SetApplicationProperties(const WorkbenchProperties& properties);
 
+    void ResetEngineData();
+
     void CompileMessages();
-    void CompileLogic(const std::string& logic);
-    void CompileJavaScript(const std::string& js_script);
+    void CompileLogic(LogicCompiler& logic_compiler);
+    void CompileJavaScript(LogicCompiler& logic_compiler);
 
 private:
     RuntimeResultsView& m_runtimeResultsView;

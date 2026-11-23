@@ -20,6 +20,7 @@ BEGIN_MESSAGE_MAP(WorkbenchChildWnd, ApplicationChildWnd)
     ON_UPDATE_COMMAND_UI(ID_VIEW_CSPRO_LOGIC, OnUpdateViewCode)
     ON_COMMAND_RANGE(ID_VIEW_JAVASCRIPT, ID_VIEW_JAVASCRIPT, OnViewCode)
     ON_UPDATE_COMMAND_UI(ID_VIEW_JAVASCRIPT, OnUpdateViewCode)
+    ON_MESSAGE(UWM::Designer::GoToLogicViewLine, GoToLogicViewLine)
     ON_MESSAGE(UWM::Workbench::IsScriptRunningToPreventClose, OnIsScriptRunningToPreventClose)
     ON_MESSAGE(UWM::Workbench::ScriptComplete, OnScriptComplete)
     ON_COMMAND(ID_COMPILE, OnCompile)
@@ -163,6 +164,48 @@ void WorkbenchChildWnd::OnUpdateViewCode(CCmdUI* const pCmdUI)
 }
 
 
+LRESULT WorkbenchChildWnd::GoToLogicViewLine(const WPARAM wParam, const LPARAM lParam)
+{
+    const std::string& file_path = *reinterpret_cast<const std::string*>(wParam);
+    const LPARAM& line_number_base1 = lParam;
+
+    WorkbenchLogicView& workbench_logic_view = GetWorkbenchLogicView();
+
+    // select the line when the file is in the current view
+    if( file_path == workbench_logic_view.GetViewingTextSource()->GetFilePath() )
+    {
+        LogicCtrl* const logic_ctrl = workbench_logic_view.GetLogicCtrl();
+
+        logic_ctrl->SetFocus();
+        logic_ctrl->GotoLine(line_number_base1 - 1);
+    }
+
+    // if this file is not for the current view, see if this is for the other view
+    else
+    {
+        WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
+
+        const std::shared_ptr<const TextSourceEditable> other_text_source =
+            workbench_logic_view.IsViewingLogic() ?
+            workbench_doc.GetJavaScriptTextSource() :
+            workbench_doc.GetLogicTextSource();
+
+        if( file_path != other_text_source->GetFilePath() )
+            return ReturnProgrammingError(0);
+
+        // switch to the other view (which happens via PostMessage)
+        workbench_logic_view.SetViewingLogic(!workbench_logic_view.IsViewingLogic());
+
+        // and then use this message again to select the line
+        PostMessage(UWM::Designer::GoToLogicViewLine,
+                    reinterpret_cast<WPARAM>(&other_text_source->GetFilePath()),
+                    lParam);
+    }
+
+    return 1;
+}
+
+
 void WorkbenchChildWnd::OnUpdateScriptNotRunning(CCmdUI* const pCmdUI)
 {
     pCmdUI->Enable(( m_workbenchExecutor == nullptr ));
@@ -271,18 +314,18 @@ void WorkbenchChildWnd::OnUpdateStop(CCmdUI* const pCmdUI)
 
 bool WorkbenchChildWnd::Compile()
 {
+    WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
+    const WorkbenchProperties& properties = workbench_doc.GetProperties();
+    const WBProperties& wb_properties = properties.GetWBProperties();
+
+    const bool process_logic = GetWorkbenchLogicView().IsViewingLogic();
+    const bool process_js = ( !process_logic || wb_properties.evaluate_js_with_logic );
+
     std::shared_ptr<WorkbenchApplicationLoader> workbench_application_loader;
     std::string exception_text;
 
     try
     {
-        WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
-        const WorkbenchProperties& properties = workbench_doc.GetProperties();
-        const WBProperties& wb_properties = properties.GetWBProperties();
-
-        const bool process_logic = GetWorkbenchLogicView().IsViewingLogic();
-        const bool process_js = ( !process_logic || wb_properties.evaluate_js_with_logic );
-
         if( m_workbenchEngine == nullptr )
         {
             ASSERT(m_logicDlgBar.GetRuntimeResultsView() != nullptr);
@@ -295,15 +338,12 @@ bool WorkbenchChildWnd::Compile()
         workbench_application_loader = std::make_unique<WorkbenchApplicationLoader>(
             m_workbenchEngine->GetWorkbenchData(),
             wb_properties.add_open_dictionaries ? GetOpenDictionaries() : nullptr,
-            AppMessageFile(AppMessageFile::Type::User, workbench_doc.GetMessageTextSource())
+            AppMessageFile(AppMessageFile::Type::User, workbench_doc.GetMessageTextSource()),
+            process_logic ? workbench_doc.GetLogicTextSource() : nullptr,
+            process_js ? std::make_unique<CodeFile>(CodeType::JavaScriptGlobal, workbench_doc.GetJavaScriptTextSource()) : nullptr
         );
 
-        m_workbenchEngine->Compile(
-            workbench_application_loader,
-            properties,
-            process_logic ? workbench_doc.GetLogicTextSource()->GetTextAsSharableString() : SharableString(),
-            process_js ? workbench_doc.GetJavaScriptTextSource()->GetTextAsSharableString() : SharableString()
-        );
+        m_workbenchEngine->Compile(workbench_application_loader, properties);
     }
 
     catch( const std::exception& exception )
@@ -341,6 +381,11 @@ bool WorkbenchChildWnd::ShowCompilationResults(WorkbenchApplicationLoader* const
     const bool had_errors = ( !exception_text.empty() ||
                               workbench_application_loader->HasErrors() );
 
+    WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
+
+    WorkbenchLogicView& workbench_logic_view = GetWorkbenchLogicView();
+    workbench_logic_view.GetLogicCtrl()->ClearErrorAndWarningMarkers();
+
     CompilerOutputView& compiler_output_view = m_logicDlgBar.GetCompilerOutputView();
     compiler_output_view.ClearLogicErrors();
 
@@ -349,8 +394,13 @@ bool WorkbenchChildWnd::ShowCompilationResults(WorkbenchApplicationLoader* const
     // add the parser messages
     if( workbench_application_loader != nullptr )
     {
+        struct LastCompilationUnitData { const std::string& file_path; std::string message_prefix; LogicCtrl* logic_ctrl_to_add_markers; };
+        std::optional<LastCompilationUnitData> last_compilation_unit_name_data;
+
         for( const Logic::ParserMessage& parser_message : workbench_application_loader->GetParserMessages() )
         {
+            ASSERT(parser_message.line_number >= 1);
+
             std::string full_message_text =
                 ( parser_message.type == Logic::ParserMessage::Type::Error )   ? "ERROR" :
                 ( parser_message.type == Logic::ParserMessage::Type::Warning ) ? "WARNING" :
@@ -363,7 +413,30 @@ bool WorkbenchChildWnd::ShowCompilationResults(WorkbenchApplicationLoader* const
 
             else
             {
-                ASSERT(false);
+                ASSERT(!parser_message.compilation_unit_name.empty());
+
+                if( !last_compilation_unit_name_data.has_value() ||
+                    last_compilation_unit_name_data->file_path != parser_message.compilation_unit_name )
+                {
+                    const bool is_logic = ( workbench_doc.GetLogicTextSource()->GetFilePath() == parser_message.compilation_unit_name );
+
+                    last_compilation_unit_name_data.emplace(LastCompilationUnitData {
+                        .file_path = parser_message.compilation_unit_name,
+                        .message_prefix = is_logic ? "(Logic, " : "(JavaScript, ",
+                        .logic_ctrl_to_add_markers = ( is_logic == workbench_logic_view.IsViewingLogic() ) ? workbench_logic_view.GetLogicCtrl() : nullptr
+                    });
+                }
+
+                full_message_text.append(last_compilation_unit_name_data->message_prefix);
+
+                // add the marker when viewing the code where this code originates
+                if( last_compilation_unit_name_data->logic_ctrl_to_add_markers != nullptr )
+                {
+                    last_compilation_unit_name_data->logic_ctrl_to_add_markers->AddErrorOrWarningMarker(
+                        ( parser_message.type == Logic::ParserMessage::Type::Error ),
+                        int32_cast(parser_message.line_number - 1)
+                    );
+                }
             }
 
             full_message_text.append(IntToString(parser_message.line_number))
@@ -396,7 +469,7 @@ bool WorkbenchChildWnd::ShowCompilationResults(WorkbenchApplicationLoader* const
     if( had_errors )
         ErrorMessage::PostMessageForDisplay("Compile Failed!");
 
-    return had_errors;
+    return !had_errors;
 }
 
 

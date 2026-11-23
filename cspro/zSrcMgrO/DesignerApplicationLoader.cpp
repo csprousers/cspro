@@ -107,22 +107,8 @@ void DesignerMessageIssuerHandler::OnIssue(const Logic::ParserMessage& parser_me
         return;
 
     // conditionally issue deprecation warnings
-    if( parser_message.IsDeprecationWarning() )
-    {
-        switch( DeprecationWarnings::GetLevel() )
-        {
-            case DeprecationWarnings::Level::None:
-            {
-                return;
-            }
-
-            case DeprecationWarnings::Level::Most:
-            {
-                if( parser_message.type == Logic::ParserMessage::Type::DeprecationMinor )
-                    return;
-            }
-        }
-    }
+    if( parser_message.IsDeprecationWarning() && !DeprecationWarnings::Issue(parser_message) )
+        return;
 
     m_designerCompilerMessageProcessor->AddParserMessage(parser_message);
 }

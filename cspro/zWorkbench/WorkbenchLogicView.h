@@ -18,6 +18,9 @@ public:
     // Modifies whether CSPro logic or JavaScript is shown.
     void SetViewingLogic(bool viewing_logic);
 
+    // Returns the non-null text source currently being viewed.
+    std::shared_ptr<TextSourceEditable> GetViewingTextSource();
+
 protected:
     DECLARE_MESSAGE_MAP()
 

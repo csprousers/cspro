@@ -146,7 +146,7 @@ public:
 
 private:
     void CompileExternalCodeLogic(const CodeFile& code_file) override;
-    void CompileExternalCodeJavaScript(const CodeFile& code_file) override;
+    bool CompileExternalCodeJavaScript(const CodeFile& code_file) override;
 
 public:
     int     GetRelationSymbol(int symbol_index);

@@ -5706,7 +5706,15 @@ LRESULT CMainFrame::OnGoToLogicError(WPARAM wParam, LPARAM lParam)
     }
 
 
-    // if in an external code file or report, select the file and then go to that line number
+    // see if the frame can process the line number
+    else if( application_child_wnd->SendMessage(UWM::Designer::GoToLogicViewLine,
+                                                reinterpret_cast<WPARAM>(&logic_error_location.parser_message.compilation_unit_name),
+                                                logic_error_location.parser_message.line_number) == 1 )
+    {
+        // handled by the message
+    }
+
+    // otherwise (if in an external code file or report), select the file and then go to that line number
     else
     {
         // go to the line number, which is 1-based

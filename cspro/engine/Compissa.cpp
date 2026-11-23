@@ -15,7 +15,6 @@
 #include <zAppO/Application.h>
 #include <zLogicO/LocalSymbolStack.h>
 #include <zLogicO/TextTemplateTokenizer.h>
-#include <zEngineO/JavaScriptProcessor.h>
 #include <zEngineO/StringWriter.h>
 #include <zEngineO/Compiler/EnginePreprocessor.h>
 #include <zCapiO/CapiCondition.h>
@@ -101,50 +100,19 @@ void CEngineCompFunc::CompileExternalCodeLogic(const CodeFile& code_file)
 }
 
 
-void CEngineCompFunc::CompileExternalCodeJavaScript(const CodeFile& code_file)
+bool CEngineCompFunc::CompileExternalCodeJavaScript(const CodeFile& code_file)
 {
-    ASSERT(code_file.IsJavaScript());
-
     // skip compiling files that haven't changed
     if( WindowsDesktopMessage::Send(UWM::Designer::CanCodeFileCompilationBeSkipped, &code_file) == 1 )
-        return;
+        return true;
 
-    // compile the JavaScript
-    ClearSourceBuffer();
-    SetCompilationUnitName(code_file.GetFilePath());
+    const bool success = __super::CompileExternalCodeJavaScript(code_file);
 
-    auto report_error = [&](const cs::string_sz error_message, Logic::ParserMessage::ExtendedLocation extended_location)
-    {
-        ReportError(std::move(extended_location), MGF::OpenMessage, error_message.c_str());
-    };
-
-    try
-    {
-        EngineJavaScriptProcessor& javascript_processor = m_engineData->GetJavaScriptProcessor();
-        javascript_processor.CompileCodeFile(code_file);
-
-        // mark the JavaScript as successfully compiled
+    // mark the JavaScript as successfully compiled
+    if( success )
         WindowsDesktopMessage::Send(UWM::Designer::SetCodeFileSuccessfullyCompiled, &code_file);
-    }
 
-    catch( const JavaScript::Exception& exception )
-    {
-        // add the location details when the error occurs in this file
-        if( exception.HasLocationDetails() && SO::EqualsNoCase(code_file.GetFilePath(), exception.GetFilePath()) )
-        {
-            report_error(exception.GetBaseMessage(), Logic::ParserMessage::LineNumberOverride { static_cast<size_t>(exception.GetLineNumber()) });
-        }
-
-        else
-        {
-            report_error(exception.what(), std::monostate());
-        }
-    }
-
-    catch( const CSProException& exception )
-    {
-        report_error(exception.what(), std::monostate());
-    }
+    return success;
 }
 
 

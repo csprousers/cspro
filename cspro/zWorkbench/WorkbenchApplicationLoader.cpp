@@ -6,13 +6,22 @@
 WorkbenchApplicationLoader::WorkbenchApplicationLoader(
     WorkbenchData& data,
     std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> dictionaries,
-    AppMessageFile app_message_file
+    AppMessageFile app_message_file,
+    std::shared_ptr<TextSource> logic_text_source,
+    std::unique_ptr<CodeFile> js_code_file
 ) noexcept
     :   m_data(data),
         m_dictionaries(std::move(dictionaries)),
-        m_appMessageFile(std::move(app_message_file))
+        m_appMessageFile(std::move(app_message_file)),
+        m_logicTextSource(std::move(logic_text_source)),
+        m_jsCodeFile(std::move(js_code_file))
 {
     ASSERT(m_appMessageFile.GetSharedTextSource() != nullptr);
+
+    ASSERT(m_logicTextSource != nullptr || m_jsCodeFile != nullptr);
+
+    ASSERT(m_jsCodeFile == nullptr || ( m_jsCodeFile->GetSharedTextSource() != nullptr &&
+                                        m_jsCodeFile->GetCodeType() == CodeType::JavaScriptGlobal ));
 }
 
 

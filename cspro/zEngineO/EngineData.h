@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zEngineO/zEngineO.h>
 #include <zEngineO/AllSymbolDeclarations.h>
@@ -93,6 +93,9 @@ struct ZENGINEO_API EngineData
 
     // Clears all numeric constants, string literals, frequencies, imputations, evaluated symbol references, and symbols.
     void Clear();
+
+    // Calls Clear and resets any previously-compiled JavaScript.
+    void ResetForCompilation();
 
     // Returns the CommonStore, opening it if necessary. Null is returned on error.
     const std::shared_ptr<CommonStore>& GetCommonStore();

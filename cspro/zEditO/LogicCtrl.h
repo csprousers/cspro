@@ -123,5 +123,5 @@ public:
 
 public:
     void ClearErrorAndWarningMarkers();
-    void AddErrorOrWarningMarker(bool error, int line_number);
+    void AddErrorOrWarningMarker(bool error, int line_number_base0);
 };

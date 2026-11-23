@@ -3,6 +3,7 @@
 #include <zToolsO/EnumHelpers.h>
 #include <zToolsO/WinSettings.h>
 #include <zEditO/resource_shared.h>
+#include <zLogicO/ParserMessage.h>
 
 
 namespace DeprecationWarnings
@@ -23,5 +24,23 @@ namespace DeprecationWarnings
     constexpr Level GetLevelFromId(const UINT nID)
     {
         return AddToEnum(Level::None, nID - ID_CODE_DEPRECATION_WARNINGS_NONE);
+    }
+
+    inline bool Issue(const Logic::ParserMessage& parser_message)
+    {
+        ASSERT(parser_message.IsDeprecationWarning());
+
+        switch( DeprecationWarnings::GetLevel() )
+        {
+            case DeprecationWarnings::Level::None:
+                return false;
+
+            case DeprecationWarnings::Level::Most:
+                return ( parser_message.type == Logic::ParserMessage::Type::DeprecationMajor );
+
+            default:
+                ASSERT(DeprecationWarnings::GetLevel() == DeprecationWarnings::Level::All);
+                return true;
+        }
     }
 }

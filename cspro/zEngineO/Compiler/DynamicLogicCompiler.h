@@ -43,9 +43,10 @@ private:
 #pragma warning(disable:4100)
 
 #define NOT_IMPLEMENTED_COMPILER_DLL_TODO(func) override final { throw CreateCompilationException(#func); }
+#define NOT_IMPLEMENTED_COMPILER_DLL_TODO_ALLOW_OVERRIDE_BY_WORKBENCH(func) override { throw CreateCompilationException(#func); }
 
     void CompileExternalCodeLogic(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO(CompileExternalCodeLogic)
-    void CompileExternalCodeJavaScript(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO(CompileExternalCodeJavaScript)
+    bool CompileExternalCodeJavaScript(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO_ALLOW_OVERRIDE_BY_WORKBENCH(CompileExternalCodeJavaScript)
     MessageManager& GetUserMessageManager() NOT_IMPLEMENTED_COMPILER_DLL_TODO(GetUserMessageManager)
     MessageEvaluator& GetUserMessageEvaluator() NOT_IMPLEMENTED_COMPILER_DLL_TODO(GetUserMessageEvaluator)
     int& get_COMPILER_DLL_TODO_Tokstindex() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_Tokstindex)

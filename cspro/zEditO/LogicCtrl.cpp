@@ -1399,9 +1399,9 @@ void LogicCtrl::ClearErrorAndWarningMarkers()
 }
 
 
-void LogicCtrl::AddErrorOrWarningMarker(bool error, int line_number)
+void LogicCtrl::AddErrorOrWarningMarker(const bool error, const int line_number_base0)
 {
-    MarkerAdd(line_number, error ? CSPRO_LOGIC_MARKER_ERROR : CSPRO_LOGIC_MARKER_WARNING);
+    MarkerAdd(line_number_base0, error ? CSPRO_LOGIC_MARKER_ERROR : CSPRO_LOGIC_MARKER_WARNING);
 }
 
 

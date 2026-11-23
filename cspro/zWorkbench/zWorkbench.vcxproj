@@ -24,9 +24,12 @@
     </ClCompile>
     <ClCompile Include="WorkbenchApplicationLoader.cpp" />
     <ClCompile Include="WorkbenchChildWnd.cpp" />
+    <ClCompile Include="WorkbenchData.cpp" />
     <ClCompile Include="WorkbenchDoc.cpp" />
     <ClCompile Include="WorkbenchEngine.cpp" />
+    <ClCompile Include="WorkbenchEngineAccessor.cpp" />
     <ClCompile Include="WorkbenchExecutor.cpp" />
+    <ClCompile Include="WorkbenchLogicCompiler.cpp" />
     <ClCompile Include="WorkbenchLogicView.cpp" />
     <ClCompile Include="WorkbenchProperties.cpp" />
     <ClCompile Include="WorkbenchPropertiesDlg.cpp" />
@@ -41,7 +44,9 @@
     <ClInclude Include="WorkbenchData.h" />
     <ClInclude Include="WorkbenchDoc.h" />
     <ClInclude Include="WorkbenchEngine.h" />
+    <ClInclude Include="WorkbenchEngineAccessor.h" />
     <ClInclude Include="WorkbenchExecutor.h" />
+    <ClInclude Include="WorkbenchLogicCompiler.h" />
     <ClInclude Include="WorkbenchLogicView.h" />
     <ClInclude Include="WorkbenchProperties.h" />
     <ClInclude Include="WorkbenchPropertiesDlg.h" />
@@ -77,6 +82,10 @@
     </ProjectReference>
     <ProjectReference Include="..\zJson\zJson.vcxproj">
       <Project>{44a4fe38-ca5a-487c-a227-4be1ebd4874d}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zLogicO\zLogicO.vcxproj">
+      <Project>{bc0d77b3-18ef-4554-a94f-650af6f7c87c}</Project>
       <Private>false</Private>
     </ProjectReference>
     <ProjectReference Include="..\zMessageO\zMessageO.vcxproj">

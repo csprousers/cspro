@@ -1,7 +1,10 @@
 #include "StdAfx.h"
 #include "WorkbenchEngine.h"
 #include "WorkbenchApplicationLoader.h"
+#include "WorkbenchEngineAccessor.h"
+#include "WorkbenchLogicCompiler.h"
 #include <zEngineO/ApplicationBuilder.h>
+#include <zEngineO/EngineData.h>
 
 
 WorkbenchEngine::WorkbenchEngine(RuntimeResultsView& runtime_results_view)
@@ -11,18 +14,16 @@ WorkbenchEngine::WorkbenchEngine(RuntimeResultsView& runtime_results_view)
 
 
 void WorkbenchEngine::Compile(std::shared_ptr<WorkbenchApplicationLoader> workbench_application_loader,
-                              const WorkbenchProperties& properties,
-                              const SharableString& logic,
-                              const SharableString& js_script)
+                              const WorkbenchProperties& properties)
 {
     ASSERT(workbench_application_loader != nullptr);
-    ASSERT(logic.IsSet() || js_script.IsSet());
-
     m_workbenchApplicationLoader = std::move(workbench_application_loader);
 
     m_data.cancel_flag = false;
 
     SetApplicationProperties(properties);
+
+    ResetEngineData();
 
     // build the workbench script application
     BuildApplication(m_workbenchApplicationLoader, EngineAppType::Script);
@@ -33,11 +34,9 @@ void WorkbenchEngine::Compile(std::shared_ptr<WorkbenchApplicationLoader> workbe
     // compile the logic and / or JavaScript
     ASSERT(!m_data.application->IsCompiled());
 
-    if( logic.IsSet() )
-        CompileLogic(*logic);
-
-    if( js_script.IsSet() )
-        CompileJavaScript(*js_script);
+    WorkbenchLogicCompiler logic_compiler(m_data, m_workbenchApplicationLoader);
+    CompileLogic(logic_compiler);
+    CompileJavaScript(logic_compiler);
 
     m_data.application->SetCompiled(true);
 }
@@ -51,6 +50,13 @@ void WorkbenchEngine::SetApplicationProperties(const WorkbenchProperties& proper
     // add the messages
     ASSERT(m_data.application->GetMessageFiles().empty());
     m_data.application->AddMessageFile(m_workbenchApplicationLoader->GetAppMessageFile());
+
+    // add JavaScript
+    ASSERT(m_data.application->GetCodeFiles().empty());
+    const CodeFile* const js_code_file = m_workbenchApplicationLoader->GetJavaScriptCodeFile();
+
+    if( js_code_file != nullptr )
+        m_data.application->AddCodeFile(*js_code_file);
 
     // add any open dictionaries as external dictionaries
     const std::vector<std::shared_ptr<CDataDict>>* const dictionaries = m_workbenchApplicationLoader->GetDictionaries();
@@ -82,6 +88,22 @@ void WorkbenchEngine::SetApplicationProperties(const WorkbenchProperties& proper
 }
 
 
+void WorkbenchEngine::ResetEngineData()
+{
+    if( m_data.engine_data == nullptr )
+    {
+        m_data.engine_data = std::make_unique<EngineData>(std::make_unique<WorkbenchEngineAccessor>());
+    }
+
+    else
+    {
+        m_data.engine_data->ResetForCompilation();
+    }
+
+    m_data.engine_data->application = m_data.application.get();
+}
+
+
 void WorkbenchEngine::CompileMessages()
 {
     ASSERT(m_workbenchApplicationLoader != nullptr);
@@ -98,15 +120,18 @@ void WorkbenchEngine::CompileMessages()
 }
 
 
-void WorkbenchEngine::CompileLogic(const std::string& logic)
+void WorkbenchEngine::CompileLogic(LogicCompiler& logic_compiler)
 {
     // WB_TODO
 }
 
 
-void WorkbenchEngine::CompileJavaScript(const std::string& js_script)
+void WorkbenchEngine::CompileJavaScript(LogicCompiler& logic_compiler)
 {
-    // WB_TODO
+    ASSERT(( ( m_workbenchApplicationLoader->GetJavaScriptCodeFile() != nullptr ) ? 1 : 0 ) == m_data.application->GetCodeFiles().size());
+
+    if( !m_data.application->GetCodeFiles().empty() )
+        logic_compiler.CompileExternalCode();
 }
 
 

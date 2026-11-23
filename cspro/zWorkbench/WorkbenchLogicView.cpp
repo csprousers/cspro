@@ -62,14 +62,23 @@ void WorkbenchLogicView::SetViewingLogic(const bool viewing_logic)
 }
 
 
-LRESULT WorkbenchLogicView::OnRefreshCode(WPARAM /*wParam*/, LPARAM /*lParam*/)
+std::shared_ptr<TextSourceEditable> WorkbenchLogicView::GetViewingTextSource()
 {
     WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
 
-    const std::shared_ptr<TextSourceEditable> text_source = m_viewingLogic
+    std::shared_ptr<TextSourceEditable> text_source = m_viewingLogic
         ? workbench_doc.GetLogicTextSource()
         : workbench_doc.GetJavaScriptTextSource();
     ASSERT(text_source != nullptr);
+
+    return text_source;
+}
+
+
+LRESULT WorkbenchLogicView::OnRefreshCode(WPARAM /*wParam*/, LPARAM /*lParam*/)
+{
+    WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
+    std::shared_ptr<TextSourceEditable> text_source = GetViewingTextSource();
 
     // remove any text source modifier currently in use
     RegisterTextSourceModifier(nullptr);
@@ -84,8 +93,8 @@ LRESULT WorkbenchLogicView::OnRefreshCode(WPARAM /*wParam*/, LPARAM /*lParam*/)
     m_logicCtrl->SetTextAndSetSavePoint(text_source->GetText());
     m_logicCtrl->EmptyUndoBuffer();
 
-    // add a new text source mofidier
-    RegisterTextSourceModifier(text_source);
+    // add a new text source modifier
+    RegisterTextSourceModifier(std::move(text_source));
 
     return 1;
 }
