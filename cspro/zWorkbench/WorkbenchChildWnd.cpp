@@ -5,6 +5,7 @@
 #include "WorkbenchExecutor.h"
 #include "WorkbenchLogicView.h"
 #include "WorkbenchPropertiesDlg.h"
+#include <zDesignerF/CompilerOutputView.h>
 #include <zDesignerF/resource_shared.h>
 #include <zDesignerF/UWM.h>
 
@@ -270,6 +271,9 @@ void WorkbenchChildWnd::OnUpdateStop(CCmdUI* const pCmdUI)
 
 bool WorkbenchChildWnd::Compile()
 {
+    std::shared_ptr<WorkbenchApplicationLoader> workbench_application_loader;
+    std::string exception_text;
+
     try
     {
         WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
@@ -288,27 +292,111 @@ bool WorkbenchChildWnd::Compile()
             );
         }
 
-        auto workbench_application_loader = std::make_unique<WorkbenchApplicationLoader>(
+        workbench_application_loader = std::make_unique<WorkbenchApplicationLoader>(
             m_workbenchEngine->GetWorkbenchData(),
             wb_properties.add_open_dictionaries ? GetOpenDictionaries() : nullptr,
-            workbench_doc.GetMessageTextSource()
+            AppMessageFile(AppMessageFile::Type::User, workbench_doc.GetMessageTextSource())
         );
 
         m_workbenchEngine->Compile(
-            std::move(workbench_application_loader),
+            workbench_application_loader,
             properties,
             process_logic ? workbench_doc.GetLogicTextSource()->GetTextAsSharableString() : SharableString(),
             process_js ? workbench_doc.GetJavaScriptTextSource()->GetTextAsSharableString() : SharableString()
         );
-
-        return true;
     }
 
     catch( const std::exception& exception )
     {
+        exception_text = exception.what();
         ErrorMessage::PostMessageForDisplay(exception);
-        return false;
     }
+
+    return ShowCompilationResults(workbench_application_loader.get(), exception_text);
+}
+
+
+const Application& WorkbenchChildWnd::GetCompilationApplication()
+{
+    const Application* application = ( m_workbenchEngine != nullptr )
+        ? m_workbenchEngine->GetWorkbenchData().application.get()
+        : nullptr;
+
+    if( application == nullptr )
+    {
+        ASSERT(false);
+        const WorkbenchProperties& properties = GetWorkbenchDoc().GetProperties();
+        application = &properties.GetApplication();
+    }
+
+    return *application;
+}
+
+
+bool WorkbenchChildWnd::ShowCompilationResults(WorkbenchApplicationLoader* const workbench_application_loader,
+                                               const std::string& exception_text)
+{
+    ASSERT(!exception_text.empty() || workbench_application_loader != nullptr);
+
+    const bool had_errors = ( !exception_text.empty() ||
+                              workbench_application_loader->HasErrors() );
+
+    CompilerOutputView& compiler_output_view = m_logicDlgBar.GetCompilerOutputView();
+    compiler_output_view.ClearLogicErrors();
+
+    std::string compilation_results;
+
+    // add the parser messages
+    if( workbench_application_loader != nullptr )
+    {
+        for( const Logic::ParserMessage& parser_message : workbench_application_loader->GetParserMessages() )
+        {
+            std::string full_message_text =
+                ( parser_message.type == Logic::ParserMessage::Type::Error )   ? "ERROR" :
+                ( parser_message.type == Logic::ParserMessage::Type::Warning ) ? "WARNING" :
+                                                                                 "DEPRECATION";
+
+            if( std::holds_alternative<Logic::ParserMessage::MessageFile>(parser_message.extended_location) )
+            {
+                full_message_text.append("(Messages, ");
+            }
+
+            else
+            {
+                ASSERT(false);
+            }
+
+            full_message_text.append(IntToString(parser_message.line_number))
+                             .append("): ")
+                             .append(parser_message.message_text);
+
+            ASSERT(!SO::ContainsNewlineCharacter(full_message_text));
+
+            SO::AppendWithSeparator(compilation_results, full_message_text, SO::Newline_lf_sv);
+
+            compiler_output_view.AddLogicError(parser_message);
+        }
+    }
+
+    // add any exception text as the final error
+    if( !exception_text.empty() )
+    {
+        SO::AppendWithSeparator(compilation_results, "ERROR: " + exception_text, SO::Newline_lf_sv);
+    }
+
+    else if( compilation_results.empty() )
+    {
+        compilation_results = "Compile Successful at " + UTF8_TODO::GetUtf8(CTime::GetCurrentTime().Format(_T("%X")));
+    }
+
+    compiler_output_view.GetLogicCtrl()->SetReadOnlyText(compilation_results);
+
+    m_logicDlgBar.SelectCompilerOutputTab();
+
+    if( had_errors )
+        ErrorMessage::PostMessageForDisplay("Compile Failed!");
+
+    return had_errors;
 }
 
 

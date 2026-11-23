@@ -39,9 +39,6 @@ void WorkbenchEngine::Compile(std::shared_ptr<WorkbenchApplicationLoader> workbe
     if( js_script.IsSet() )
         CompileJavaScript(*js_script);
 
-    if( m_workbenchApplicationLoader->HasErrors() )
-        throw CSProException("Compile Failed!");
-
     m_data.application->SetCompiled(true);
 }
 
@@ -50,6 +47,10 @@ void WorkbenchEngine::SetApplicationProperties(const WorkbenchProperties& proper
 {
     m_data.wb_properties = properties.GetWBProperties();
     m_data.application = std::make_unique<Application>(properties.GetApplication());
+
+    // add the messages
+    ASSERT(m_data.application->GetMessageFiles().empty());
+    m_data.application->AddMessageFile(m_workbenchApplicationLoader->GetAppMessageFile());
 
     // add any open dictionaries as external dictionaries
     const std::vector<std::shared_ptr<CDataDict>>* const dictionaries = m_workbenchApplicationLoader->GetDictionaries();
@@ -93,10 +94,7 @@ void WorkbenchEngine::CompileMessages()
     ASSERT(m_data.user_message_manager != nullptr);
 
     for( const Logic::ParserMessage& parser_message : m_data.user_message_manager->GetMessageFile().GetLoadParserMessages() )
-    {
-        if( parser_message.type == Logic::ParserMessage::Type::Error )
-            m_workbenchApplicationLoader->SetHasErrors();
-    }
+        m_workbenchApplicationLoader->AddParserMessage(parser_message);
 }
 
 

@@ -129,6 +129,12 @@ BOOL WorkbenchDoc::SaveModified()
 }
 
 
+const Application& WorkbenchDoc::GetApplication()
+{
+    return GetWorkbenchChildWnd().GetCompilationApplication();
+}
+
+
 const LogicSettings& WorkbenchDoc::GetLogicSettings()
 {
     return m_properties->GetApplication().GetLogicSettings();

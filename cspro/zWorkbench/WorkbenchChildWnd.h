@@ -5,6 +5,7 @@
 #include <zDesignerF/LogicDialogBar.h>
 #include <zDesignerF/LogicReferenceWnd.h>
 
+class WorkbenchApplicationLoader;
 class WorkbenchDoc;
 class WorkbenchEngine;
 class WorkbenchExecutor;
@@ -23,6 +24,9 @@ public:
 
     BOOL Create(LPCTSTR lpszClassName, LPCTSTR lpszWindowName, DWORD dwStyle = WS_CHILD | WS_VISIBLE | WS_OVERLAPPEDWINDOW,
                 const RECT& rect = rectDefault, CMDIFrameWnd* pParentWnd = nullptr, CCreateContext* pContext = nullptr) override;
+
+    // Returns the Application object used for the last compilation.
+    const Application& GetCompilationApplication();
 
 protected:
     DECLARE_MESSAGE_MAP()
@@ -58,6 +62,9 @@ private:
 
     // Compiles the script, returning false if there are errors.
     bool Compile();
+
+    // Displays the results of the compilation in the Compiler Output tab, returning false if there are errors.
+    bool ShowCompilationResults(WorkbenchApplicationLoader* workbench_application_loader, const std::string& exception_text);
 
     std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> GetOpenDictionaries();
 

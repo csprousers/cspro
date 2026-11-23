@@ -5680,11 +5680,11 @@ LRESULT CMainFrame::OnGoToLogicError(WPARAM wParam, LPARAM lParam)
     {
         bool open_in_cscode = true;
 
-        CAplDoc* pAplDoc = ProcessFOForSrcCode(*pDoc);
+        DesignerDoc* const designer_doc = GetDesignerDoc(pDoc);
 
-        if( pAplDoc != nullptr )
+        if( designer_doc != nullptr )
         {
-            const std::vector<AppMessageFile>& app_message_files = pAplDoc->GetAppObject().GetMessageFiles();
+            const std::vector<AppMessageFile>& app_message_files = designer_doc->GetApplication().GetMessageFiles();
 
             if( !app_message_files.empty() &&
                 SO::EqualsNoCase(app_message_files.front().GetFilePath(), logic_error_location.parser_message.compilation_unit_name) )

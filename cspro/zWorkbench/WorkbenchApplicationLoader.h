@@ -10,15 +10,21 @@ public:
     WorkbenchApplicationLoader(
         WorkbenchData& data,
         std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> dictionaries,
-        std::shared_ptr<const TextSourceEditable> messages_text_source
+        AppMessageFile app_message_file
     ) noexcept;
 
-    // The errors flag indicates if there are errors that preventing running the application.
-    bool HasErrors() const noexcept { return m_hasErrors; }
-    void SetHasErrors() noexcept    { m_hasErrors = true; }
+    // Returns, or adds, parser / compilation errors.
+    const std::vector<Logic::ParserMessage>& GetParserMessages() const { return m_parserMessages; }
+    void AddParserMessage(Logic::ParserMessage parser_message)         { m_parserMessages.emplace_back(std::move(parser_message)); }
+
+    // Returns true if there were parsing / compilation errors that prevent running the application.
+    bool HasErrors() const;
 
     // Returns any dictionaries to be added as external dictionaries.
     const std::vector<std::shared_ptr<CDataDict>>* GetDictionaries() noexcept { return m_dictionaries.get(); }
+
+    // Returns the messages text source.
+    const AppMessageFile& GetAppMessageFile() noexcept { return m_appMessageFile; }
 
 
     // --------------------------------------------------------------------------
@@ -38,7 +44,7 @@ public:
 
 private:
     WorkbenchData& m_data;
-    bool m_hasErrors;
+    std::vector<Logic::ParserMessage> m_parserMessages;
     std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> m_dictionaries;
-    std::shared_ptr<const TextSourceEditable> m_messagesTextSource;
+    AppMessageFile m_appMessageFile;
 };

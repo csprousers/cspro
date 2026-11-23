@@ -28,6 +28,7 @@ public:
     std::shared_ptr<TextSourceEditable> GetJavaScriptTextSource() noexcept { return m_jsTextSource; }
 
     // DesignerDoc overrides
+    const Application& GetApplication() override;
     const LogicSettings& GetLogicSettings() override;
     std::shared_ptr<TextSourceEditable> GetMessageTextSource() override { return m_messageTextSource; }
     ApplicationChildWnd* GetApplicationChildWnd() override;
