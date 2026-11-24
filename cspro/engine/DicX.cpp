@@ -1,4 +1,4 @@
-﻿// Dicx functions
+// Dicx functions
 #include "StandardSystemIncludes.h"
 #include "DicX.h"
 #include "Engine.h"
@@ -211,8 +211,14 @@ void DICX::StartRuntime()
     std::function<void(const Case&)> update_case_callback;
 
     if( batch_input_mode )
-        update_case_callback = [this](const Case& data_case) { m_pEngineDriver->GetLister()->SetMessageSource(data_case); };
-
+    {
+        update_case_callback =
+            [this](const Case& data_case)
+            {
+                ASSERT(m_pEngineDriver->m_engineData->lister != nullptr);
+                m_pEngineDriver->m_engineData->lister->SetMessageSource(data_case);
+            };
+    }
     case_access->SetCaseConstructionReporter(std::make_unique<EngineCaseConstructionReporter>(m_pEngineDriver->GetSharedSystemMessageIssuer(),
                                                                                               batch_input_mode ? m_pEngineDriver->GetProcessSummary() : nullptr,
                                                                                               std::move(update_case_callback)));

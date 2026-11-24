@@ -117,7 +117,8 @@ void CEngineDriver::InitializeData()
         {
             std::function<void(const Case&)> update_case_callback = [&](const Case& data_case)
             {
-                m_pEngineDriver->GetLister()->SetMessageSource(data_case);
+                ASSERT(m_engineData->lister != nullptr);
+                m_engineData->lister->SetMessageSource(data_case);
             };
 
             // we will only use a process summary for the batch input file so that record counts for external dictionaries don't get added in
@@ -220,7 +221,9 @@ void CEngineDriver::OpenRepository(EngineDataRepository& engine_data_repository,
     if( access_type == DataRepositoryAccess::BatchInput )
     {
         engine_data_repository.CreateCaseIterator(EngineDataRepository::CaseIteratorStyle::FromBoundary);
-        m_lister->UpdateCaseSourceDetails(connection_string, engine_dictionary.GetDictionary());
+
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->UpdateCaseSourceDetails(connection_string, engine_dictionary.GetDictionary());
     }
 
     if( engine_data_repository.GetUsesSync() && !engine_data_repository.GetHasDynamicFileManagement() )
@@ -302,7 +305,9 @@ void CEngineDriver::OpenRepository(DICX* pDicX, const ConnectionString& connecti
     if( access_type == DataRepositoryAccess::BatchInput )
     {
         pDicX->CreateCaseIterator(DICX::CaseIteratorStyle::FromBoundary);
-        m_lister->UpdateCaseSourceDetails(connection_string, *pDicT->GetDataDict());
+
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->UpdateCaseSourceDetails(connection_string, *pDicT->GetDataDict());
     }
 
     if( pDicT->GetUsesSync() && !pDicT->GetHasDynamicFileManagement() )

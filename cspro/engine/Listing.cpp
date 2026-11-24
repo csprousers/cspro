@@ -1,4 +1,4 @@
-﻿#include "StandardSystemIncludes.h"
+#include "StandardSystemIncludes.h"
 #include "Engdrv.h"
 #include "IntDrive.h"
 #include <zEngineO/AllSymbols.h>
@@ -16,7 +16,7 @@
 
 void CEngineDriver::OpenListerAndWriteFiles()
 {
-    ASSERT(m_lister == nullptr && m_writeFile == nullptr);
+    ASSERT(m_engineData->lister == nullptr && m_writeFile == nullptr);
 
     if( !m_pPifFile->GetWriteFName().IsEmpty() )
         m_writeFile = std::make_unique<Listing::TextWriteFile>(UTF8_TODO::GetUtf8(m_pPifFile->GetWriteFName()));
@@ -35,7 +35,7 @@ void CEngineDriver::CloseListerAndWriteFiles()
 
 void CEngineDriver::StartLister()
 {
-    ASSERT(m_lister == nullptr);
+    ASSERT(m_engineData->lister == nullptr);
 
     bool append = false;
 
@@ -76,18 +76,18 @@ void CEngineDriver::StartLister()
     if( UseNewDriver() )
     {
         const EngineDictionary& input_engine_dictionary = *m_EngineArea.m_engineData->engine_dictionaries.front();
-        m_lister = Listing::Lister::Create(m_processSummary, *m_pPifFile, append, input_engine_dictionary.GetSharedCaseAccess());
+        m_engineData->lister = Listing::Lister::Create(m_processSummary, *m_pPifFile, append, input_engine_dictionary.GetSharedCaseAccess());
     }
 
     else
     {
         const DICT* pMainDicT = DIP(0);
-        m_lister = Listing::Lister::Create(m_processSummary, *m_pPifFile, append, pMainDicT->GetSharedCaseAccess());
+        m_engineData->lister = Listing::Lister::Create(m_processSummary, *m_pPifFile, append, pMainDicT->GetSharedCaseAccess());
     }
 
     // if no write filename is defined, hookup the write function with the lister
     if( m_pPifFile->GetWriteFName().IsEmpty() )
-        m_writeFile = std::make_unique<Listing::ListerWriteFile>(m_lister);
+        m_writeFile = std::make_unique<Listing::ListerWriteFile>(m_engineData->lister);
 
 
     // initialize the listing by writing out a header of various attributes
@@ -177,7 +177,7 @@ void CEngineDriver::StartLister()
 
     if( cstab )
     {
-        m_lister->SetUpdateProcessSummaryWithMessageNumbers(true);
+        m_engineData->lister->SetUpdateProcessSummaryWithMessageNumbers(true);
         header_attributes.emplace_back("Output", UTF8_TODO::GetUtf8(m_pPifFile->GetTabOutputFName()));
     }
 
@@ -231,13 +231,13 @@ void CEngineDriver::StartLister()
         }
     }
 
-    m_lister->WriteHeader(header_attributes);
+    m_engineData->lister->WriteHeader(header_attributes);
 }
 
 
 void CEngineDriver::StopLister()
 {
-    if( m_lister == nullptr )
+    if( m_engineData->lister == nullptr )
         return;
 
     // if the write file is associated with the lister, close it
@@ -262,8 +262,8 @@ void CEngineDriver::StopLister()
         m_userMessageManager->GenerateMessageSummaries(MessageSummary::Type::UserUnnumbered, denominator_calculator)
     };
 
-    m_lister->Finalize(*m_pPifFile, message_summary_sets);
+    m_engineData->lister->Finalize(*m_pPifFile, message_summary_sets);
 
     // close the file
-    m_lister.reset();
+    m_engineData->lister.reset();
 }

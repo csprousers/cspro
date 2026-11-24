@@ -15,7 +15,6 @@ public:
     void ea_SetVarTValue(Symbol* symbol, std::wstring value) override { NOT_IMPLEMENTED(ea_SetVarTValue) }
     std::shared_ptr<SystemMessageIssuer> ea_GetSharedSystemMessageIssuer() override { NOT_IMPLEMENTED(ea_GetSharedSystemMessageIssuer) }
     std::set<int>& ea_GetPersistentSymbolsNeedingResetSet() override { NOT_IMPLEMENTED(ea_GetPersistentSymbolsNeedingResetSet) }
-    Listing::Lister* ea_GetLister() override { NOT_IMPLEMENTED(ea_GetLister) }
 };
 
 #pragma warning(pop)

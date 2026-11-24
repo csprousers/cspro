@@ -11,6 +11,7 @@
 class Application;
 class CommonStore;
 class EngineJavaScriptProcessor;
+namespace Listing { class Lister; }
 class PFF;
 class SystemMessageFormatter;
 
@@ -41,6 +42,9 @@ struct ZENGINEO_API EngineData
     // The message formatter for system messages.
     // Access using GetSystemMessageFormatter.
     std::shared_ptr<SystemMessageFormatter> system_message_formatter;
+
+    // The current lister (if applicable).
+    std::shared_ptr<Listing::Lister> lister;
 
     // Runtime events processor.
     RuntimeEventsProcessor runtime_events_processor;

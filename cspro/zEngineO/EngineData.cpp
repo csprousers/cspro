@@ -160,6 +160,8 @@ void EngineData::ClearForRuntimeReuse()
 {
     Clear();
 
+    lister.reset();
+
     ASSERT(!runtime_events_processor.HasEvents());
 
     ASSERT(logic_byte_code.GetSize() == 0);

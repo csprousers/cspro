@@ -23,4 +23,5 @@
 #include <zAppO/PFF.h>
 #include <zDictO/DDClass.h>
 #include <zFormO/FormFile.h>
+#include <zListingO/Lister.h>
 #include <zParadataO/Logger.h>

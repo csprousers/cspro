@@ -35,9 +35,3 @@ std::set<int>& WorkbenchEngineAccessor::ea_GetPersistentSymbolsNeedingResetSet()
     ASSERT(false);
     throw CreateUnimplementedException("ea_GetPersistentSymbolsNeedingResetSet");
 }
-
-
-Listing::Lister* WorkbenchEngineAccessor::ea_GetLister()
-{
-    throw CreateUnimplementedException("ea_GetLister");
-}

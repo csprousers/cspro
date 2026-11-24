@@ -9,7 +9,6 @@
 #include <engine/InterpreterAccessor.h>
 #include <zToolsO/ObjectTransporter.h>
 #include <zMessageO/SystemMessageIssuer.h>
-#include <zListingO/Lister.h>
 #include <zLogicO/ActionInvoker.h>
 #include <zJavaScript/Executor.h>
 
@@ -457,8 +456,8 @@ void EngineJavaScriptProcessor::AddCompiledApplicationModuleLoaderHelper()
 class EngineJavaScriptProcessor::Printer : public JavaScript::Printer
 {
 public:
-    Printer(EngineAccessor& engine_accessor)
-        :   m_engineAccessor(engine_accessor)
+    Printer(EngineData& engine_data)
+        :   m_engineData(engine_data)
     {
     }
 
@@ -475,18 +474,18 @@ private:
 
     void OnPrintOrConsoleLog(const int message_number, const SharableString& text) const
     {
-        Listing::Lister* const lister = m_engineAccessor.ea_GetLister();
+        if( m_engineData.lister == nullptr )
+            return;
 
-        if( lister != nullptr )
-        {
-            lister->Write(MessageType::Warning,
-                          message_number,
-                          m_engineAccessor.ea_GetSharedSystemMessageIssuer()->GetFormattedMessage(message_number, text.GetString().c_str()));
-        }
+        m_engineData.lister->Write(
+            MessageType::Warning,
+            message_number,
+            m_engineData.GetSystemMessageFormatter().GetFormattedMessage(message_number, text.GetString().c_str())
+        );
     }
 
 private:
-    EngineAccessor& m_engineAccessor;
+    EngineData& m_engineData;
 };
 
 
@@ -505,7 +504,7 @@ void EngineJavaScriptProcessor::EnsureExecutorEvaluationState(const ExecutorEval
     ASSERT(state >= ExecutorEvaluationState::PrinterOnly);
 
     if( m_executorEvaluationState < ExecutorEvaluationState::PrinterOnly )
-        m_executor->SetPrinter(std::make_unique<Printer>(*m_engineData.engine_accessor));
+        m_executor->SetPrinter(std::make_unique<Printer>(m_engineData));
 
     if( state == ExecutorEvaluationState::FullRuntimeAccess )
     {

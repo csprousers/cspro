@@ -34,6 +34,8 @@
 
 CEngineDriver::CEngineDriver(Application* pApplication, bool bDoInterpreter, CompilerCreator* compiler_creator/* = nullptr*/)
     :   m_pApplication(pApplication),
+        m_engineData(&m_EngineArea.GetEngineData()),
+        m_pEngineArea(&m_EngineArea),
         m_processSummary(std::make_shared<ProcessSummary>())
 {
     ASSERT(m_pApplication != nullptr);
@@ -43,9 +45,6 @@ CEngineDriver::CEngineDriver(Application* pApplication, bool bDoInterpreter, Com
     //SAVY 10/15/03 for tab special values
     m_bTabProcessSpecial = false;
     m_pEngineDriver   = this;
-
-    m_pEngineArea = &m_EngineArea;
-    m_engineData = &m_pEngineArea->GetEngineData();
 
 #ifdef WIN_DESKTOP
     m_pEngineCompFunc = ( compiler_creator != nullptr ) ? compiler_creator->CreateCompiler(this) :

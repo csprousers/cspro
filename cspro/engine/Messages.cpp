@@ -66,9 +66,9 @@ namespace
                     m_pEngineDriver->GetCompilerErrorLister()->Write(message_text);
                 }
 
-                else if( m_pEngineDriver->GetLister() != nullptr )
+                else if( m_pEngineDriver->m_engineData->lister != nullptr )
                 {
-                    m_pEngineDriver->GetLister()->Write(message_type, message_number, message_text);
+                    m_pEngineDriver->m_engineData->lister->Write(message_type, message_number, message_text);
                 }
             }
 
@@ -187,8 +187,8 @@ void CEngineDriver::UpdateMessageIssuers(const bool set_on_system_message_define
 
 int CEngineDriver::HandleErrorMessage(const MessageType message_type, const RuntimeMessage& runtime_message)
 {
-    if( m_lister != nullptr )
-        m_lister->Write(message_type, runtime_message.message_number_for_display, runtime_message.message_text);
+    if( m_engineData->lister != nullptr )
+        m_engineData->lister->Write(message_type, runtime_message.message_number_for_display, runtime_message.message_text);
 
     return 1;
 }

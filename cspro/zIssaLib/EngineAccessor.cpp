@@ -38,12 +38,6 @@ std::shared_ptr<EngineAccessor> CEngineArea::CreateEngineAccessor(CEngineArea* c
             return m_pEngineArea->m_persistentSymbolsNeedingResetSet;
         }
 
-        Listing::Lister* ea_GetLister() override
-        {
-            ASSERT(m_pEngineArea->m_pEngineDriver != nullptr);
-            return m_pEngineArea->m_pEngineDriver->GetLister();
-        }
-
     private:
         CEngineArea* m_pEngineArea;
         std::function<void(Symbol* pVarT, std::wstring value)> m_vartSetter;

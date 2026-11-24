@@ -1,4 +1,4 @@
-﻿#include "StdAfx.h"
+#include "StdAfx.h"
 #include "BatchDriver.h"
 #include <zEngineO/EngineDictionary.h>
 #include <engine/Engine.h>
@@ -73,7 +73,8 @@ bool BatchDriver::InitializeRun()
     {
         OpenListerAndWriteFiles();
 
-        m_pEngineDriver->GetLister()->SetMessageSource(SO::Concatenate(m_lpszExecutorLabel, " INITIALIZATION"));
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->SetMessageSource(SO::Concatenate(m_lpszExecutorLabel, " INITIALIZATION"));
 
         m_pIntDriver->StartApplication();
 
@@ -162,7 +163,9 @@ void BatchDriver::ExecuteApplicationProc(const ProcType proc_type)
 
     std::string proc_info = FormatText("LEVEL 0 %s", proc_type_text);
     m_processSummaryReporter->SetSource(proc_info);
-    m_pEngineDriver->GetLister()->SetMessageSource(std::move(proc_info));
+
+    ASSERT(m_engineData->lister != nullptr);
+    m_engineData->lister->SetMessageSource(std::move(proc_info));
 
     m_pIntDriver->ExecuteProcLevel(0, proc_type);
 }

@@ -1,6 +1,5 @@
 #pragma once
 
-namespace Listing { class Lister; }
 class Symbol;
 class SystemMessageIssuer;
 
@@ -17,6 +16,4 @@ public:
     virtual std::shared_ptr<SystemMessageIssuer> ea_GetSharedSystemMessageIssuer() = 0;
 
     virtual std::set<int>& ea_GetPersistentSymbolsNeedingResetSet() = 0;
-
-    virtual Listing::Lister* ea_GetLister() = 0;
 };

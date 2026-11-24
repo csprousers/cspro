@@ -60,11 +60,11 @@ public:
     std::unique_ptr<CIntDriver> m_pIntDriver;
 public:
     CEngineArea     m_EngineArea;
+    EngineData*     m_engineData; // non-null, owned by CEngineArea
     CSettings       m_EngineSettings;
     std::unique_ptr<CEngineCompFunc> m_pEngineCompFunc;
 
     CEngineArea*     m_pEngineArea;
-    EngineData*      m_engineData;
     CSettings*       m_pEngineSettings;
     CEngineArea*     getEngineAreaPtr() const { ASSERT(m_pEngineArea != 0); return m_pEngineArea; }
     EngineData&      GetEngineData()          { return *m_engineData; }
@@ -122,7 +122,6 @@ public:
     // listing and write files
 private:
     std::shared_ptr<ProcessSummary> m_processSummary;
-    std::shared_ptr<Listing::Lister> m_lister;
     std::unique_ptr<Listing::ErrorLister> m_compilerErrorLister;
     std::unique_ptr<Listing::WriteFile> m_writeFile;
 
@@ -130,7 +129,6 @@ public:
     const std::shared_ptr<ProcessSummary>& GetProcessSummary() const { return m_processSummary; }
     std::shared_ptr<ProcessSummary> GetProcessSummary()              { return m_processSummary; }
 
-    Listing::Lister* GetLister()                   { return m_lister.get(); }
     Listing::ErrorLister* GetCompilerErrorLister() { return m_compilerErrorLister.get(); }
     Listing::WriteFile* GetWriteFile()             { return m_writeFile.get(); }
 

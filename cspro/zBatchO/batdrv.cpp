@@ -27,8 +27,9 @@ bool CBatchDriverBase::RunInit() {
     try
     {
         OpenListerAndWriteFiles();
+        ASSERT(m_engineData->lister != nullptr);
 
-        m_pEngineDriver->GetLister()->SetMessageSource("LEVEL 0 PREPROC");
+        m_engineData->lister->SetMessageSource("LEVEL 0 PREPROC");
 
         m_pIntDriver->StartApplication();
     }
@@ -78,8 +79,7 @@ bool CBatchDriverBase::RunInit() {
     }
 
     else if( bCsCalc ) {
-        CString csCurrentBreakKey = _T("[") + ((CCalcDriver*)this)->GetCurrentBreakKey() + _T("]");
-        m_pEngineDriver->GetLister()->SetMessageSource(UTF8_TODO::GetUtf8(csCurrentBreakKey));
+        m_engineData->lister->SetMessageSource("[" + UTF8_TODO::GetUtf8(((CCalcDriver*)this)->GetCurrentBreakKey()) + "]");
     }
 
     return true;
@@ -266,7 +266,8 @@ void CBatchDriverBase::RunEnd() {
 
     // completing other tasks
     if( bCsBatch || bCsTab ) {
-        m_pEngineDriver->GetLister()->SetMessageSource("LEVEL 0 POSTPROC");
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->SetMessageSource("LEVEL 0 POSTPROC");
 
         if( Breaknvars > 0 && *m_Tbd.GetCurrId() ) {
             //Save tables with break
@@ -643,11 +644,13 @@ bool CBatchDriver::BatchProcessCaseLevel(Case* pCasetainer, Pre74_CaseLevel* pIn
     if( m_pIntDriver->m_bStopProc )
         return false;
 
+    ASSERT(m_engineData->lister != nullptr);
+
     DICT* pDicT = DIP(0);
     DICX* pDicX = DIX(0);
 
     CString level_key = ( pInputLevel->GetLevelNum() > 1 ) ? pInputLevel->GetKey().Mid(pDicT->qlen[0]) : CString();
-    m_pEngineDriver->GetLister()->SetMessageSource(pDicX->GetCase(), UTF8_TODO::GetUtf8(level_key));
+    m_engineData->lister->SetMessageSource(pDicX->GetCase(), UTF8_TODO::GetUtf8(level_key));
 
     ParseCaseLevel(pCasetainer, pInputLevel, &case_level, pDicT);
 
@@ -808,7 +811,7 @@ bool CBatchDriver::BatchProcessCaseLevel(Case* pCasetainer, Pre74_CaseLevel* pIn
             }
 
             // restore the message source to this case level's
-            m_pEngineDriver->GetLister()->SetMessageSource(pDicX->GetCase(), UTF8_TODO::GetUtf8(level_key));
+            m_engineData->lister->SetMessageSource(pDicX->GetCase(), UTF8_TODO::GetUtf8(level_key));
         }
     }
 
