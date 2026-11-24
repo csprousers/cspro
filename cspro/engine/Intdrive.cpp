@@ -27,7 +27,7 @@
 #include <zEngineO/UserFunctionArgumentEvaluator.h>
 #include <zEngineO/Interpreter/ProgramControlException.h>
 #include <zEngineF/TraceHandler.h>
-#include <zEngineF/WindowsApplicationInterface.h>
+#include <zToolsO/ApplicationInterfaceCreator.h>
 #include <zToolsO/Tools.h>
 #include <zUtilO/MemoryHelpers.h>
 #include <zUtilF/KeyboardLoader.h>
@@ -45,25 +45,8 @@
 //
 //------------------------------------------------------------------------
 
-namespace
-{
-    cs::non_null_shared_or_raw_ptr<ApplicationInterface> CreateApplicationInterface()
-    {
-#ifdef WIN32
-        return std::make_shared<WindowsApplicationInterface>();
-#elif defined(ANDROID)
-        return PlatformInterface::GetInstance()->GetApplicationInterface();
-#elif defined(WASM)
-        throw CSProException("WASM_TODO: create an ApplicationInterface");
-#else
-        static_assert(false);
-#endif
-    }
-}
-
-
 CIntDriver::CIntDriver(CEngineDriver& engine_driver)
-    :   LogicInterpreter(engine_driver.getEngineAreaPtr()->GetSharedEngineData(), CreateApplicationInterface()),
+    :   LogicInterpreter(engine_driver.getEngineAreaPtr()->GetSharedEngineData(), ApplicationInterface::Create()),
         m_aFixedDimensions(ONE_BASED),
         m_pEngineDriver(&engine_driver),
         m_pEngineArea(m_pEngineDriver->getEngineAreaPtr()),
