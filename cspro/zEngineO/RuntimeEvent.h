@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zEngineO/zEngineO.h>
 
@@ -37,6 +37,8 @@ class ZENGINEO_API RuntimeEventsProcessor
 {
 public:
     RuntimeEventsProcessor(EngineData& engine_data);
+
+    bool HasEvents() const noexcept { return !m_events.empty(); }
 
     void AddEvent(std::shared_ptr<RuntimeEvent> event) { m_events.emplace_back(std::move(event)); }
 

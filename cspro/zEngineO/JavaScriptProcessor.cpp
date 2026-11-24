@@ -588,10 +588,7 @@ auto EngineJavaScriptProcessor::ArgumentEvaluator::ConvertValueWorker(const size
 
     catch( const CSProException& exception )
     {
-        const std::shared_ptr<SystemMessageIssuer> system_message_issuer =
-            m_javascriptProcessor.m_engineData.engine_accessor->ea_GetSharedSystemMessageIssuer();
-
-        throw CSProException(system_message_issuer->GetFormattedMessage(
+        throw CSProException(m_javascriptProcessor.m_engineData.GetSystemMessageFormatter().GetFormattedMessage(
             MGF::JavaScript_value_conversion_error_100467,
             ToDisplayString(m_userFunction.GetParameterSymbol(parameter_number).GetType()),
             exception.what()

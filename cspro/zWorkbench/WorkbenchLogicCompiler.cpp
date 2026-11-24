@@ -26,10 +26,10 @@ void WorkbenchLogicCompiler::FormatMessageAndProcessParserMessage(Logic::ParserM
     if( parser_message.IsDeprecationWarning() && !DeprecationWarnings::Issue(parser_message) )
         return;
 
-    if( m_data.system_message_formatter == nullptr )
-        m_data.system_message_formatter = std::make_unique<SystemMessageFormatter>();
-
-    parser_message.message_text = m_data.system_message_formatter->GetFormattedMessageVA(parser_message.message_number, parg);
+    parser_message.message_text = m_engineData->GetSystemMessageFormatter().GetFormattedMessageVA(
+        parser_message.message_number,
+        parg
+    );
 
     m_workbenchApplicationLoader->AddParserMessage(parser_message);
 }

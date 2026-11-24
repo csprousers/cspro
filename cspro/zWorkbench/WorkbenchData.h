@@ -37,7 +37,4 @@ struct WorkbenchData
 
     // non-null, and reset, following WorkbenchEngine:ResetEngineData
     std::shared_ptr<EngineData> engine_data;
-
-    // created on demand
-    std::unique_ptr<SystemMessageFormatter> system_message_formatter;
 };

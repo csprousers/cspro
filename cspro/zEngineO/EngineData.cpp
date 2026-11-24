@@ -4,6 +4,7 @@
 #include "JavaScriptProcessor.h"
 #include <engine/Ctab.h>
 #include <zUtilO/CommonStore.h>
+#include <zMessageO/SystemMessageFormatter.h>
 
 
 EngineData::EngineData(std::shared_ptr<EngineAccessor> engine_accessor_)
@@ -155,9 +156,13 @@ void EngineData::Clear()
 }
 
 
-void EngineData::ResetForCompilation()
+void EngineData::ClearForRuntimeReuse()
 {
     Clear();
+
+    ASSERT(!runtime_events_processor.HasEvents());
+
+    ASSERT(logic_byte_code.GetSize() == 0);
 
     if( javascript_processor != nullptr )
         javascript_processor->Reset();
@@ -181,6 +186,15 @@ const std::shared_ptr<CommonStore>& EngineData::GetCommonStore()
     }
 
     return common_store;
+}
+
+
+SystemMessageFormatter& EngineData::GetSystemMessageFormatter()
+{
+    if( system_message_formatter == nullptr )
+        system_message_formatter = std::make_unique<SystemMessageFormatter>();
+
+    return *system_message_formatter;
 }
 
 

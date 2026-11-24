@@ -97,7 +97,7 @@ void WorkbenchEngine::ResetEngineData()
 
     else
     {
-        m_data.engine_data->ResetForCompilation();
+        m_data.engine_data->ClearForRuntimeReuse();
     }
 
     m_data.engine_data->application = m_data.application.get();
