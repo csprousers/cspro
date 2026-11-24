@@ -65,10 +65,19 @@ public:
 public:
     EngineAppType GetEngineAppType() const noexcept;
 
+    // Starts the interpreter's runtime engine.
+    void StartRuntime();
+
+    // Stops the interpreter's runtime engine.
+    void StopRuntime();
+
     virtual std::string GetCurrentProcName() const = 0; // INTERPRETER_DLL_TODO remove as virtual
 
 public: // INTERPRETER_DLL_TODO reevaluate if these should be public, and also don't use Hungarian notation
     CancelFlag m_bStopProc;
+
+protected:
+    virtual void OnStartRuntime() { } // INTERPRETER_DLL_TODO temporary used by CIntDriver to initialize variables
 
 
     // --------------------------------------------------------------------------
@@ -549,6 +558,8 @@ public:
 
 private:
     Engine::Value ExecuteWithJavaScriptProcessor(const std::function<Engine::Value(EngineJavaScriptProcessor&)>& callback_function);
+
+    void EvaluateJavaScriptAtRuntimeStart();
 
     std::optional<JavaScript::Value> ConvertValueToJavaScript(EngineJavaScriptProcessor& javascript_processor,
                                                               int symbol_type_or_index, int expression_or_symbol_subscript_compilation);

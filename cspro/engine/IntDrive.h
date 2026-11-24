@@ -141,10 +141,11 @@ public:
     void StartApplication();
     void StopApplication();
 
+protected:
+    void OnStartRuntime() override;
+
 private:
     void AddIntDriverInstructions();
-
-    void EvaluateApplicationStartupJavaScript();
 
 public:
     // --- execution flags

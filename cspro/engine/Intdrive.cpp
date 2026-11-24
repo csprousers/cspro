@@ -134,11 +134,15 @@ CIntDriver::~CIntDriver()
 
 void CIntDriver::StartApplication()
 {
+    StartRuntime();
+}
+
+
+void CIntDriver::OnStartRuntime()
+{
     const Application* const application = m_pEngineDriver->m_pPifFile->GetApplication();
     const CNPifFile* const pff = m_pEngineDriver->m_pPifFile;
     ASSERT(application != nullptr && pff != nullptr);
-
-    m_usingLogicSettingsV0 = ( application->GetLogicSettings().GetVersion() == LogicSettings::Version::V0 );
 
     // initialize the runtime for each dictionary
     for( DICT* const pDicT : m_engineData->dictionaries_pre80 )
@@ -176,23 +180,14 @@ void CIntDriver::StartApplication()
     // start the imputation driver
     if( !m_engineData->imputations.empty() )
         m_imputationDriver = std::make_unique<ImputationDriver>(*this);
-
-    // run OnStart events
-    m_engineData->runtime_events_processor.RunEventsOnStart();
-
-    // evaluate any JavaScript added to the application
-    if( m_engineData->javascript_processor != nullptr )
-        EvaluateApplicationStartupJavaScript();
-
 }
 
 
 void CIntDriver::StopApplication()
 {
-    const Application* application = m_pEngineDriver->m_pPifFile->GetApplication();
+    StopRuntime();
 
-    // run OnStop events
-    m_engineData->runtime_events_processor.RunEventsOnStop();
+    const Application* application = m_pEngineDriver->m_pPifFile->GetApplication();
 
     // stop the frequency driver
     m_frequencyDriver.reset();
@@ -844,23 +839,6 @@ void CIntDriver::AddIntDriverInstructions()
 #undef OP_DOUBLE
 
     ASSERT(op_code_counter == ( MaxInstructionCode_EV_TODO + 1 ));
-}
-
-
-void CIntDriver::EvaluateApplicationStartupJavaScript()
-{
-    ASSERT(m_engineData->javascript_processor != nullptr);
-
-    std::optional<std::string> old_message_source;
-
-    if( m_pEngineDriver->GetLister() != nullptr )
-        old_message_source = m_pEngineDriver->GetLister()->SetMessageSource("[JavaScript Evaluation (Application Startup)]");
-
-    EngineJavaScriptProcessor& javascript_processor = m_engineData->GetJavaScriptProcessor();
-    javascript_processor.EvaluateApplicationStartupBytecode();
-
-    if( old_message_source.has_value() )
-        m_pEngineDriver->GetLister()->SetMessageSource(std::move(*old_message_source));
 }
 
 

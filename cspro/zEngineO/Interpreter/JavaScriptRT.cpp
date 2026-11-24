@@ -28,6 +28,25 @@ Engine::Value LogicInterpreter::ExecuteWithJavaScriptProcessor(
 }
 
 
+void LogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
+{
+    ASSERT(m_engineData->javascript_processor != nullptr);
+
+    std::optional<std::string> old_message_source = ( m_engineData->lister != nullptr )
+        ? std::make_optional(m_engineData->lister->SetMessageSource("[JavaScript Evaluation (Application Startup)]"))
+        : std::nullopt;
+
+    EngineJavaScriptProcessor& javascript_processor = m_engineData->GetJavaScriptProcessor();
+    javascript_processor.EvaluateApplicationStartupBytecode();
+
+    if( old_message_source.has_value() )
+    {
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->SetMessageSource(std::move(*old_message_source));
+    }
+}
+
+
 Engine::Value LogicInterpreter::ex_JavaScript_eval(const int program_index)
 {
     return ExecuteWithJavaScriptProcessor(
