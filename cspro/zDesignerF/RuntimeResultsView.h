@@ -22,6 +22,8 @@ public:
     template<typename... Args>
     void AddText(Args&&... args);
 
+    void Clear() { m_loggingListBox.Clear(false); }
+
 protected:
     DECLARE_MESSAGE_MAP()
 

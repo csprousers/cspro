@@ -427,7 +427,7 @@ void LoggingListBox::ProcessAddText(const int current_lines)
 }
 
 
-void LoggingListBox::Clear()
+void LoggingListBox::Clear(const bool clear_asynchronously)
 {
     // clear the lines
     {
@@ -435,7 +435,8 @@ void LoggingListBox::Clear()
         m_lines.clear();
     }
 
-    PostMessage(UWM::UtilF::UpdateLoggingListBox, Action::Clear);
+    clear_asynchronously ? PostMessage(UWM::UtilF::UpdateLoggingListBox, Action::Clear) :
+                           SendMessage(UWM::UtilF::UpdateLoggingListBox, Action::Clear);
 }
 
 
@@ -502,7 +503,7 @@ void LoggingListBox::OnUpdateCopySelectedLinesToClipboard(CCmdUI* const pCmdUI)
 
 void LoggingListBox::OnClearLines()
 {
-    Clear();
+    Clear(true);
 }
 
 

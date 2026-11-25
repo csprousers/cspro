@@ -20,7 +20,7 @@ public:
 
     BOOL Create(DWORD dwStyle, const RECT& rect, CWnd* pParentWnd, UINT nID) override;
 
-    void Clear();
+    void Clear(bool clear_asynchronously);
 
     void AddText(SharableString text);
 

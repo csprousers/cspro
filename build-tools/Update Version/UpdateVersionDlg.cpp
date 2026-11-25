@@ -46,7 +46,7 @@ BOOL UpdateVersionDlg::OnInitDialog()
 
 LRESULT UpdateVersionDlg::OnReadVersionNumbers(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    m_log.Clear();
+    m_log.Clear(true);
 
     try
     {
