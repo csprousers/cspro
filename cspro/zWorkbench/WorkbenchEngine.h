@@ -5,6 +5,7 @@
 class LogicCompiler;
 class RuntimeResultsView;
 class WorkbenchApplicationLoader;
+class WorkbenchLogicInterpreter;
 
 
 // --------------------------------------------------------------------------
@@ -21,9 +22,6 @@ public:
     // Returns the workbench data.
     WorkbenchData& GetWorkbenchData() noexcept { return m_data; }
 
-    // Returns the cancelation flag.
-    CancelFlag& GetCancelFlag() noexcept { return m_data.cancel_flag; }
-
     // Resets any variables related to previously compiled bytecode and compiles
     // the inputs attached to the WorkbenchApplicationLoader. This compilation must
     // happen in the UI thread, as the text sources are accessed during compilation.
@@ -32,6 +30,9 @@ public:
 
 private:
     friend class WorkbenchExecutor;
+
+    // Set the cancelation flag.
+    void CancelOperation();
 
     // Runs compiled bytecode.
     void Run();
@@ -46,7 +47,7 @@ private:
     void CompileJavaScript(LogicCompiler& logic_compiler);
 
 private:
-    RuntimeResultsView& m_runtimeResultsView;
     WorkbenchData m_data;
     std::shared_ptr<WorkbenchApplicationLoader> m_workbenchApplicationLoader;
+    WorkbenchLogicInterpreter* m_interpreter;
 };

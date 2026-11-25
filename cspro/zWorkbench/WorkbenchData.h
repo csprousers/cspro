@@ -1,15 +1,14 @@
 #pragma once
 
-#include <zToolsO/CancelFlag.h>
-
 struct EngineData;
 class MessageManager;
+class RuntimeResultsView;
 class SystemMessageFormatter;
 
 
 struct WorkbenchData
 {
-    WorkbenchData();
+    WorkbenchData(RuntimeResultsView& runtime_results_view);
     ~WorkbenchData();
 
     // --------------------------------------------------------------------------
@@ -23,7 +22,8 @@ struct WorkbenchData
     // compilation and runtime objects
     // --------------------------------------------------------------------------
 
-    CancelFlag cancel_flag;
+    // the Runtime Results view
+    RuntimeResultsView& runtime_results_view;
 
     // workbench properties
     WBProperties wb_properties;

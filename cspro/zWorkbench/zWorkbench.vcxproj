@@ -31,6 +31,7 @@
     <ClCompile Include="WorkbenchEngineAccessor.cpp" />
     <ClCompile Include="WorkbenchExecutor.cpp" />
     <ClCompile Include="WorkbenchLogicCompiler.cpp" />
+    <ClCompile Include="WorkbenchLogicInterpreter.cpp" />
     <ClCompile Include="WorkbenchLogicView.cpp" />
     <ClCompile Include="WorkbenchProperties.cpp" />
     <ClCompile Include="WorkbenchPropertiesDlg.cpp" />
@@ -49,6 +50,7 @@
     <ClInclude Include="WorkbenchEngineAccessor.h" />
     <ClInclude Include="WorkbenchExecutor.h" />
     <ClInclude Include="WorkbenchLogicCompiler.h" />
+    <ClInclude Include="WorkbenchLogicInterpreter.h" />
     <ClInclude Include="WorkbenchLogicView.h" />
     <ClInclude Include="WorkbenchProperties.h" />
     <ClInclude Include="WorkbenchPropertiesDlg.h" />
@@ -78,6 +80,10 @@
       <Project>{adef6fc1-00ee-4f3a-84dd-43ee2f108bb0}</Project>
       <Private>false</Private>
     </ProjectReference>
+    <ProjectReference Include="..\zEngineF\zEngineF.vcxproj">
+      <Project>{04b22cef-8246-4596-84a2-13faf5019122}</Project>
+      <Private>false</Private>
+    </ProjectReference>
     <ProjectReference Include="..\zEngineO\zEngineO.vcxproj">
       <Project>{45dadbf6-072a-4a5f-94b3-39fb607807f2}</Project>
       <Private>false</Private>
@@ -100,6 +106,10 @@
     </ProjectReference>
     <ProjectReference Include="..\zToolsO\zToolsO.vcxproj">
       <Project>{fb0e28ec-927d-41d0-996c-01c21a7a346b}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zUtilF\zUtilF.vcxproj">
+      <Project>{40427473-971c-41ee-adeb-23795522e112}</Project>
       <Private>false</Private>
     </ProjectReference>
     <ProjectReference Include="..\zUtilO\zUtilO.vcxproj">

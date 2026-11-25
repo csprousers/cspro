@@ -30,7 +30,17 @@ void WorkbenchExecutor::Run(CWnd& wnd)
     m_scriptThread.emplace(
         [this, wnd_ = &wnd]()
         {
-            m_workbenchEngine.Run();
+            try
+            {
+                m_workbenchEngine.Run();
+            }
+
+            catch( const std::exception& exception )
+            {
+                m_workbenchEngine.m_data.runtime_results_view.AddText(exception.what());
+                ErrorMessage::PostMessageForDisplay(exception);
+            }
+
             wnd_->PostMessage(UWM::Workbench::ScriptComplete);
         }
     );
@@ -40,5 +50,5 @@ void WorkbenchExecutor::Run(CWnd& wnd)
 void WorkbenchExecutor::Cancel()
 {
     if( m_scriptThread.has_value() && m_scriptThread->joinable() )
-        m_workbenchEngine.GetCancelFlag() = true;
+        m_workbenchEngine.CancelOperation();
 }

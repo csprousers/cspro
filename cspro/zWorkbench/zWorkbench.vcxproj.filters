@@ -45,6 +45,9 @@
     <ClCompile Include="WorkbenchLogicCompiler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="WorkbenchLogicInterpreter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="WorkbenchLogicView.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -93,6 +96,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="WorkbenchLogicCompiler.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkbenchLogicInterpreter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="WorkbenchLogicView.h">

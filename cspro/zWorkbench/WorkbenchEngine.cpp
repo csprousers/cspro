@@ -3,12 +3,14 @@
 #include "WorkbenchApplicationLoader.h"
 #include "WorkbenchEngineAccessor.h"
 #include "WorkbenchLogicCompiler.h"
+#include "WorkbenchLogicInterpreter.h"
 #include <zEngineO/ApplicationBuilder.h>
 #include <zEngineO/EngineData.h>
 
 
 WorkbenchEngine::WorkbenchEngine(RuntimeResultsView& runtime_results_view)
-    :   m_runtimeResultsView(runtime_results_view)
+    :   m_data(runtime_results_view),
+        m_interpreter(nullptr)
 {
 }
 
@@ -18,8 +20,6 @@ void WorkbenchEngine::Compile(std::shared_ptr<WorkbenchApplicationLoader> workbe
 {
     ASSERT(workbench_application_loader != nullptr);
     m_workbenchApplicationLoader = std::move(workbench_application_loader);
-
-    m_data.cancel_flag = false;
 
     SetApplicationProperties(properties);
 
@@ -135,8 +135,19 @@ void WorkbenchEngine::CompileJavaScript(LogicCompiler& logic_compiler)
 }
 
 
+void WorkbenchEngine::CancelOperation()
+{
+    if( m_interpreter != nullptr )
+        m_interpreter->m_bStopProc = true;
+}
+
+
 void WorkbenchEngine::Run()
 {
-    ASSERT(!m_data.cancel_flag);
-    // WB_TODO
+    WorkbenchLogicInterpreter interpreter(m_data);
+    const RAII::SetValueAndRestoreOnDestruction interpreter_modifier(m_interpreter, &interpreter);
+
+    interpreter.StartRuntime();
+
+    interpreter.StopRuntime();
 }

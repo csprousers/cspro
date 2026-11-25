@@ -278,7 +278,11 @@ void WorkbenchChildWnd::OnRun()
     if( !Compile() )
         return;
 
-    // prior to running the code, switch to the the Runtime Results tab
+    // prior to running the code, clear any previous text in the
+    // Runtime Results view and switch to that tab
+    ASSERT(m_logicDlgBar.GetRuntimeResultsView() != nullptr);
+    m_logicDlgBar.GetRuntimeResultsView()->Clear();
+
     m_logicDlgBar.SelectRuntimeResultsTab();
 
     ASSERT(m_workbenchEngine != nullptr);

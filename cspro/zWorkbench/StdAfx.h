@@ -14,3 +14,4 @@
 #include <zDictO/DDClass.h>
 #include <zMessageO/MessageManager.h>
 #include <zDesignerF/OnUpdateHints.h>
+#include <zDesignerF/RuntimeResultsView.h>
