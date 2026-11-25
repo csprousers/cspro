@@ -29,7 +29,7 @@ public:
     std::string EvaluateBytecode(size_t bytecode_index);
 
     // Evaluates the bytecode marked for evaluation during application startup.
-    void EvaluateApplicationStartupBytecode();
+    JavaScript::Value EvaluateApplicationStartupBytecode();
 
     // Evaluates the script for the JS.eval logic function.
     std::string EvaluateScript(const std::string& script, bool& exception_is_from_compilation);
@@ -90,7 +90,8 @@ private:
                          bool evaluate_at_application_startup);
 
     struct BytecodeData;
-    std::string EvaluateBytecode(const BytecodeData& bytecode_data);
+    template<typename T = std::string>
+    T EvaluateBytecode(const BytecodeData& bytecode_data);
 
     // Adds a module loader helper that returns bytecode from the compiled application rather than from the disk.
     class CompiledApplicationModuleLoaderHelper;

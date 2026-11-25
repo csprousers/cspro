@@ -99,6 +99,14 @@ void JavaScript::Executor::Reset()
 
     // set the default printer
     m_printer = std::make_unique<DefaultPrinter>();
+
+    // clear other values
+    m_moduleLoaderHelper.reset();
+    m_moduleLoadingErrors.reset();
+
+    ASSERT(m_wrappedModuleFunctions.empty());
+
+    m_callbackFunctions.clear();
 }
 
 
@@ -170,16 +178,29 @@ void JavaScript::Executor::ProcessPostEvaluationResult(const JSValueWrapper& js_
 }
 
 
-std::string JavaScript::Executor::EvaluateBytecode(const Bytecode& bytecode)
+template<typename T/* = std::string*/>
+T JavaScript::Executor::EvaluateBytecode(const Bytecode& bytecode)
 {
     const JSValue js_object = m_qjs->BytecodeToObject(bytecode);
 
-    const Value js_result(m_qjs, JS_EvalFunction(m_qjs->ctx, js_object));
+    Value js_result(m_qjs, JS_EvalFunction(m_qjs->ctx, js_object));
 
     ProcessPostEvaluationResult(*js_result);
 
-    return js_result.ToString();
+    if constexpr(std::is_same_v<T, std::string>)
+    {
+        return js_result.ToString();
+    }
+
+    else
+    {
+        static_assert(std::is_same_v<T, JavaScript::Value>);
+        return js_result;
+    }
 }
+
+template ZJAVASCRIPT_API std::string JavaScript::Executor::EvaluateBytecode(const Bytecode& bytecode);
+template ZJAVASCRIPT_API JavaScript::Value JavaScript::Executor::EvaluateBytecode(const Bytecode& bytecode);
 
 
 void JavaScript::Executor::CancelEvaluation()

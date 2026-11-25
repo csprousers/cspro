@@ -13,6 +13,8 @@ protected:
     void OpenListingFile() override;
     void CloseListingFile() override;
 
+    Engine::Value EvaluateJavaScriptAtRuntimeStart() override;
+
 private:
     static CSProException CreateUnimplementedException(const char* missing_method);
 

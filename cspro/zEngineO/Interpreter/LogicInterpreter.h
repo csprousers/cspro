@@ -556,11 +556,12 @@ public:
     Engine::Value ex_JavaScript_setValue(int program_index);
     Engine::Value ex_JavaScript_UserFunctionCall(int program_index);
 
-private:
+protected:
     Engine::Value ExecuteWithJavaScriptProcessor(const std::function<Engine::Value(EngineJavaScriptProcessor&)>& callback_function);
 
-    void EvaluateJavaScriptAtRuntimeStart();
+    virtual Engine::Value EvaluateJavaScriptAtRuntimeStart();
 
+private:
     std::optional<JavaScript::Value> ConvertValueToJavaScript(EngineJavaScriptProcessor& javascript_processor,
                                                               int symbol_type_or_index, int expression_or_symbol_subscript_compilation);
     bool ConvertValueFromJavaScript(EngineJavaScriptProcessor& javascript_processor, const JavaScript::Value& js_value,

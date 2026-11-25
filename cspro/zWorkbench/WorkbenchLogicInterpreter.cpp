@@ -26,6 +26,17 @@ void WorkbenchLogicInterpreter::CloseListingFile()
 }
 
 
+Engine::Value WorkbenchLogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
+{
+    Engine::Value value = LogicInterpreter::EvaluateJavaScriptAtRuntimeStart();
+
+    if( !value.IsUndefined() )
+        m_data.runtime_results_view.AddText(value.as<SharableString>());
+
+    return value;
+}
+
+
 
 // --------------------------------------------------------------------------
 // implementations of methods that must be overridden (INTERPRETER_DLL_TODO)

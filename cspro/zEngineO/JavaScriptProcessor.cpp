@@ -35,6 +35,7 @@ EngineJavaScriptProcessor::~EngineJavaScriptProcessor() = default;
 
 void EngineJavaScriptProcessor::Reset()
 {
+    m_executor->Reset();
     m_executorEvaluationState = ExecutorEvaluationState::None;
     m_bytecodeData.clear();
 }
@@ -79,10 +80,11 @@ void EngineJavaScriptProcessor::CompileCodeFile(const CodeFile& code_file)
 }
 
 
-std::string EngineJavaScriptProcessor::EvaluateBytecode(const BytecodeData& bytecode_data)
+template<typename T/* = std::string*/>
+T EngineJavaScriptProcessor::EvaluateBytecode(const BytecodeData& bytecode_data)
 {
     ASSERT(m_executorEvaluationState != ExecutorEvaluationState::None);
-    return m_executor->EvaluateBytecode(bytecode_data.bytecode);
+    return m_executor->EvaluateBytecode<T>(bytecode_data.bytecode);
 }
 
 
@@ -97,19 +99,21 @@ std::string EngineJavaScriptProcessor::EvaluateBytecode(const size_t bytecode_in
 }
 
 
-void EngineJavaScriptProcessor::EvaluateApplicationStartupBytecode()
+JavaScript::Value EngineJavaScriptProcessor::EvaluateApplicationStartupBytecode()
 {
     EnsureExecutorEvaluationState(ExecutorEvaluationState::PrinterOnly);
 
     auto module_loading_errors = std::make_shared<std::vector<std::tuple<std::string, std::string>>>();
     m_executor->SetModuleLoaderErrorTracker(module_loading_errors);
 
+    JavaScript::Value result;
+
     try
     {
         for( const BytecodeData& bytecode_data : m_bytecodeData )
         {
             if( bytecode_data.evaluate_at_application_startup )
-                EvaluateBytecode(bytecode_data);
+                result = EvaluateBytecode<JavaScript::Value>(bytecode_data);
         }
     }
 
@@ -129,6 +133,8 @@ void EngineJavaScriptProcessor::EvaluateApplicationStartupBytecode()
 
         throw CSProException(message);
     }
+
+    return result;
 }
 
 
