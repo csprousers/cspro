@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zListingO/zListingO.h>
 #include <zMessageO/MessageType.h>
@@ -104,6 +104,7 @@ private:
 
 protected:
     std::shared_ptr<ProcessSummary> m_processSummary;
+    bool m_writeMessagesBySource;
 
 private:
     Messages m_messages;
