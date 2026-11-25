@@ -56,7 +56,7 @@ bool LogicDialogBar::CreateAndDock(CFrameWnd* const frame_wnd, CDocument* const 
     if( use_runtime_results )
         m_runtimeResultsView.emplace(nullptr);
 
-    if( !Create(frame_wnd, IDD_LOGIC_BAR, CBRS_BOTTOM, static_cast<UINT>(-1)) )
+    if( !Create(frame_wnd, IDD_LOGIC_BAR, CBRS_BOTTOM, IDC_LOGIC_BAR) )
         return false;
 
     // dock the window on the bottom

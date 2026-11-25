@@ -41,7 +41,7 @@ bool LogicReferenceWnd::CreateAndDock(CFrameWnd* const frame_wnd, CDocument* con
     ASSERT(doc != nullptr);
     m_doc = doc;
 
-    if( !Create(frame_wnd, IDD_REFERENCE_WINDOW, CBRS_RIGHT, static_cast<UINT>(-1)) )
+    if( !Create(frame_wnd, IDD_REFERENCE_WINDOW, CBRS_RIGHT, IDC_REFERENCE_WINDOW) )
         return false;
 
     // dock the reference window on the right

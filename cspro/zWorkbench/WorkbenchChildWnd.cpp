@@ -10,11 +10,18 @@
 #include <zDesignerF/UWM.h>
 
 
+namespace
+{
+    constexpr const wchar_t* WorkbenchBarStateKey = L"Bar States\\Workbench";
+}
+
+
 IMPLEMENT_DYNCREATE(WorkbenchChildWnd, ApplicationChildWnd)
 
 
 BEGIN_MESSAGE_MAP(WorkbenchChildWnd, ApplicationChildWnd)
     ON_WM_MDIACTIVATE()
+    ON_WM_DESTROY()
     ON_COMMAND(ID_PROPERTIES, OnProperties)
     ON_COMMAND_RANGE(ID_VIEW_CSPRO_LOGIC, ID_VIEW_CSPRO_LOGIC, OnViewCode)
     ON_UPDATE_COMMAND_UI(ID_VIEW_CSPRO_LOGIC, OnUpdateViewCode)
@@ -65,6 +72,9 @@ BOOL WorkbenchChildWnd::Create(LPCTSTR lpszClassName, LPCTSTR lpszWindowName,
     if( !m_logicReferenceWnd.CreateAndDock(this, pContext->m_pCurrentDoc) )
         return FALSE;
 
+    // restore the bar states from the previous session
+    LoadSizeBarState(WorkbenchBarStateKey);
+
     return TRUE;
 }
 
@@ -109,6 +119,14 @@ void WorkbenchChildWnd::OnMDIActivate(const BOOL bActivate, CWnd* const pActivat
         m_dictionaries.reset();
 
     WindowsDesktopMessage::Send(bActivate ? UWM::Designer::ShowToolbar : UWM::Designer::HideToolbar, 0, this);
+}
+
+
+void WorkbenchChildWnd::OnDestroy()
+{
+    SaveSizeBarState(WorkbenchBarStateKey);
+
+    __super::OnDestroy();
 }
 
 

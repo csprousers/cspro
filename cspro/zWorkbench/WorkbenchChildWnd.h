@@ -40,6 +40,7 @@ protected:
 
     // message handlers
     void OnMDIActivate(BOOL bActivate, CWnd* pActivateWnd, CWnd* pDeactivateWnd);
+    void OnDestroy();
 
     void OnProperties();
 
