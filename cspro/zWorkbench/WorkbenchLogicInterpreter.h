@@ -9,11 +9,14 @@ class WorkbenchLogicInterpreter : public LogicInterpreter
 public:
     WorkbenchLogicInterpreter(WorkbenchData& data);
 
+    void RunWorkbench();
+
 protected:
     void OpenListingFile() override;
     void CloseListingFile() override;
 
     Engine::Value EvaluateJavaScriptAtRuntimeStart() override;
+    bool EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const override;
 
 private:
     static CSProException CreateUnimplementedException(const char* missing_method);

@@ -147,7 +147,5 @@ void WorkbenchEngine::Run()
     WorkbenchLogicInterpreter interpreter(m_data);
     const RAII::SetValueAndRestoreOnDestruction interpreter_modifier(m_interpreter, &interpreter);
 
-    interpreter.StartRuntime();
-
-    interpreter.StopRuntime();
+    interpreter.RunWorkbench();
 }

@@ -99,9 +99,11 @@ std::string EngineJavaScriptProcessor::EvaluateBytecode(const size_t bytecode_in
 }
 
 
-JavaScript::Value EngineJavaScriptProcessor::EvaluateApplicationStartupBytecode()
+JavaScript::Value EngineJavaScriptProcessor::EvaluateApplicationStartupBytecode(const bool evaluate_with_full_runtime_access)
 {
-    EnsureExecutorEvaluationState(ExecutorEvaluationState::PrinterOnly);
+    EnsureExecutorEvaluationState(
+        evaluate_with_full_runtime_access ? ExecutorEvaluationState::FullRuntimeAccess: ExecutorEvaluationState::PrinterOnly
+    );
 
     auto module_loading_errors = std::make_shared<std::vector<std::tuple<std::string, std::string>>>();
     m_executor->SetModuleLoaderErrorTracker(module_loading_errors);

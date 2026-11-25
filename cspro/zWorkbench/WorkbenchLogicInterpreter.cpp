@@ -12,6 +12,14 @@ WorkbenchLogicInterpreter::WorkbenchLogicInterpreter(WorkbenchData& data)
 }
 
 
+void WorkbenchLogicInterpreter::RunWorkbench()
+{
+    StartRuntime();
+
+    StopRuntime();
+}
+
+
 void WorkbenchLogicInterpreter::OpenListingFile()
 {
     ASSERT(m_engineData->lister == nullptr);
@@ -34,6 +42,12 @@ Engine::Value WorkbenchLogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
         m_data.runtime_results_view.AddText(value.as<SharableString>());
 
     return value;
+}
+
+
+bool WorkbenchLogicInterpreter::EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const
+{
+    return true;
 }
 
 

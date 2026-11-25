@@ -29,7 +29,9 @@ public:
     std::string EvaluateBytecode(size_t bytecode_index);
 
     // Evaluates the bytecode marked for evaluation during application startup.
-    JavaScript::Value EvaluateApplicationStartupBytecode();
+    // Based on evaluate_with_full_runtime_access, the evaluator state is set to
+    // either ExecutorEvaluationState::PrinterOnly or ExecutorEvaluationState::FullRuntimeAccess.
+    JavaScript::Value EvaluateApplicationStartupBytecode(bool evaluate_with_full_runtime_access);
 
     // Evaluates the script for the JS.eval logic function.
     std::string EvaluateScript(const std::string& script, bool& exception_is_from_compilation);

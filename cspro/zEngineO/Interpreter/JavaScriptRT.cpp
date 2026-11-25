@@ -37,9 +37,11 @@ Engine::Value LogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
         : std::nullopt;
 
     Engine::Value result = ExecuteWithJavaScriptProcessor(
-        [](EngineJavaScriptProcessor& javascript_processor) -> Engine::Value
+        [this](EngineJavaScriptProcessor& javascript_processor) -> Engine::Value
         {
-            const JavaScript::Value js_result = javascript_processor.EvaluateApplicationStartupBytecode();
+            const JavaScript::Value js_result = javascript_processor.EvaluateApplicationStartupBytecode(
+                EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess()
+            );
 
             return js_result.IsUndefined()
                 ? Engine::Value::Undefined<SharableString>()
@@ -53,6 +55,17 @@ Engine::Value LogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
     }
 
     return result;
+}
+
+
+bool LogicInterpreter::EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const
+{
+    // INTERPRETER_DLL_TODO: fully set up all application objects before JavaScript
+    // is evaluated so that the Action Invoker can be used; the helps currently say:
+    // "The Action Invoker is not available during the application startup, so any use
+    // of the Action Invoker cannot occur in the global context but must instead occur
+    // in functions."
+    return false;
 }
 
 
