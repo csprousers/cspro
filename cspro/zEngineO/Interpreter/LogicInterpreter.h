@@ -608,6 +608,18 @@ private:
 
 
     // --------------------------------------------------------------------------
+    // listing file functionality
+    // (ListingRT.cpp)
+    // --------------------------------------------------------------------------
+protected:
+    // Opens the listing file (when used).
+    virtual void OpenListingFile();
+
+    // Closes the listing file.
+    virtual void CloseListingFile();
+
+
+    // --------------------------------------------------------------------------
     // Localhost functions
     // (LocalhostRT.cpp)
     // --------------------------------------------------------------------------

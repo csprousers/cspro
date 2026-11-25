@@ -11,6 +11,9 @@ EngineAppType LogicInterpreter::GetEngineAppType() const noexcept
 
 void LogicInterpreter::StartRuntime()
 {
+    // open the listing file
+    OpenListingFile();
+
     if( m_engineData->application != nullptr )
         m_usingLogicSettingsV0 = ( m_engineData->application->GetLogicSettings().GetVersion() == LogicSettings::Version::V0 );
 
@@ -29,4 +32,7 @@ void LogicInterpreter::StopRuntime()
 {
     // run OnStop events
     m_engineData->runtime_events_processor.RunEventsOnStop();
+
+    // close the listing file
+    CloseListingFile();
 }

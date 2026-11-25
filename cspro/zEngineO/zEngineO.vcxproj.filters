@@ -317,6 +317,9 @@
     <ClCompile Include="Interpreter\JsonRT.cpp">
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>
+    <ClCompile Include="Interpreter\ListingRT.cpp">
+      <Filter>Source Files\Interpreter</Filter>
+    </ClCompile>
     <ClCompile Include="Interpreter\ListRT.cpp">
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>

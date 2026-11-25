@@ -114,6 +114,7 @@
     <ClCompile Include="Interpreter\ItemRT.cpp" />
     <ClCompile Include="Interpreter\JavaScriptRT.cpp" />
     <ClCompile Include="Interpreter\JsonRT.cpp" />
+    <ClCompile Include="Interpreter\ListingRT.cpp" />
     <ClCompile Include="Interpreter\ListRT.cpp" />
     <ClCompile Include="Interpreter\LocalhostRT.cpp" />
     <ClCompile Include="Interpreter\LogicInterpreter.cpp" />
