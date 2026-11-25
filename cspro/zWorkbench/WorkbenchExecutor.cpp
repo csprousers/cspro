@@ -4,7 +4,8 @@
 
 
 WorkbenchExecutor::WorkbenchExecutor(WorkbenchEngine& workbench_engine) noexcept
-    :   m_workbenchEngine(workbench_engine)
+    :   m_workbenchEngine(workbench_engine),
+        m_operationCanceled(false)
 {
 }
 
@@ -25,7 +26,7 @@ WorkbenchExecutor::~WorkbenchExecutor() noexcept
 
 void WorkbenchExecutor::Run(CWnd& wnd)
 {
-    ASSERT(!m_scriptThread.has_value());
+    ASSERT(!m_scriptThread.has_value() && !m_operationCanceled);
 
     m_scriptThread.emplace(
         [this, wnd_ = &wnd]()
@@ -37,8 +38,18 @@ void WorkbenchExecutor::Run(CWnd& wnd)
 
             catch( const std::exception& exception )
             {
-                m_workbenchEngine.m_data.runtime_results_view.AddText(exception.what());
-                ErrorMessage::PostMessageForDisplay(exception);
+                if( m_operationCanceled )
+                {
+                    m_workbenchEngine.m_data.runtime_results_view.AddText(UserCanceledException().what());
+                }
+
+                else
+                {
+                    ASSERT(dynamic_cast<const UserCanceledException*>(&exception) == nullptr);
+
+                    m_workbenchEngine.m_data.runtime_results_view.AddText(exception.what());
+                    ErrorMessage::PostMessageForDisplay(exception);
+                }
             }
 
             wnd_->PostMessage(UWM::Workbench::ScriptComplete);
@@ -50,5 +61,8 @@ void WorkbenchExecutor::Run(CWnd& wnd)
 void WorkbenchExecutor::Cancel()
 {
     if( m_scriptThread.has_value() && m_scriptThread->joinable() )
+    {
+        m_operationCanceled = true;
         m_workbenchEngine.CancelOperation();
+    }
 }

@@ -22,4 +22,5 @@ public:
 private:
     WorkbenchEngine& m_workbenchEngine;
     std::optional<std::thread> m_scriptThread;
+    bool m_operationCanceled;
 };
