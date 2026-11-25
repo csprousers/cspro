@@ -20,6 +20,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="RuntimeResultsLister.cpp" />
+    <ClCompile Include="RuntimeResultsSystemMessageIssuer.cpp" />
     <ClCompile Include="StdAfx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
@@ -40,6 +41,7 @@
   <ItemGroup>
     <ClInclude Include="resource.h" />
     <ClInclude Include="RuntimeResultsLister.h" />
+    <ClInclude Include="RuntimeResultsSystemMessageIssuer.h" />
     <ClInclude Include="StdAfx.h" />
     <ClInclude Include="UWM.h" />
     <ClInclude Include="WorkbenchApplicationLoader.h" />

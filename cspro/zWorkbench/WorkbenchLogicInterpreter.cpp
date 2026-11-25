@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "WorkbenchLogicInterpreter.h"
 #include "RuntimeResultsLister.h"
+#include "RuntimeResultsSystemMessageIssuer.h"
 #include <zToolsO/ApplicationInterfaceCreator.h>
 #include <engine/InterpreterAccessor.h>
 
@@ -24,6 +25,8 @@ void WorkbenchLogicInterpreter::OpenListingFile()
 {
     ASSERT(m_engineData->lister == nullptr);
     m_engineData->lister = std::make_unique<RuntimeResultsLister>(m_data.runtime_results_view);
+
+    m_engineData->system_message_issuer = std::make_unique<RuntimeResultsSystemMessageIssuer>(m_data.runtime_results_view);
 }
 
 
