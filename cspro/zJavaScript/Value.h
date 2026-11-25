@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zJavaScript/zJavaScript.h>
 
@@ -87,9 +87,6 @@ private:
     // Callers should make sure that an existing value is freed.
     template<typename JSValueT>
     void SetValue(JSValueT&& value);
-
-    template<typename JSValueT>
-    static bool CompareJSValues(const JSValueT& value1, const JSValueT& value2);
 
 private:
     // m_qjs should only be null if:

@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Value.h"
 #include "ValueInternal.h"
 #include <zJson/Json.h>
@@ -95,24 +95,6 @@ JavaScript::Value& JavaScript::Value::operator=(Value&& rhs_value) noexcept
     rhs_value.m_qjs = nullptr;
 
     return *this;
-}
-
-
-template<typename JSValueT>
-bool JavaScript::Value::CompareJSValues(const JSValueT& value1, const JSValueT& value2)
-{
-    static_assert(sizeof(value1) == sizeof(value2));
-
-    if constexpr(GetSizeofJSValue() == sizeof(uint64_t))
-    {
-        ASSERT(( value1 == value2 ) == ( memcmp(&value1, &value2, sizeof(value1)) == 0 ));
-        return ( value1 == value2 );
-    }
-
-    else
-    {
-        return ( memcmp(&value1, &value2, sizeof(value1)) == 0 );
-    }
 }
 
 

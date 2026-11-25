@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zJavaScript/Value.h>
 #include <zJavaScript/QuickJSAccess.h>
@@ -17,7 +17,7 @@ JavaScript::Value::Value(QuickJSAccess* const qjs, JSValueT&& value)
 {
     static_assert(!std::is_lvalue_reference_v<JSValueT>);
 
-    ASSERT(m_qjs != nullptr || ( CompareJSValues(value, JS_UNDEFINED) || CompareJSValues(value, JS_NULL) ));
+    ASSERT(m_qjs != nullptr || JS_IsUndefined(value) || JS_IsNull(value));
 
     SetValue(std::forward<JSValueT>(value));
 }
@@ -55,7 +55,7 @@ inline void JavaScript::Value::FreeValue()
 template<typename JSValueT>
 void JavaScript::Value::SetValue(JSValueT&& value)
 {
-    ASSERT(m_qjs != nullptr || ( CompareJSValues(value, JS_UNDEFINED) || CompareJSValues(value, JS_NULL) ));
+    ASSERT(m_qjs != nullptr || JS_IsUndefined(value) || JS_IsNull(value));
     GetValue() = std::forward<JSValueT>(value);
 }
 
