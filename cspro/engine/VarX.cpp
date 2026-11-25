@@ -388,12 +388,12 @@ bool VARX::RemapIndexes( int* paIndex, double* aOccur, bool bCheckTotal, bool bG
                           // operation into a banned one (bOkey becomes true),
                           // just to keep backward compatibility with v2.5
                           // rcl, Sept 21, 2004
-            issaerror( MessageType::Warning, 34089, pVarT->GetName().c_str(), long(dBadSubscript) );   // GSF 10-jan-03
+            m_pEngineDriver->m_engineData->GetSystemMessageIssuer().Issue( MessageType::Warning, 34089, pVarT->GetName().c_str(), long(dBadSubscript) );   // GSF 10-jan-03
         }
 
         else
         {
-            issaerror( MessageType::Warning, 34088, pVarT->GetName().c_str(), long(dBadSubscript) );   // GSF 10-jan-03
+            m_pEngineDriver->m_engineData->GetSystemMessageIssuer().Issue( MessageType::Warning, 34088, pVarT->GetName().c_str(), long(dBadSubscript) );   // GSF 10-jan-03
         }
 
         // 20100601 added on tom's request

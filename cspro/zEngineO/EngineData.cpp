@@ -4,6 +4,7 @@
 #include "JavaScriptProcessor.h"
 #include <engine/Ctab.h>
 #include <zUtilO/CommonStore.h>
+#include <zMessageO/ExceptionThrowingSystemMessageIssuer.h>
 #include <zMessageO/SystemMessageFormatter.h>
 
 
@@ -197,6 +198,25 @@ SystemMessageFormatter& EngineData::GetSystemMessageFormatter()
         system_message_formatter = std::make_unique<SystemMessageFormatter>();
 
     return *system_message_formatter;
+}
+
+
+SystemMessageIssuer& EngineData::GetSystemMessageIssuer()
+{
+    if( system_message_issuer == nullptr )
+    {
+        ASSERT(false);
+        system_message_issuer = std::make_unique<ExceptionThrowingSystemMessageIssuer>();
+    }
+
+    return *system_message_issuer;
+}
+
+
+std::shared_ptr<SystemMessageIssuer> EngineData::GetSharedSystemMessageIssuer()
+{
+    GetSystemMessageIssuer();
+    return system_message_issuer;
 }
 
 

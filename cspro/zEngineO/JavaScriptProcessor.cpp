@@ -526,8 +526,8 @@ void EngineJavaScriptProcessor::EnsureExecutorEvaluationState(const ExecutorEval
                     ActionInvoker::GetFunctions(),
                     ActionInvoker::GetNamespaceNames(),
                     std::make_unique<EngineCaseConstructionReporter>(
-                        m_engineData.engine_accessor->ea_GetSharedSystemMessageIssuer(),
-                        nullptr
+                        m_engineData.GetSharedSystemMessageIssuer(),
+                        nullptr // process_summary
                     ),
                     javascript_properties.GetActionInvokerObjectNameOverride()
                );

@@ -25,14 +25,6 @@ std::shared_ptr<EngineAccessor> CEngineArea::CreateEngineAccessor(CEngineArea* c
                 m_vartSetter(symbol, std::move(value));
         }
 
-        std::shared_ptr<SystemMessageIssuer> ea_GetSharedSystemMessageIssuer() override
-        {
-            ASSERT(m_pEngineArea->m_pEngineDriver != nullptr &&
-                   m_pEngineArea->m_pEngineDriver->GetSharedSystemMessageIssuer() != nullptr);
-
-            return m_pEngineArea->m_pEngineDriver->GetSharedSystemMessageIssuer();
-        }
-
         std::set<int>& ea_GetPersistentSymbolsNeedingResetSet() override
         {
             return m_pEngineArea->m_persistentSymbolsNeedingResetSet;

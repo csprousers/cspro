@@ -98,7 +98,7 @@ void CEngineCompFunc::FormatMessageAndProcessParserMessage(Logic::ParserMessage&
     if( ShouldSuppressErrorReporting() )
         return;
 
-    m_pEngineDriver->GetSystemMessageIssuer().IssueVA(parser_message, parg);
+    m_engineData->GetSystemMessageIssuer().IssueVA(parser_message, parg);
 
     // set the fail message text
     if( parser_message.type == Logic::ParserError::Type::Error && m_pEngineSettings->m_failMessage.empty() )

@@ -63,7 +63,7 @@ void PersistentVariableProcessor::OnStart()
 
     if( m_commonStore == nullptr )
     {
-        m_engineData.engine_accessor->ea_GetSharedSystemMessageIssuer()->Issue(MessageType::Error, 94107);
+        m_engineData.GetSystemMessageIssuer().Issue(MessageType::Error, 94107);
     }
 
     else
@@ -93,7 +93,7 @@ void PersistentVariableProcessor::OnStart()
 
                 catch( const CSProException& exception )
                 {
-                    m_engineData.engine_accessor->ea_GetSharedSystemMessageIssuer()->Issue(
+                    m_engineData.GetSystemMessageIssuer().Issue(
                         MessageType::Error, 94108,
                         symbol.GetName().c_str(),
                         exception.what(),

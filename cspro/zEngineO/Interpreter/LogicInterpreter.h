@@ -32,7 +32,6 @@ struct RuntimeMessage;
 struct sqlite3;
 class SyncClient;
 class SyncDriver;
-class SystemMessageIssuer;
 class TraceHandler;
 class Userbar;
 class UserFunctionArgumentEvaluator;
@@ -615,6 +614,7 @@ private:
     // --------------------------------------------------------------------------
 protected:
     // Opens the listing file (when used).
+    // The system message issuer must be non-null following this method.
     virtual void OpenListingFile();
 
     // Closes the listing file.
@@ -1063,9 +1063,6 @@ private:
     virtual Listing::WriteFile* GetWriteFile_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO is this needed?
     virtual MessageEvaluator& GetUserMessageEvaluator_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO is this needed?
     virtual MessageManager& GetUserMessageManager_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO is this needed?
-public:
-    virtual std::shared_ptr<SystemMessageIssuer> GetSharedSystemMessageIssuer_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO is this needed?
-private:
     virtual int HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType message_type, const RuntimeMessage& runtime_message) = 0; // INTERPRETER_DLL_TODO refactor
     virtual bool InAdvance_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO refactor
 public:

@@ -1,28 +1,28 @@
-﻿#pragma once
+#pragma once
 
-#include <engine/Engdrv.h>
+#include <zEngineO/EngineData.h>
 #include <zEngineO/Messages/MessageIssuer.h>
 
 
 class InterpreterMessageIssuer : public MessageIssuer
 {
 public:
-    InterpreterMessageIssuer(CEngineDriver* pEngineDriver)
-        :   m_pEngineDriver(pEngineDriver)
+    InterpreterMessageIssuer(EngineData& engine_data)
+        :   m_engineData(engine_data)
     {
     }
 
 protected:
-    void IssueErrorWorker(int message_number, ...) override
+    void IssueErrorWorker(const int message_number, ...) override
     {
         va_list parg;
         va_start(parg, message_number);
 
-        m_pEngineDriver->GetSystemMessageIssuer().IssueVA(MessageType::Error, message_number, parg);
+        m_engineData.GetSystemMessageIssuer().IssueVA(MessageType::Error, message_number, parg);
 
         va_end(parg);
     }
 
 private:
-    CEngineDriver* m_pEngineDriver;
+    EngineData& m_engineData;
 };

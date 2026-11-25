@@ -1162,7 +1162,7 @@ Engine::Value LogicInterpreter::ex_fileconcat(const int program_index)
         }
 
         case_construction_reporter = std::make_unique<EngineCaseConstructionReporter>(
-            m_engineData->engine_accessor->ea_GetSharedSystemMessageIssuer(),
+            m_engineData->GetSharedSystemMessageIssuer(),
             nullptr // process_summary
         );
 

@@ -14,6 +14,7 @@ class EngineJavaScriptProcessor;
 namespace Listing { class Lister; }
 class PFF;
 class SystemMessageFormatter;
+class SystemMessageIssuer;
 
 
 struct ZENGINEO_API EngineData
@@ -42,6 +43,10 @@ struct ZENGINEO_API EngineData
     // The message formatter for system messages.
     // Access using GetSystemMessageFormatter.
     std::shared_ptr<SystemMessageFormatter> system_message_formatter;
+
+    // The message issuer for system messages.
+    // Access using GetSystemMessageIssuer or GetSharedSystemMessageIssuer.
+    std::shared_ptr<SystemMessageIssuer> system_message_issuer;
 
     // The current lister (if applicable).
     std::shared_ptr<Listing::Lister> lister;
@@ -114,6 +119,12 @@ struct ZENGINEO_API EngineData
 
     // Returns the system message formatter, instantiating it if necessary.
     SystemMessageFormatter& GetSystemMessageFormatter();
+
+    // Returns the system message issuer.
+    // This should have been set by the application controlling this engine data,
+    // but if not, an instance of ExceptionThrowingSystemMessageIssuer is returned.
+    SystemMessageIssuer& GetSystemMessageIssuer();
+    std::shared_ptr<SystemMessageIssuer> GetSharedSystemMessageIssuer();
 
     // Returns the engine's JavaScript processor, instantiating it if necessary.
     EngineJavaScriptProcessor& GetJavaScriptProcessor();

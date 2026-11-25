@@ -100,7 +100,6 @@ public:
     // message managers
 private:
     std::shared_ptr<MessageManager> m_systemMessageManager;
-    std::shared_ptr<SystemMessageIssuer> m_systemMessageIssuer;
 
     std::shared_ptr<MessageManager> m_userMessageManager;
     std::unique_ptr<MessageEvaluator> m_userMessageEvaluator;
@@ -110,9 +109,7 @@ private:
 public:
     void BuildMessageManagers();
 
-    MessageManager& GetSystemMessageManager()                           { return *m_systemMessageManager; }
-    SystemMessageIssuer& GetSystemMessageIssuer()                       { return *m_systemMessageIssuer; }
-    std::shared_ptr<SystemMessageIssuer> GetSharedSystemMessageIssuer() { return m_systemMessageIssuer; }
+    MessageManager& GetSystemMessageManager()   { return *m_systemMessageManager; }
 
     MessageManager& GetUserMessageManager()     { return *m_userMessageManager; }
     MessageEvaluator& GetUserMessageEvaluator() { return *m_userMessageEvaluator; }

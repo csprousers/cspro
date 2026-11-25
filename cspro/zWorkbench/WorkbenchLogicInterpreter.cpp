@@ -111,7 +111,6 @@ const CSettings* WorkbenchLogicInterpreter::GetSettings_INTERPRETER_DLL_TODO() c
 Listing::WriteFile* WorkbenchLogicInterpreter::GetWriteFile_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetWriteFile_INTERPRETER_DLL_TODO"); }
 MessageEvaluator& WorkbenchLogicInterpreter::GetUserMessageEvaluator_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetUserMessageEvaluator_INTERPRETER_DLL_TODO"); }
 MessageManager& WorkbenchLogicInterpreter::GetUserMessageManager_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetUserMessageManager_INTERPRETER_DLL_TODO"); }
-std::shared_ptr<SystemMessageIssuer> WorkbenchLogicInterpreter::GetSharedSystemMessageIssuer_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetSharedSystemMessageIssuer_INTERPRETER_DLL_TODO"); }
 int WorkbenchLogicInterpreter::HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType message_type, const RuntimeMessage& runtime_message) { throw CreateUnimplementedException("HandleErrorMessage_INTERPRETER_DLL_TODO"); }
 bool WorkbenchLogicInterpreter::InAdvance_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("InAdvance_INTERPRETER_DLL_TODO"); }
 LoopStack& WorkbenchLogicInterpreter::GetLoopStack() { throw CreateUnimplementedException("GetLoopStack"); }

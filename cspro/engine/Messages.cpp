@@ -161,7 +161,9 @@ void CEngineDriver::UpdateMessageIssuers(const bool set_on_system_message_define
     // if an OnSystemMessage function is defined, we only need to update that property
     if( set_on_system_message_defined )
     {
-        auto system_message_issuer = std::dynamic_pointer_cast<EngineSystemMessageIssuer, SystemMessageIssuer>(m_systemMessageIssuer);
+        auto system_message_issuer = std::dynamic_pointer_cast<EngineSystemMessageIssuer, SystemMessageIssuer>(
+            m_engineData->system_message_issuer
+        );
 
         if( system_message_issuer != nullptr )
         {
@@ -170,16 +172,16 @@ void CEngineDriver::UpdateMessageIssuers(const bool set_on_system_message_define
         }
     }
 
-    // otherwise setup the system messages issuer
-    m_systemMessageIssuer.reset();
+    // otherwise set up the system message issuer
+    m_engineData->system_message_issuer.reset();
 
     if( m_pApplication->GetApplicationLoader() != nullptr )
-        m_systemMessageIssuer = m_pApplication->GetApplicationLoader()->GetSystemMessageIssuer();
+        m_engineData->system_message_issuer = m_pApplication->GetApplicationLoader()->GetSystemMessageIssuer();
 
-    if( m_systemMessageIssuer == nullptr )
-        m_systemMessageIssuer = std::make_unique<EngineSystemMessageIssuer>(this, m_compilerErrorLister.get());
+    if( m_engineData->system_message_issuer == nullptr )
+        m_engineData->system_message_issuer = std::make_unique<EngineSystemMessageIssuer>(this, m_compilerErrorLister.get());
 
-    // setup the user message evaluator
+    // set up the user message evaluator
     if( m_userMessageManager != nullptr )
         m_userMessageEvaluator = std::make_unique<MessageEvaluator>(m_userMessageManager->GetSharedMessageFile());
 }

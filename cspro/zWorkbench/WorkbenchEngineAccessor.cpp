@@ -24,12 +24,6 @@ void WorkbenchEngineAccessor::ea_SetVarTValue(Symbol* /*symbol*/, std::wstring /
 }
 
 
-std::shared_ptr<SystemMessageIssuer> WorkbenchEngineAccessor::ea_GetSharedSystemMessageIssuer()
-{
-    throw CreateUnimplementedException("ea_GetSharedSystemMessageIssuer");
-}
-
-
 std::set<int>& WorkbenchEngineAccessor::ea_GetPersistentSymbolsNeedingResetSet()
 {
     ASSERT(false);

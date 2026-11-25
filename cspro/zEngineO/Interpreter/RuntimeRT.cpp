@@ -14,6 +14,9 @@ void LogicInterpreter::StartRuntime()
     // open the listing file
     OpenListingFile();
 
+    // once a listing file is open, the system message issuer must be non-null
+    ASSERT(m_engineData->system_message_issuer != nullptr);
+
     if( m_engineData->application != nullptr )
         m_usingLogicSettingsV0 = ( m_engineData->application->GetLogicSettings().GetVersion() == LogicSettings::Version::V0 );
 

@@ -46,7 +46,7 @@ public:
     std::shared_ptr<CaseConstructionReporter> CreateCaseConstructionReporter() override
     {
         return std::make_unique<EngineCaseConstructionReporter>(
-            m_engineData.engine_accessor->ea_GetSharedSystemMessageIssuer(),
+            m_engineData.GetSharedSystemMessageIssuer(),
             nullptr // process_summary
         );
     }

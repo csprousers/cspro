@@ -219,9 +219,12 @@ void DICX::StartRuntime()
                 m_pEngineDriver->m_engineData->lister->SetMessageSource(data_case);
             };
     }
-    case_access->SetCaseConstructionReporter(std::make_unique<EngineCaseConstructionReporter>(m_pEngineDriver->GetSharedSystemMessageIssuer(),
-                                                                                              batch_input_mode ? m_pEngineDriver->GetProcessSummary() : nullptr,
-                                                                                              std::move(update_case_callback)));
+
+    case_access->SetCaseConstructionReporter(std::make_unique<EngineCaseConstructionReporter>(
+        m_pEngineDriver->m_engineData->GetSharedSystemMessageIssuer(),
+        batch_input_mode ? m_pEngineDriver->GetProcessSummary() : nullptr,
+        std::move(update_case_callback)
+    ));
 
     // create the case
     m_rd->m_case = case_access->CreateCase(true);
@@ -270,7 +273,7 @@ void DICX::CloseDataRepository()
 
     catch( const DataRepositoryException::Error& exception )
     {
-        issaerror(MessageType::Error, 10105, exception.what());
+        m_pEngineDriver->m_engineData->GetSystemMessageIssuer().Issue(MessageType::Error, 10105, exception.what());
     }
 
     m_dataRepository.reset();
@@ -375,7 +378,7 @@ void DICX::StopCaseIterator()
 
     catch( const DataRepositoryException::Error& exception )
     {
-        issaerror(MessageType::Error, 10105, exception.what());
+        m_pEngineDriver->m_engineData->GetSystemMessageIssuer().Issue(MessageType::Error, 10105, exception.what());
     }
 }
 

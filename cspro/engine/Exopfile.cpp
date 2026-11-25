@@ -89,8 +89,10 @@ void CEngineDriver::InitializeData()
 
 
     // create a default case construction reporter
-    const auto default_case_construction_reporter = std::make_shared<EngineCaseConstructionReporter>(m_pEngineDriver->GetSharedSystemMessageIssuer(),
-                                                                                                     nullptr);
+    const auto default_case_construction_reporter = std::make_shared<EngineCaseConstructionReporter>(
+        m_engineData->GetSharedSystemMessageIssuer(),
+        nullptr // process_summary
+    );
 
     // initialize the case accesses
     for( CaseAccess* const case_access : case_accesses )
@@ -122,9 +124,11 @@ void CEngineDriver::InitializeData()
             };
 
             // we will only use a process summary for the batch input file so that record counts for external dictionaries don't get added in
-            case_construction_reporter_override = std::make_unique<EngineCaseConstructionReporter>(m_pEngineDriver->GetSharedSystemMessageIssuer(),
-                                                                                                   m_pEngineDriver->GetProcessSummary(),
-                                                                                                   std::move(update_case_callback));
+            case_construction_reporter_override = std::make_unique<EngineCaseConstructionReporter>(
+                m_engineData->GetSharedSystemMessageIssuer(),
+                m_pEngineDriver->GetProcessSummary(),
+                std::move(update_case_callback)
+            );
         }
 
         std::function<void(EngineDataRepository&)> reset_override;
@@ -140,9 +144,11 @@ void CEngineDriver::InitializeData()
                 };
         }
 
-        engine_dictionary->InitializeRuntime(m_pEngineDriver->GetSharedSystemMessageIssuer(),
-                                             std::move(case_construction_reporter_override),
-                                             std::move(reset_override));
+        engine_dictionary->InitializeRuntime(
+            m_engineData->GetSharedSystemMessageIssuer(),
+            std::move(case_construction_reporter_override),
+            std::move(reset_override)
+        );
     }
 }
 

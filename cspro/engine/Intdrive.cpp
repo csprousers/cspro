@@ -145,9 +145,12 @@ void CIntDriver::OnStartRuntime()
     {
         // read errors will only be issued in batch applications
         SaveArrayFile save_array_file;
-        save_array_file.ReadArrays(pff,
-                                   m_engineData->arrays,
-                                   ( application->GetEngineAppType() == EngineAppType::Batch ) ? m_pEngineDriver->GetSharedSystemMessageIssuer() : nullptr);
+
+        save_array_file.ReadArrays(
+            pff,
+            m_engineData->arrays,
+            ( application->GetEngineAppType() == EngineAppType::Batch ) ? m_engineData->GetSharedSystemMessageIssuer() : nullptr
+        );
     }
 
 
@@ -182,12 +185,20 @@ void CIntDriver::StopApplication()
     // write save arrays
     if( application->GetHasSaveArrays() && application->GetUpdateSaveArrayFile() )
     {
-        size_t cases_read = ( m_pEngineDriver->GetProcessSummary()->GetNumberLevels() > 0 ) ?
-            m_pEngineDriver->GetProcessSummary()->GetCaseLevelsRead(0) : 0;
+        const size_t cases_read =
+            ( m_pEngineDriver->GetProcessSummary()->GetNumberLevels() > 0 )
+            ? m_pEngineDriver->GetProcessSummary()->GetCaseLevelsRead(0)
+            : 0;
 
         SaveArrayFile save_array_file;
-        save_array_file.WriteArrays(m_pEngineDriver->m_pPifFile, m_engineData->arrays,
-                                    m_pEngineDriver->GetSharedSystemMessageIssuer(), cases_read, true);
+
+        save_array_file.WriteArrays(
+            m_pEngineDriver->m_pPifFile,
+            m_engineData->arrays,
+            m_engineData->GetSharedSystemMessageIssuer(),
+            cases_read,
+            true // increment_runs
+        );
     }
 
 
@@ -1351,8 +1362,8 @@ LoopStack& CIntDriver::GetLoopStack()
         class InterpreterLoopStack : public LoopStack
         {
         public:
-            InterpreterLoopStack(CEngineDriver* pEngineDriver)
-                :   m_messageIssuer(pEngineDriver)
+            InterpreterLoopStack(EngineData& engine_data)
+                :   m_messageIssuer(engine_data)
             {
             }
 
@@ -1366,7 +1377,7 @@ LoopStack& CIntDriver::GetLoopStack()
             InterpreterMessageIssuer m_messageIssuer;
         };
 
-        m_loopStack = std::make_unique<InterpreterLoopStack>(m_pEngineDriver);
+        m_loopStack = std::make_unique<InterpreterLoopStack>(*m_pEngineDriver->m_engineData);
     }
 
     return *m_loopStack;
@@ -1407,7 +1418,7 @@ void CIntDriver::IssueMessageWorker(const MessageType message_type, const int me
 {
     va_list parg;
     va_start(parg, message_number);
-    m_pEngineDriver->GetSystemMessageIssuer().IssueVA(message_type, message_number, parg);
+    m_engineData->GetSystemMessageIssuer().IssueVA(message_type, message_number, parg);
     va_end(parg);
 }
 
@@ -1416,7 +1427,7 @@ std::string CIntDriver::GetFormattedMessageWorker(const int message_number, ...)
 {
     va_list parg;
     va_start(parg, message_number);
-    std::string message = m_pEngineDriver->GetSystemMessageIssuer().GetFormattedMessageVA(message_number, parg);
+    std::string message = m_engineData->GetSystemMessageIssuer().GetFormattedMessageVA(message_number, parg);
     va_end(parg);
 
     return message;
@@ -1536,12 +1547,6 @@ MessageEvaluator& CIntDriver::GetUserMessageEvaluator_INTERPRETER_DLL_TODO()
 MessageManager& CIntDriver::GetUserMessageManager_INTERPRETER_DLL_TODO()
 {
     return m_pEngineDriver->GetUserMessageManager();
-}
-
-
-std::shared_ptr<SystemMessageIssuer> CIntDriver::GetSharedSystemMessageIssuer_INTERPRETER_DLL_TODO()
-{
-    return m_pEngineDriver->GetSharedSystemMessageIssuer();
 }
 
 

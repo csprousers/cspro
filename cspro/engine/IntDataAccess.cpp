@@ -68,5 +68,10 @@ bool CIntDriver::IsDataAccessible(const Symbol& symbol, const bool issue_error_i
 void CIntDriver::EnsureDataIsAccessible(const Symbol& symbol)
 {
     if( !IsDataAccessible(symbol, false) )
-        m_pEngineDriver->GetSystemMessageIssuer().IssueOrThrow(true, MessageType::Error, MGF::DataAccess_data_not_available_until_lower_level_94601, symbol.GetName().c_str());
+    {
+        constexpr bool throw_exception = true;
+
+        issaerror_or_throw(throw_exception, MessageType::Error,
+                           MGF::DataAccess_data_not_available_until_lower_level_94601, symbol.GetName().c_str());
+    }
 }
