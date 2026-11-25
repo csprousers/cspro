@@ -8,7 +8,6 @@
 #include "Interpreter/LogicInterpreter.h"
 #include <engine/InterpreterAccessor.h>
 #include <zToolsO/ObjectTransporter.h>
-#include <zMessageO/SystemMessageIssuer.h>
 #include <zLogicO/ActionInvoker.h>
 #include <zJavaScript/Executor.h>
 

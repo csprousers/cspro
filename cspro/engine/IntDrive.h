@@ -813,8 +813,6 @@ private:
     // --------------------------------------------------------------------------
     Engine::Value evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) override;
     double evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) override;
-    void IssueMessageWorker(MessageType message_type, int message_number, ...) override;
-    std::string GetFormattedMessageWorker(int message_number, ...) override;
     InterpreterExecuteResult Report_Evaluate_INTERPRETER_DLL_TODO(Report& report) override;
     Engine::Value RunSoonToBeRemovedFeature(std::string_view feature_sv, int program_index, void* tag) override;
     int Get_m_iExSymbol_INTERPRETER_DLL_TODO() override { return m_iExSymbol; }

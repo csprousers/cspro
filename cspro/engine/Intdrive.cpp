@@ -1414,26 +1414,6 @@ double CIntDriver::evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instructio
 }
 
 
-void CIntDriver::IssueMessageWorker(const MessageType message_type, const int message_number, ...)
-{
-    va_list parg;
-    va_start(parg, message_number);
-    m_engineData->GetSystemMessageIssuer().IssueVA(message_type, message_number, parg);
-    va_end(parg);
-}
-
-
-std::string CIntDriver::GetFormattedMessageWorker(const int message_number, ...)
-{
-    va_list parg;
-    va_start(parg, message_number);
-    std::string message = m_engineData->GetSystemMessageIssuer().GetFormattedMessageVA(message_number, parg);
-    va_end(parg);
-
-    return message;
-}
-
-
 #include "InterpreterAccessor.h"
 #include <zToolsO/ValueConserver.h>
 InterpreterExecuteResult CIntDriver::Report_Evaluate_INTERPRETER_DLL_TODO(Report& report)

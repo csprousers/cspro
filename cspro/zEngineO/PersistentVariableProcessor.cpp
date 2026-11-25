@@ -5,7 +5,6 @@
 #include "WorkString.h"
 #include "WorkVariable.h"
 #include <zUtilO/CommonStore.h>
-#include <zMessageO/SystemMessageIssuer.h>
 
 
 PersistentVariableProcessor::PersistentVariableProcessor(EngineData& engine_data)

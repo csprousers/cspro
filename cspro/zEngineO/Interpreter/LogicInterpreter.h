@@ -8,7 +8,7 @@
 #include <zToolsO/Tools.h>
 #include <zUtilO/DataTypes.h>
 #include <zUtilO/Viewers.h>
-#include <zMessageO/MessageType.h>
+#include <zMessageO/SystemMessageIssuer.h>
 #include <zLogicO/TokenCode.h>
 
 class ApplicationInterface;
@@ -187,9 +187,6 @@ public:
     int DisplayUserMessage(MessageType message_type, const RuntimeMessage& runtime_message);
 
 private:
-    virtual void IssueMessageWorker(MessageType message_type, int message_number, ...) = 0; // INTERPRETER_DLL_TODO remove as virtual
-    virtual std::string GetFormattedMessageWorker(int message_number, ...) = 0; // INTERPRETER_DLL_TODO remove as virtual
-
     SharableString EvaluateUserMessage(int message_node_index, FunctionCode function_code, int* out_message_number = nullptr);
     Engine::Value DisplayUserMessage(int message_node_index);
 
@@ -1192,22 +1189,14 @@ T LogicInterpreter::EvaluateOptionalOrConstruct(const int program_index)
 template<typename... Args>
 void LogicInterpreter::IssueMessage(const MessageType message_type, const int message_number, Args const&... args)
 {
-#ifdef _DEBUG
-    ValidateFormatTextArgumentTypes<char>(args...);
-#endif
-
-    IssueMessageWorker(message_type, message_number, args...);
+    m_engineData->GetSystemMessageIssuer().Issue(message_type, message_number, args...);
 }
 
 
 template<typename... Args>
 std::string LogicInterpreter::GetFormattedMessage(const int message_number, Args const&... args)
 {
-#ifdef _DEBUG
-    ValidateFormatTextArgumentTypes<char>(args...);
-#endif
-
-    return GetFormattedMessageWorker(message_number, args...);
+    return m_engineData->GetSystemMessageFormatter().GetFormattedMessage(message_number, args...);
 }
 
 

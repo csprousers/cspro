@@ -1,8 +1,7 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "EngineDataRepository.h"
 #include "EngineDictionary.h"
 #include <zDataO/DataRepository.h>
-#include <zMessageO/SystemMessageIssuer.h>
 
 
 EngineDataRepository::EngineDataRepository(const EngineDictionary& engine_dictionary)

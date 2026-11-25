@@ -11,7 +11,6 @@
 #include "SaveArrayFile.h"
 #include "Array.h"
 #include <zJson/JsonSpecFile.h>
-#include <zMessageO/SystemMessageIssuer.h>
 
 
 CREATE_JSON_KEY(arrays)

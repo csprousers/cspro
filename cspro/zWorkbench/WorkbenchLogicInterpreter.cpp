@@ -74,8 +74,6 @@ CSProException WorkbenchLogicInterpreter::CreateUnimplementedException(const cha
 
 std::string WorkbenchLogicInterpreter::GetCurrentProcName() const { throw CreateUnimplementedException("GetCurrentProcName"); }
 Engine::Value WorkbenchLogicInterpreter::ExecuteInstructions(int program_index) { throw CreateUnimplementedException("ExecuteInstructions"); }
-void WorkbenchLogicInterpreter::IssueMessageWorker(MessageType message_type, int message_number, ...) { throw CreateUnimplementedException("IssueMessageWorker"); }
-std::string WorkbenchLogicInterpreter::GetFormattedMessageWorker(int message_number, ...) { throw CreateUnimplementedException("GetFormattedMessageWorker"); }
 Engine::Value WorkbenchLogicInterpreter::evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) { throw CreateUnimplementedException("evalexpr_INTERPRETER_DLL_TODO"); }
 double WorkbenchLogicInterpreter::evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) { throw CreateUnimplementedException("evalexpr_INTERPRETER_DLL_TODO"); }
 SharableString WorkbenchLogicInterpreter::EvaluateTextFill(int program_index) { throw CreateUnimplementedException("EvaluateTextFill"); }

@@ -23,8 +23,6 @@ private:
 
     std::string GetCurrentProcName() const override;
     Engine::Value ExecuteInstructions(int program_index) override;
-    void IssueMessageWorker(MessageType message_type, int message_number, ...) override;
-    std::string GetFormattedMessageWorker(int message_number, ...) override;
     Engine::Value evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) override;
     double evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) override;
     SharableString EvaluateTextFill(int program_index) override;
