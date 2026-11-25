@@ -13,11 +13,17 @@ namespace
 }
 
 
-void CSLOG::AssertFail(const char* const expression, const char* const file_path, const int line_number)
+bool CSLOG::AssertFail(const char* const expression, const char* const file_path, const int line_number)
 {
     const std::string message = FormatText("ASSERT failed: %s", expression);
 
     CSLOG(file_path, line_number).LogMessage(LogPriority::Error, DefaultTag, message.c_str());
+
+#ifdef _AFX
+    return AfxAssertFailedLine(file_path, line_number);
+#else
+    return false;
+#endif
 }
 
 
