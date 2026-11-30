@@ -177,6 +177,8 @@ namespace MGF
     constexpr int CS_json_argument_error_9205                               =   9205;
     constexpr int CS_access_without_token_prompt_9208                       =   9208;
 
+    constexpr int dictionary_name_not_unique_10057                          =  10057;
+
     constexpr int concat_error_14011                                        =  14011;
     constexpr int concat_text_file_encoding_not_supported_14012             =  14012;
     constexpr int concat_data_source_error_14013                            =  14013;

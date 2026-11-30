@@ -56,6 +56,9 @@
     <ClCompile Include="Compiler\ActionInvokerCC.cpp">
       <Filter>Source Files\Compiler</Filter>
     </ClCompile>
+    <ClCompile Include="Compiler\ApplicationCC.cpp">
+      <Filter>Source Files\Compiler</Filter>
+    </ClCompile>
     <ClCompile Include="Compiler\ArgumentSpecificationCompiler.cpp">
       <Filter>Source Files\Compiler</Filter>
     </ClCompile>

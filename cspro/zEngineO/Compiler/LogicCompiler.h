@@ -182,6 +182,15 @@ protected: // COMPILER_DLL_TODO make private
 
 
     // --------------------------------------------------------------------------
+    // Application-related methods
+    // (ApplicationCC.cpp)
+    // --------------------------------------------------------------------------
+public:
+    // Adds application objects to the symbol table, creating engine-equivalent objects for dictionaries.
+    void AddApplicationObjects();
+
+
+    // --------------------------------------------------------------------------
     // "Control Flow" statements
     // (ControlFlowCC.cpp)
     // --------------------------------------------------------------------------

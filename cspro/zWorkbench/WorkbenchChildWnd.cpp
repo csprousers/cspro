@@ -368,6 +368,11 @@ bool WorkbenchChildWnd::Compile()
         m_workbenchEngine->Compile(workbench_application_loader, properties);
     }
 
+    catch( const Logic::ParserError& )
+    {
+        // the error should have already been reported
+    }
+
     catch( const std::exception& exception )
     {
         exception_text = exception.what();
@@ -421,7 +426,7 @@ bool WorkbenchChildWnd::ShowCompilationResults(WorkbenchApplicationLoader* const
 
         for( const Logic::ParserMessage& parser_message : workbench_application_loader->GetParserMessages() )
         {
-            ASSERT(parser_message.line_number >= 1);
+            ASSERT(parser_message.line_number >= 1 || parser_message.compilation_unit_name.empty());
 
             std::string full_message_text =
                 ( parser_message.type == Logic::ParserMessage::Type::Error )   ? "ERROR" :
@@ -433,10 +438,14 @@ bool WorkbenchChildWnd::ShowCompilationResults(WorkbenchApplicationLoader* const
                 full_message_text.append("(Messages, ");
             }
 
+            else if( parser_message.compilation_unit_name.empty() )
+            {
+                ASSERT(parser_message.line_number == 0);
+                full_message_text.append("(Application");
+            }
+
             else
             {
-                ASSERT(!parser_message.compilation_unit_name.empty());
-
                 if( !last_compilation_unit_name_data.has_value() ||
                     last_compilation_unit_name_data->file_path != parser_message.compilation_unit_name )
                 {
@@ -461,8 +470,10 @@ bool WorkbenchChildWnd::ShowCompilationResults(WorkbenchApplicationLoader* const
                 }
             }
 
-            full_message_text.append(IntToString(parser_message.line_number))
-                             .append("): ")
+            if( parser_message.line_number >= 1 )
+                full_message_text.append(IntToString(parser_message.line_number));
+
+            full_message_text.append("): ")
                              .append(parser_message.message_text);
 
             ASSERT(!SO::ContainsNewlineCharacter(full_message_text));

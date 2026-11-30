@@ -51,6 +51,7 @@ add_library(${PROJECT_NAME}
     WorkVariable.cpp
 
     Compiler/ActionInvokerCC.cpp
+    Compiler/ApplicationCC.cpp
     Compiler/ArgumentSpecificationCompiler.cpp
     Compiler/ArrayCC.cpp
     Compiler/AudioCC.cpp

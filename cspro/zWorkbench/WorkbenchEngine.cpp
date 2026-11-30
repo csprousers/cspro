@@ -36,6 +36,10 @@ void WorkbenchEngine::Compile(std::shared_ptr<WorkbenchApplicationLoader> workbe
     ASSERT(!m_data.application->IsCompiled());
 
     WorkbenchLogicCompiler logic_compiler(m_data, m_workbenchApplicationLoader);
+
+    // add the external dictionaries
+    logic_compiler.AddApplicationObjects();
+
     CompileLogic(logic_compiler);
     CompileJavaScript(logic_compiler);
 
