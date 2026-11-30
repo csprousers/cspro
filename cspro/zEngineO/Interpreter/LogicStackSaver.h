@@ -9,7 +9,7 @@ public:
     {
     }
 
-    void PushStatement(int statement)
+    void PushStatement(const int statement)
     {
         if( !m_suppressedStatements.empty() )
         {
@@ -18,10 +18,12 @@ public:
         }
 
         else
+        {
             m_statements.emplace_back(statement);
+        }
     }
 
-    void SuppressNextPush(int statement)
+    void SuppressNextPush(const int statement)
     {
         m_suppressedStatements.emplace_back(statement);
     }

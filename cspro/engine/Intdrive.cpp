@@ -979,11 +979,11 @@ T CIntDriver::ExecuteProgramStatements(int program_index)
     // execute a block of statements
     while( program_index >= 0 && !m_bStopExec )
     {
-        const auto& statement_node = GetNode<ST_NODE>(program_index);
+        const auto& statement_node = GetNode<Nodes::Statement>(program_index);
 
         try
         {
-            last_evaluated_value = ExecuteInstruction(static_cast<FunctionCode>(statement_node.st_code), program_index);
+            last_evaluated_value = ExecuteInstruction(statement_node.function_code, program_index);
         }
 
         catch( LogicStackSaver& logic_stack_saver )

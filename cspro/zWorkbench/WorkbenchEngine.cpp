@@ -10,7 +10,8 @@
 
 WorkbenchEngine::WorkbenchEngine(RuntimeResultsView& runtime_results_view)
     :   m_data(runtime_results_view),
-        m_interpreter(nullptr)
+        m_interpreter(nullptr),
+        m_logicProgramIndex(-1)
 {
 }
 
@@ -122,7 +123,14 @@ void WorkbenchEngine::CompileMessages()
 
 void WorkbenchEngine::CompileLogic(LogicCompiler& logic_compiler)
 {
-    // WB_TODO
+    ASSERT(m_workbenchApplicationLoader != nullptr);
+
+    if( m_workbenchApplicationLoader->GetLogicTextSource() == nullptr )
+        return;
+
+    logic_compiler.SetSourceBuffer(*m_workbenchApplicationLoader->GetLogicTextSource());
+
+    m_logicProgramIndex = logic_compiler.CompileSourceBuffer(nullptr);
 }
 
 
@@ -147,5 +155,5 @@ void WorkbenchEngine::Run()
     WorkbenchLogicInterpreter interpreter(m_data);
     const RAII::SetValueAndRestoreOnDestruction interpreter_modifier(m_interpreter, &interpreter);
 
-    interpreter.RunWorkbench();
+    interpreter.RunWorkbench(m_logicProgramIndex);
 }

@@ -9,7 +9,7 @@ class WorkbenchLogicInterpreter : public LogicInterpreter
 public:
     WorkbenchLogicInterpreter(WorkbenchData& data);
 
-    void RunWorkbench();
+    void RunWorkbench(int logic_program_index);
 
 protected:
     void OpenListingFile() override;
@@ -18,11 +18,12 @@ protected:
     Engine::Value EvaluateJavaScriptAtRuntimeStart() override;
     bool EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const override;
 
+    Engine::Value ExecuteInstructions(int program_index) override;
+
 private:
     static CSProException CreateUnimplementedException(const char* missing_method);
 
     std::string GetCurrentProcName() const override;
-    Engine::Value ExecuteInstructions(int program_index) override;
     Engine::Value evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) override;
     double evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) override;
     SharableString EvaluateTextFill(int program_index) override;

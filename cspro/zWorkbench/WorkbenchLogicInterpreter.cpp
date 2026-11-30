@@ -3,6 +3,8 @@
 #include "RuntimeResultsLister.h"
 #include "RuntimeResultsSystemMessageIssuer.h"
 #include <zToolsO/ApplicationInterfaceCreator.h>
+#include <zEngineO/Interpreter/ProgramControlException.h>
+#include <zEngineO/Nodes/BaseNodes.h>
 #include <engine/InterpreterAccessor.h>
 
 
@@ -13,9 +15,14 @@ WorkbenchLogicInterpreter::WorkbenchLogicInterpreter(WorkbenchData& data)
 }
 
 
-void WorkbenchLogicInterpreter::RunWorkbench()
+void WorkbenchLogicInterpreter::RunWorkbench(const int logic_program_index)
 {
     StartRuntime();
+
+    const Engine::Value result = ExecuteInstructions(logic_program_index);
+
+    if( !result.IsUndefined() )
+        m_data.runtime_results_view.AddText(result.as<SharableString>());
 
     StopRuntime();
 }
@@ -54,6 +61,47 @@ bool WorkbenchLogicInterpreter::EvaluateJavaScriptAtRuntimeStartWithFullRuntimeA
 }
 
 
+Engine::Value WorkbenchLogicInterpreter::ExecuteInstructions(int program_index)
+{
+    std::optional<Engine::Value> last_evaluated_value;
+
+    // execute a block of statements
+    while( program_index >= 0 && !m_bStopProc )
+    {
+        const auto& statement_node = GetNode<Nodes::Statement>(program_index);
+
+        try
+        {
+            last_evaluated_value = ExecuteInstruction(statement_node.function_code, program_index);
+        }
+
+        catch( LogicStackSaver& logic_stack_saver )
+        {
+            // add the next statement to the logic stack
+            logic_stack_saver.PushStatement(statement_node.next_st);
+            throw;
+        }
+
+        // advance to the next statement
+        program_index = statement_node.next_st;
+
+#if 0 // INTERPRETER_DLL_TODO reference from CIntDriver::ExecuteProgramStatements
+        // update the execution flags
+        m_bStopExec = ( m_bSkipStmt || m_bStopProc );
+
+        if( GetRequestIssued() )
+            break;
+#endif
+    }
+
+    // return the last evaluated value
+    if( last_evaluated_value.has_value() )
+        return std::move(*last_evaluated_value);
+
+    return Engine::Value::Undefined<double>();
+}
+
+
 
 // --------------------------------------------------------------------------
 // implementations of methods that must be overridden (INTERPRETER_DLL_TODO)
@@ -73,7 +121,6 @@ CSProException WorkbenchLogicInterpreter::CreateUnimplementedException(const cha
 #pragma warning(disable:4100) // 'identifier': unreferenced formal parameter
 
 std::string WorkbenchLogicInterpreter::GetCurrentProcName() const { throw CreateUnimplementedException("GetCurrentProcName"); }
-Engine::Value WorkbenchLogicInterpreter::ExecuteInstructions(int program_index) { throw CreateUnimplementedException("ExecuteInstructions"); }
 Engine::Value WorkbenchLogicInterpreter::evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) { throw CreateUnimplementedException("evalexpr_INTERPRETER_DLL_TODO"); }
 double WorkbenchLogicInterpreter::evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) { throw CreateUnimplementedException("evalexpr_INTERPRETER_DLL_TODO"); }
 SharableString WorkbenchLogicInterpreter::EvaluateTextFill(int program_index) { throw CreateUnimplementedException("EvaluateTextFill"); }

@@ -50,4 +50,5 @@ private:
     WorkbenchData m_data;
     std::shared_ptr<WorkbenchApplicationLoader> m_workbenchApplicationLoader;
     WorkbenchLogicInterpreter* m_interpreter;
+    int m_logicProgramIndex;
 };

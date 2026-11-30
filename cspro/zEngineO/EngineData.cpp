@@ -165,7 +165,7 @@ void EngineData::ClearForRuntimeReuse()
 
     ASSERT(!runtime_events_processor.HasEvents());
 
-    ASSERT(logic_byte_code.GetSize() == 0);
+    logic_byte_code.Clear();
 
     if( javascript_processor != nullptr )
         javascript_processor->Reset();
