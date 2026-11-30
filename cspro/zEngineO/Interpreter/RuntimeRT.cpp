@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "IncludesRT.h"
+#include <zUtilO/Randomizer.h>
 
 
 EngineAppType LogicInterpreter::GetEngineAppType() const noexcept
@@ -11,6 +12,9 @@ EngineAppType LogicInterpreter::GetEngineAppType() const noexcept
 
 void LogicInterpreter::StartRuntime()
 {
+    // reset the randomizer to its initial state
+    Randomizer::Reset();
+
     // open the listing file
     OpenListingFile();
 

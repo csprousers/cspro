@@ -1,20 +1,20 @@
-﻿#include "StdAfx.h"
+#include "StdAfx.h"
 #include "Randomizer.h"
 
 
 namespace
 {
     // code modified from http://www.mit.edu/afs/athena/activity/c/cgs/src/math/drand48/drand48.c
-    const uint32_t N = 16;
-    const uint32_t MASK = ( 1 << ( N - 1 ) ) + ( 1 << ( N - 1 ) ) - 1;
-    const uint32_t X0 = 0x330E;
-    const uint32_t X1 = 0xABCD;
-    const uint32_t X2 = 0x1234;
-    const uint32_t A0 = 0xE66D;
-    const uint32_t A1 = 0xDEEC;
-    const uint32_t A2 = 0x5;
-    const uint32_t C = 0xB;
-    const double two16m = 1.0 / ( (uint64_t)1 << N );
+    constexpr uint32_t N = 16;
+    constexpr uint32_t MASK = ( 1 << ( N - 1 ) ) + ( 1 << ( N - 1 ) ) - 1;
+    constexpr uint32_t X0 = 0x330E;
+    constexpr uint32_t X1 = 0xABCD;
+    constexpr uint32_t X2 = 0x1234;
+    constexpr uint32_t A0 = 0xE66D;
+    constexpr uint32_t A1 = 0xDEEC;
+    constexpr uint32_t A2 = 0x5;
+    constexpr uint32_t C = 0xB;
+    constexpr double two16m = 1.0 / ( (uint64_t)1 << N );
 }
 
 
@@ -98,6 +98,12 @@ namespace
 }
 
 
+void Randomizer::Reset()
+{
+    CurrentState = State();
+}
+
+
 void Randomizer::Seed(const uint32_t seed)
 {
     SEED(X0, LOW(seed), HIGH(seed));
@@ -122,7 +128,7 @@ Randomizer::StateSaver::StateSaver(const bool reset_to_default_state)
     :   m_state(std::make_unique<State>(CurrentState))
 {
     if( reset_to_default_state )
-        CurrentState = State();
+        Reset();
 }
 
 
