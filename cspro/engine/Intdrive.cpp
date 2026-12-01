@@ -609,7 +609,7 @@ void CIntDriver::AddIntDriverInstructions()
     OP_DOUBLE(271, exselcase);
     OP_ENGVAL(272, ex_timestring);
     OP_ENGVAL(273, ex_string_literal);
-    OP_DOUBLE(274, exsymbolreset);
+    OP_ENGVAL(274, ex_Symbol_reset);
     OP_ENGVAL(275, ex_decryptstring);
     OP_ENGVAL(276, ex_dirdelete);
     OP_ENGVAL(277, ex_Array_var);
@@ -774,7 +774,7 @@ void CIntDriver::AddIntDriverInstructions()
     OP_ENGVAL(436, ex_Report_view);
     OP_ENGVAL(437, ex_TextTemplate_write_writeEncoded_writeEncodedLine_writeLine);
     OP_ENGVAL(438, ex_setbluetoothname);
-    OP_DOUBLE(439, expersistentsymbolreset);
+    OP_ENGVAL_ID(439, expersistentsymbolreset);
     OP_ENGVAL(440, ex_Symbol_getJson_getValueJson);
     OP_ENGVAL(441, ex_Symbol_getJson_getValueJson);
     OP_ENGVAL(442, ex_Symbol_setValueFromJson);
@@ -1026,138 +1026,7 @@ Engine::Value CIntDriver::ExecuteInstructions(const int program_index)
 }
 
 
-void CIntDriver::ResetSymbol(Symbol& symbol, const int initialize_value/* = -1*/)
-{
-    const bool has_initialize_value = ( initialize_value >= 0 );
-
-    // if there is no initialize value, we can simply reset most symbols
-    if( !has_initialize_value && !symbol.IsOneOf(SymbolType::NamedFrequency,
-                                                 SymbolType::Variable) )
-    {
-        symbol.Reset();
-    }
-
-    // if there is an initialize value, we can simply execute the node for most symbols
-    else if( has_initialize_value && !symbol.IsOneOf(SymbolType::Array,
-                                                     SymbolType::NamedFrequency,
-                                                     SymbolType::Variable,
-                                                     SymbolType::WorkString,
-                                                     SymbolType::WorkVariable) )
-    {
-        ASSERT(!symbol.IsA(SymbolType::Dictionary));
-        ExecuteInstruction(initialize_value);
-    }
-
-
-    // special processing for arrays
-    else if( symbol.IsA(SymbolType::Array) )
-    {
-        ASSERT(has_initialize_value);
-
-        LogicArray& logic_array = assert_cast<LogicArray&>(symbol);
-        logic_array.Reset();
-
-        const Nodes::List* array_values = &GetListNode(initialize_value);
-        std::unique_ptr<int[]> pre80_array_values_node;
-
-        if( m_engineData->PredatesCompiledLogicVersion(Serializer::Iteration_8_0_000_1) )
-        {
-            auto old_node = (const int*)array_values;
-            int repeat_values = old_node[0];
-            int number_values = old_node[1];
-            pre80_array_values_node = std::make_unique_for_overwrite<int[]>(number_values + 2);
-            pre80_array_values_node[0] = number_values + 1;
-            pre80_array_values_node[1] = repeat_values;
-            memcpy(pre80_array_values_node.get() + 2, old_node + 2, number_values * sizeof(int));
-            array_values = reinterpret_cast<const Nodes::List*>(pre80_array_values_node.get());
-        }
-
-        ASSERT(array_values->number_elements >= 2);
-
-        const bool repeat_values = ( array_values->elements[0] == 1 );
-
-        if( logic_array.IsNumeric() )
-        {
-            std::vector<double> initial_values;
-
-            for( int i = 1; i < array_values->number_elements; ++i )
-                initial_values.emplace_back(evalexpr(array_values->elements[i]));
-
-            logic_array.SetInitialValues(std::move(initial_values), repeat_values);
-        }
-
-        else
-        {
-            std::vector<SharableString> initial_values;
-
-            for( int i = 1; i < array_values->number_elements; ++i )
-                initial_values.emplace_back(Evaluate<SharableString>(array_values->elements[i]));
-
-            logic_array.SetInitialValues(std::move(initial_values), repeat_values);
-        }
-    }
-
-
-    // special processing for named frequencies
-    else if( symbol.IsA(SymbolType::NamedFrequency) )
-    {
-        const NamedFrequency& named_frequency = assert_cast<const NamedFrequency&>(symbol);
-        m_frequencyDriver->ResetFrequency(named_frequency.GetFrequencyIndex(), initialize_value);
-    }
-
-
-    // special processing for variables
-    else if( symbol.IsA(SymbolType::Variable) )
-    {
-        VART* pVarT = assert_cast<VART*>(&symbol);
-        CString value;
-
-        if( initialize_value >= 0 )
-            value = EvalAlphaExprCS(initialize_value);
-
-        value = CIMSAString::MakeExactLength(value, pVarT->GetLength());
-
-        TCHAR* buffer = (TCHAR*)svaraddr(pVarT->GetVarX());
-        _tmemcpy(buffer, value.GetBuffer(), pVarT->GetLength());
-    }
-
-
-    // special processing for work strings
-    else if( symbol.IsA(SymbolType::WorkString) )
-    {
-        ASSERT(has_initialize_value);
-        WorkString& work_string = assert_cast<WorkString&>(symbol);
-        work_string.SetString(Evaluate<SharableString>(initialize_value));
-    }
-
-
-    else if( symbol.IsA(SymbolType::WorkVariable) )
-    {
-        ASSERT(has_initialize_value);
-        WorkVariable& work_variable = assert_cast<WorkVariable&>(symbol);
-        work_variable.SetValue(evalexpr(initialize_value));
-    }
-
-
-    else
-    {
-        ASSERT(false);
-    }
-}
-
-
-double CIntDriver::exsymbolreset(int iExpr)
-{
-    // this function should reset any locally declared symbols to their default values
-    const auto& symbol_reset_node = GetNode<Nodes::SymbolReset>(iExpr);
-
-    ResetSymbol(NPT_Ref(symbol_reset_node.symbol_index), symbol_reset_node.initialize_value);
-
-    return 0;
-}
-
-
-double CIntDriver::expersistentsymbolreset(int iExpr)
+Engine::Value CIntDriver::expersistentsymbolreset(int iExpr)
 {
     std::set<int>& persistent_symbols_needing_reset_set = m_pEngineArea->m_persistentSymbolsNeedingResetSet;
 
@@ -1172,11 +1041,11 @@ double CIntDriver::expersistentsymbolreset(int iExpr)
         if( persistent_lookup != persistent_symbols_needing_reset_set.cend() )
         {
             persistent_symbols_needing_reset_set.erase(persistent_lookup);
-            return exsymbolreset(iExpr);
+            return ex_Symbol_reset(iExpr);
         }
     }
 
-    return 0;
+    return Engine::Value::Undefined<double>();
 }
 
 

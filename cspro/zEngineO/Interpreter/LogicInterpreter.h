@@ -846,6 +846,9 @@ private:
     // (SymbolRT.cpp)
     // --------------------------------------------------------------------------
 protected:
+    Engine::Value ResetSymbol(Symbol& symbol, int initialize_value = -1);
+
+    Engine::Value ex_Symbol_reset(int program_index);
     Engine::Value ex_Symbol_getLabel(int program_index);
     Engine::Value ex_Symbol_getName(int program_index);
 

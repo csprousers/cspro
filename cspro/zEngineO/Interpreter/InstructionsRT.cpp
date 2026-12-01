@@ -340,7 +340,7 @@ LogicInterpreter::Instruction LogicInterpreter::m_instructions[] =
 /* 271 */   OP_ID(exselcase),
 /* 272 */   OP(ex_timestring),
 /* 273 */   OP(ex_string_literal),
-/* 274 */   OP_ID(exsymbolreset),
+/* 274 */   OP(ex_Symbol_reset),
 /* 275 */   OP(ex_decryptstring),
 /* 276 */   OP(ex_dirdelete),
 /* 277 */   OP(ex_Array_var),

@@ -17,6 +17,10 @@ class PFF;
 class FrequencyDriver
 {
 public:
+    // TEMP_VIRTUAL is used to mark some methods as virtual so that they are accessible
+    // from the zEngineO project, not because they will be overridden
+#define TEMP_VIRTUAL virtual
+
     FrequencyDriver(CIntDriver& interpreter);
     virtual ~FrequencyDriver();
 
@@ -25,7 +29,7 @@ public:
 
     std::shared_ptr<FrequencyPrinter> GetDefaultFrequencyPrinter();
 
-    void ResetFrequency(size_t frequency_index, int heading_expressions_list_node_index);
+    TEMP_VIRTUAL void ResetFrequency(size_t frequency_index, int heading_expressions_list_node_index);
 
     void ClearFrequencyTallies(size_t frequency_index);
 
@@ -34,15 +38,14 @@ public:
     void PrintFrequencies(size_t frequency_index, FrequencyPrinter& frequency_printer,
                           const std::string& frequency_name, const FrequencyPrinterOptions& frequency_printer_options);
 
-    // these methods are marked virtual so that they are accessible from the zEngineO project, not because they will be overridden
-    virtual double GetSingleFrequencyCounterCount(int var_node_index);
-    virtual void SetSingleFrequencyCounterCount(int var_node_index, double count);
-    virtual double ModifySingleFrequencyCounterCount(int var_node_index, const std::function<void(double&)>& modify_count_function);
+    TEMP_VIRTUAL double GetSingleFrequencyCounterCount(int var_node_index);
+    TEMP_VIRTUAL void SetSingleFrequencyCounterCount(int var_node_index, double count);
+    TEMP_VIRTUAL double ModifySingleFrequencyCounterCount(int var_node_index, const std::function<void(double&)>& modify_count_function);
 
-    virtual void CloneFrequencyInInitialState(NamedFrequency& cloned_named_frequency, size_t source_frequency_index);
+    TEMP_VIRTUAL void CloneFrequencyInInitialState(NamedFrequency& cloned_named_frequency, size_t source_frequency_index);
 
-    virtual void WriteJsonMetadata_subclass(const NamedFrequency& named_frequency, JsonWriter& json_writer) const;
-    virtual void WriteValueToJson(const NamedFrequency& named_frequency, JsonWriter& json_writer);
+    TEMP_VIRTUAL void WriteJsonMetadata_subclass(const NamedFrequency& named_frequency, JsonWriter& json_writer) const;
+    TEMP_VIRTUAL void WriteValueToJson(const NamedFrequency& named_frequency, JsonWriter& json_writer);
 
 private:
     const Logic::SymbolTable& GetSymbolTable() const { return m_symbolTable; }

@@ -299,11 +299,8 @@ public:
 private:
     std::unique_ptr<UserFunctionArgumentEvaluator> EvaluateArgumentsForCallbackUserFunction(int program_index, FunctionCode function_code) override;
 
-private:
-    void    ResetSymbol(Symbol& symbol, int initialize_value = -1);
 public:
-    double  exsymbolreset(int iExpr);
-    double  expersistentsymbolreset(int iExpr);
+    Engine::Value expersistentsymbolreset(int iExpr);
 
     double  exsvar(int iExpr);
     double  exmvar(int iExpr);
