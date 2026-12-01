@@ -142,7 +142,6 @@
     <ClInclude Include="IntDrive.h" />
     <ClInclude Include="Interpreter.h" />
     <ClInclude Include="InterpreterAccessor.h" />
-    <ClInclude Include="InterpreterMessageIssuer.h" />
     <ClInclude Include="ItemData.h" />
     <ClInclude Include="Messages.h" />
     <ClInclude Include="Nodes.h" />

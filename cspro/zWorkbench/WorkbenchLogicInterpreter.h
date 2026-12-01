@@ -63,7 +63,6 @@ private:
     Paradata::ParadataDriver& GetParadataDriver_INTERPRETER_DLL_TODO() override;
     void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() override;
     bool InAdvance_INTERPRETER_DLL_TODO() const override;
-    LoopStack& GetLoopStack() override;
     bool Get_m_bStopExec_INTERPRETER_DLL_TODO() const override;
     void SetStopCode_INTERPRETER_DLL_TODO() const override;
     std::unique_ptr<EngineDictionaryModifier> CreateEngineDictionaryModifier_INTERPRETER_DLL_TODO(Symbol& symbol) override;

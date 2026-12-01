@@ -61,7 +61,6 @@ int CIntDriver::SymbolTableSearch_INTERPRETER_DLL_TODO(std::string_view full_sym
 void CIntDriver::Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) { throw ProgrammingErrorException(); }
 Paradata::ParadataDriver& CIntDriver::GetParadataDriver_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
 void CIntDriver::ClearParadataCachedObjects_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
-LoopStack& CIntDriver::GetLoopStack() { throw ProgrammingErrorException(); }
 bool CIntDriver::InAdvance_INTERPRETER_DLL_TODO() const { throw ProgrammingErrorException(); }
 void CIntDriver::SetStopCode_INTERPRETER_DLL_TODO() const { }
 std::unique_ptr<EngineDictionaryModifier> CIntDriver::CreateEngineDictionaryModifier_INTERPRETER_DLL_TODO(Symbol& symbol) { throw ProgrammingErrorException(); }

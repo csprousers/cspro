@@ -123,7 +123,6 @@ public:
     CEngineArea* m_pEngineArea;
     CSettings* m_pEngineSettings;
 
-    std::unique_ptr<LoopStack> m_loopStack;
     std::unique_ptr<EngineParadataDriver> m_paradataDriver; // non-null
     std::unique_ptr<Pre77Report::ReportManager> m_pre77reportManager;
 
@@ -822,7 +821,6 @@ private:
     int HandleErrorMessage(MessageType message_type, const RuntimeMessage& runtime_message) override;
     bool InAdvance_INTERPRETER_DLL_TODO() const override;
 public:
-    LoopStack& GetLoopStack() override;
     bool Get_m_bStopExec_INTERPRETER_DLL_TODO() const override { return m_bStopExec; }
     std::string GetCurrentProcName() const override;
 private:

@@ -167,9 +167,6 @@
     <ClInclude Include="InterpreterAccessor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="InterpreterMessageIssuer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="ItemData.h">
       <Filter>Header Files</Filter>
     </ClInclude>

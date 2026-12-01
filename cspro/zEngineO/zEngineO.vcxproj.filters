@@ -649,6 +649,9 @@
     <ClInclude Include="Interpreter\IncludesRT.h">
       <Filter>Header Files\Interpreter</Filter>
     </ClInclude>
+    <ClInclude Include="Interpreter\InterpreterLoopStack.h">
+      <Filter>Header Files\Interpreter</Filter>
+    </ClInclude>
     <ClInclude Include="Interpreter\LogicInterpreter.h">
       <Filter>Header Files\Interpreter</Filter>
     </ClInclude>

@@ -1,10 +1,19 @@
 #include "stdafx.h"
 #include "IncludesRT.h"
-#include "LoopStack.h"
+#include "InterpreterLoopStack.h"
 #include "ProgramControlException.h"
 #include "UserFunction.h"
 #include "WorkVariable.h"
 #include "Nodes/ControlFlow.h"
+
+
+LoopStack& LogicInterpreter::GetLoopStack()
+{
+    if( m_loopStack == nullptr )
+        m_loopStack = std::make_unique<InterpreterLoopStack>(*m_engineData);
+
+    return *m_loopStack;
+}
 
 
 Engine::Value LogicInterpreter::ex_if(const int program_index)

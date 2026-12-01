@@ -15,14 +15,12 @@
 #include "Ctab.h"
 #include "FrequencyDriver.h"
 #include "ImputationDriver.h"
-#include "InterpreterMessageIssuer.h"
 #include "SelcaseManager.h"
 #include <zPlatformO/PlatformInterface.h>
 #include <zLogicO/SpecialFunction.h>
 #include <zEngineO/AllSymbols.h>
 #include <zEngineO/EngineAccessor.h>
 #include <zEngineO/JavaScriptProcessor.h>
-#include <zEngineO/LoopStack.h>
 #include <zEngineO/SaveArrayFile.h>
 #include <zEngineO/UserFunctionArgumentEvaluator.h>
 #include <zEngineO/Interpreter/ProgramControlException.h>
@@ -1221,35 +1219,6 @@ void CIntDriver::RunGlobalOnFocus(const int symbol_index)
 
     // when the field specifies a particular keyboard to use, update the keyboard input
     m_keyboardLoader->Activate(VPT(symbol_index)->GetKeyboardLayoutId());
-}
-
-
-LoopStack& CIntDriver::GetLoopStack()
-{
-    if( m_loopStack == nullptr )
-    {
-        class InterpreterLoopStack : public LoopStack
-        {
-        public:
-            InterpreterLoopStack(EngineData& engine_data)
-                :   m_messageIssuer(engine_data)
-            {
-            }
-
-        protected:
-            MessageIssuer& GetMessageIssuer() override
-            {
-                return m_messageIssuer;
-            }
-
-        private:
-            InterpreterMessageIssuer m_messageIssuer;
-        };
-
-        m_loopStack = std::make_unique<InterpreterLoopStack>(*m_pEngineDriver->m_engineData);
-    }
-
-    return *m_loopStack;
 }
 
 

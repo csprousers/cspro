@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "IncludesRT.h"
 #include "LogicInterpreter.h"
+#include "LoopStack.h"
 #include "SyncDriver.h"
 #include "Userbar.h"
 #include "Nodes/TextTemplate.h"
@@ -22,9 +23,7 @@ LogicInterpreter::LogicInterpreter(cs::non_null_shared_or_raw_ptr<EngineData> en
 }
 
 
-LogicInterpreter::~LogicInterpreter()
-{
-}
+LogicInterpreter::~LogicInterpreter() = default;
 
 
 

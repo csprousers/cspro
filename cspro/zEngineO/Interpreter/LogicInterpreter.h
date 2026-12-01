@@ -238,6 +238,9 @@ private:
     // "Control Flow" routines
     // (ControlFlowRT.cpp)
     // --------------------------------------------------------------------------
+public:
+    LoopStack& GetLoopStack();
+
 protected:
     Engine::Value ex_if(int program_index);
     Engine::Value ex_while(int program_index);
@@ -245,6 +248,9 @@ protected:
     Engine::Value ex_for_next(int program_index);
     Engine::Value ex_for_break(int program_index);
     Engine::Value ex_exit(int program_index);
+
+private:
+    std::unique_ptr<LoopStack> m_loopStack;
 
 
     // --------------------------------------------------------------------------
@@ -1103,7 +1109,6 @@ private:
     virtual const CSettings* GetSettings_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?
     virtual bool InAdvance_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO refactor
 public:
-    virtual LoopStack& GetLoopStack() = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual bool Get_m_bStopExec_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?
 private:
     virtual void SetStopCode_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?

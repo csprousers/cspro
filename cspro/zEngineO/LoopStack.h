@@ -61,7 +61,7 @@ public:
     LoopStack(const LoopStack&) = delete;
     LoopStack& operator=(const LoopStack&) = delete;
 
-    virtual ~LoopStack() { }
+    virtual ~LoopStack() noexcept = default;
 
     size_t GetLoopStackCount() const { return m_loopStackEntries.size(); }
     size_t GetLoopStackCount(LoopStackSource source) const;

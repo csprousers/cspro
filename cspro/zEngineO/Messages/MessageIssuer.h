@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 
 // a class that can be used to issue messages from...
@@ -8,7 +8,7 @@
 class MessageIssuer
 {
 public:
-    virtual ~MessageIssuer() { }
+    virtual ~MessageIssuer() noexcept = default;
 
     template<typename... Args>
     void IssueError(int message_number, Args const&... args)
