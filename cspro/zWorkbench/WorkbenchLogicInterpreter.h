@@ -14,6 +14,8 @@ protected:
     void OpenListingFile() override;
     void CloseListingFile() override;
 
+    std::unique_ptr<Listing::WriteFile> OpenWriteFile() override;
+
     Engine::Value EvaluateJavaScriptAtRuntimeStart() override;
     bool EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const override;
 

@@ -2,6 +2,7 @@
 #include "WorkbenchLogicInterpreter.h"
 #include "RuntimeResultsLister.h"
 #include "RuntimeResultsSystemMessageIssuer.h"
+#include "RuntimeResultsWriteFile.h"
 #include <zToolsO/ApplicationInterfaceCreator.h>
 #include <zMessageO/RuntimeMessage.h>
 #include <zEngineO/Interpreter/ProgramControlException.h>
@@ -42,6 +43,12 @@ void WorkbenchLogicInterpreter::CloseListingFile()
 {
     ASSERT(m_engineData->lister != nullptr);
     m_engineData->lister.reset();
+}
+
+
+std::unique_ptr<Listing::WriteFile> WorkbenchLogicInterpreter::OpenWriteFile()
+{
+    return std::make_unique<RuntimeResultsWriteFile>(m_data.runtime_results_view);
 }
 
 

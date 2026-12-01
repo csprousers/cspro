@@ -42,6 +42,7 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="RuntimeResultsLister.h" />
     <ClInclude Include="RuntimeResultsSystemMessageIssuer.h" />
+    <ClInclude Include="RuntimeResultsWriteFile.h" />
     <ClInclude Include="StdAfx.h" />
     <ClInclude Include="UWM.h" />
     <ClInclude Include="WorkbenchApplicationLoader.h" />

@@ -74,6 +74,9 @@
     <ClInclude Include="RuntimeResultsSystemMessageIssuer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="RuntimeResultsWriteFile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="StdAfx.h">
       <Filter>Header Files</Filter>
     </ClInclude>
