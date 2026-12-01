@@ -113,6 +113,9 @@
     <ClInclude Include="WorkbenchLogicView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="WorkbenchParadataDriver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="WorkbenchProperties.h">
       <Filter>Header Files</Filter>
     </ClInclude>

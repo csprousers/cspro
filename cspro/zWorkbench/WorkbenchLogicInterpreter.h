@@ -16,6 +16,9 @@ protected:
 
     std::unique_ptr<Listing::WriteFile> OpenWriteFile() override;
 
+    std::unique_ptr<InterpreterParadataDriver> CreateParadataDriver() override;
+    bool ProcessLogText() const override;
+
     Engine::Value EvaluateJavaScriptAtRuntimeStart() override;
     bool EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const override;
 

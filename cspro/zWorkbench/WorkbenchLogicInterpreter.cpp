@@ -3,6 +3,7 @@
 #include "RuntimeResultsLister.h"
 #include "RuntimeResultsSystemMessageIssuer.h"
 #include "RuntimeResultsWriteFile.h"
+#include "WorkbenchParadataDriver.h"
 #include <zToolsO/ApplicationInterfaceCreator.h>
 #include <zMessageO/RuntimeMessage.h>
 #include <zEngineO/Interpreter/ProgramControlException.h>
@@ -49,6 +50,20 @@ void WorkbenchLogicInterpreter::CloseListingFile()
 std::unique_ptr<Listing::WriteFile> WorkbenchLogicInterpreter::OpenWriteFile()
 {
     return std::make_unique<RuntimeResultsWriteFile>(m_data.runtime_results_view);
+}
+
+
+std::unique_ptr<InterpreterParadataDriver> WorkbenchLogicInterpreter::CreateParadataDriver()
+{
+    return std::make_unique<WorkbenchParadataDriver>(*this, m_data.runtime_results_view);
+}
+
+
+bool WorkbenchLogicInterpreter::ProcessLogText() const
+{
+    // no paradata log is open for the workbench, but we will return true so that
+    // logtext messages are displayed in the Runtime Results (by WorkbenchParadataDriver)
+    return true;
 }
 
 

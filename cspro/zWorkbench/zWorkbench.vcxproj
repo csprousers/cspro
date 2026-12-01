@@ -55,6 +55,7 @@
     <ClInclude Include="WorkbenchLogicCompiler.h" />
     <ClInclude Include="WorkbenchLogicInterpreter.h" />
     <ClInclude Include="WorkbenchLogicView.h" />
+    <ClInclude Include="WorkbenchParadataDriver.h" />
     <ClInclude Include="WorkbenchProperties.h" />
     <ClInclude Include="WorkbenchPropertiesDlg.h" />
     <ClInclude Include="zWorkbench.h" />
