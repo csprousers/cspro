@@ -884,7 +884,7 @@ Engine::Value CIntDriver::ExExecCommonAfterExecute(const FunctionCode source, co
     {
         const bool wait = ( ( flags & EXECSYSTEM_WAIT ) != 0 );
         external_application_event->SetPostExecutionValues(success, wait);
-        m_paradataDriver->RegisterAndLogEvent(std::move(external_application_event));
+        GetParadataDriver().RegisterAndLogEvent(std::move(external_application_event));
     }
 
     return Engine::Value::Bool(success);

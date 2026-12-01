@@ -46,7 +46,7 @@ void BatchDriver::Run()
     if( InitializeRun() )
     {
         // start the session and run the application preproc
-        m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStart);
+        m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::SessionStart);
 
         ExecuteApplicationProc(ProcType::PreProc);
 
@@ -56,7 +56,7 @@ void BatchDriver::Run()
 
         ExecuteApplicationProc(ProcType::PostProc);
 
-        m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStop);
+        m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::SessionStop);
     }
 
     FinalizeRun();
@@ -241,11 +241,11 @@ void BatchDriver::RunBatchOnInput(const ConnectionString& input_connection_strin
         // iterate over each case
         while( input_engine_data_repository.StepCaseIterator(*m_engineCase) )
         {
-            m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStart);
+            m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::CaseStart);
 
             RunBatchOnCase();
 
-            m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStop);
+            m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::CaseStop);
 
             if( m_pIntDriver->m_bStopProc )
                 break;

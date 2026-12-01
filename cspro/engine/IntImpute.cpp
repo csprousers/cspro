@@ -890,7 +890,7 @@ double CIntDriver::eximpute_worker(const TIN& impute_node, TIO imputation)
     {
         // only numeric imputations are recorded
         if constexpr(std::is_same_v<T, double>)
-            m_paradataDriver->RegisterAndLogEvent(std::make_unique<Paradata::ImputeEvent>(std::move(paradata_field_info), initial_value, imputed_value));
+            GetParadataDriver().RegisterAndLogEvent(std::make_unique<Paradata::ImputeEvent>(std::move(paradata_field_info), initial_value, imputed_value));
     }
 
 

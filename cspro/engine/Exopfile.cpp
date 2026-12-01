@@ -204,9 +204,13 @@ void CEngineDriver::OpenRepository(EngineDataRepository& engine_data_repository,
     // wrap the repository if using paradata
     if( Paradata::Logger::IsOpen() )
     {
-        data_repository = std::make_shared<ParadataWrapperRepository>(std::move(data_repository),
-                                                                      m_pIntDriver->m_paradataDriver.get(),
-                                                                      m_pIntDriver->m_paradataDriver->CreateObject(engine_dictionary));
+        EngineParadataDriver& paradata_driver = m_pIntDriver->GetParadataDriver();
+
+        data_repository = std::make_unique<ParadataWrapperRepository>(
+            std::move(data_repository),
+            &paradata_driver,
+            paradata_driver.CreateObject(engine_dictionary)
+        );
     }
 
     // see if the cases should be cached
@@ -289,9 +293,13 @@ void CEngineDriver::OpenRepository(DICX* pDicX, const ConnectionString& connecti
     // wrap the repository if using paradata
     if( Paradata::Logger::IsOpen() )
     {
-        data_repository = std::make_unique<ParadataWrapperRepository>(std::move(data_repository),
-                                                                      m_pIntDriver->m_paradataDriver.get(),
-                                                                      m_pIntDriver->m_paradataDriver->CreateObject(*pDicT));
+        EngineParadataDriver& paradata_driver = m_pIntDriver->GetParadataDriver();
+
+        data_repository = std::make_unique<ParadataWrapperRepository>(
+            std::move(data_repository),
+            &paradata_driver,
+            paradata_driver.CreateObject(*pDicT)
+        );
     }
 
     // see if the cases should be cached
@@ -351,9 +359,13 @@ bool CEngineDriver::OpenBatchOutputRepositories(const std::vector<ConnectionStri
 
                 if( Paradata::Logger::IsOpen() )
                 {
-                    data_repository = std::make_unique<ParadataWrapperRepository>(std::move(data_repository),
-                                                                                  m_pIntDriver->m_paradataDriver.get(),
-                                                                                  m_pIntDriver->m_paradataDriver->CreateObject(input_engine_dictionary));
+                    EngineParadataDriver& paradata_driver = m_pIntDriver->GetParadataDriver();
+
+                    data_repository = std::make_unique<ParadataWrapperRepository>(
+                        std::move(data_repository),
+                        &paradata_driver,
+                        paradata_driver.CreateObject(input_engine_dictionary)
+                    );
                 }
 
                 data_repository->Open(output_connection_string, setoutput_mode ? DataRepositoryOpenFlag::OpenOrCreate :
@@ -371,9 +383,13 @@ bool CEngineDriver::OpenBatchOutputRepositories(const std::vector<ConnectionStri
 
                 if( Paradata::Logger::IsOpen() )
                 {
-                    data_repository = std::make_unique<ParadataWrapperRepository>(std::move(data_repository),
-                                                                                  m_pIntDriver->m_paradataDriver.get(),
-                                                                                  m_pIntDriver->m_paradataDriver->CreateObject(*DIP(0)));
+                    EngineParadataDriver& paradata_driver = m_pIntDriver->GetParadataDriver();
+
+                    data_repository = std::make_unique<ParadataWrapperRepository>(
+                        std::move(data_repository),
+                        &paradata_driver,
+                        paradata_driver.CreateObject(*DIP(0))
+                    );
                 }
 
                 data_repository->Open(output_connection_string, setoutput_mode ? DataRepositoryOpenFlag::OpenOrCreate :

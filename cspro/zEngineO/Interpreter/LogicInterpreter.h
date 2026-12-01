@@ -19,10 +19,10 @@ class CSettings;
 enum class EncodeType : int;
 enum class EngineAppType;
 class EngineDictionaryModifier;
-class EngineParadataDriver;
 class FrequencyDriver;
 enum FunctionCode : int;
 struct InterpreterExecuteResult;
+class InterpreterParadataDriver;
 class JsonReaderInterface;
 class LoopStack;
 class PortableColor;
@@ -40,7 +40,7 @@ namespace Listing { class WriteFile; }
 namespace Nodes { struct ItemSubscript; struct List; struct ScopeChange;
                   struct SymbolComputeWithSubscript; struct SymbolVariableArgumentsWithSubscript;
                   struct SymbolValue; }
-namespace Paradata { class FieldInfo; class ParadataDriver; }
+namespace Paradata { class FieldInfo; }
 namespace SpecialFunction { enum class Code : int; }
 
 
@@ -810,6 +810,8 @@ protected:
     // (QueryRT.cpp)
     // --------------------------------------------------------------------------
 public:
+    InterpreterParadataDriver& GetParadataDriver();
+
     void RegisterSqlCallbackFunctions(sqlite3* db);
     void ProcessSqlCallbackFunction(UserFunction& user_function, void* void_context, int iArgC, void* void_ppArgV);
 
@@ -819,6 +821,11 @@ protected:
     Engine::Value ex_sqlquery(int program_index, const std::function<double(sqlite3*, const std::string&)>* setreportdata_callback);
 
 private:
+    virtual std::unique_ptr<InterpreterParadataDriver> CreateParadataDriver();
+
+private:
+    std::unique_ptr<InterpreterParadataDriver> m_paradataDriver;
+
     std::vector<std::unique_ptr<std::tuple<LogicInterpreter&, UserFunction&>>> m_sqlCallbackFunctions;
 
 
@@ -1078,7 +1085,6 @@ private:
     virtual int SelectDlgHelper_pre77(int iFunCode, const CString& csHeading, const std::vector<std::vector<CString>*>* paData,
                                       const std::vector<CString>* paColumnTitles, std::vector<bool>* pbaSelections,
                                       const std::vector<PortableColor>* row_text_colors) = 0;
-    virtual EngineParadataDriver& GetEngineParadataDriver_INTERPRETER_DLL_TODO() = 0;
     virtual Engine::Value CallUserFunction(UserFunction& user_function, UserFunctionArgumentEvaluator& argument_evaluator) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual void ExecuteCallbackUserFunction(int field_symbol_index, UserFunctionArgumentEvaluator& argument_evaluator) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual std::unique_ptr<UserFunctionArgumentEvaluator> EvaluateArgumentsForCallbackUserFunction(int program_index, FunctionCode function_code) = 0; // INTERPRETER_DLL_TODO remove as virtual
@@ -1104,8 +1110,6 @@ private:
                                                        const std::vector<SymbolType>* allowable_symbol_types) const = 0; // INTERPRETER_DLL_TODO refactor
     virtual bool GetRequestIssued_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?
     virtual void Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) = 0; // INTERPRETER_DLL_TODO refactor
-    virtual Paradata::ParadataDriver& GetParadataDriver_INTERPRETER_DLL_TODO() = 0;// INTERPRETER_DLL_TODO is this needed?
-    virtual void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO refactor
     virtual const CSettings* GetSettings_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?
     virtual bool InAdvance_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO refactor
 public:

@@ -85,8 +85,6 @@ CIntDriver::CIntDriver(CEngineDriver& engine_driver)
 
     m_FieldSymbol = 0; // 20100708
 
-    m_paradataDriver = std::make_unique<EngineParadataDriver>(*this);
-
     // add a routine to set VART objects
     m_engineData->engine_accessor->ea_SetVarTValueSetter(
         [&](Symbol* symbol, std::wstring value)
@@ -131,7 +129,7 @@ void CIntDriver::OnStartRuntime()
 
 
     // start the paradata
-    m_paradataDriver->LogEngineEvent(ParadataEngineEvent::ApplicationStart);
+    GetParadataDriver().LogEngineEvent(ParadataEngineEvent::ApplicationStart);
 
 
     // set the initial language
@@ -201,7 +199,19 @@ void CIntDriver::StopApplication()
 
 
     // stop the paradata
-    m_paradataDriver->LogEngineEvent(ParadataEngineEvent::ApplicationStop);
+    GetParadataDriver().LogEngineEvent(ParadataEngineEvent::ApplicationStop);
+}
+
+
+EngineParadataDriver& CIntDriver::GetParadataDriver()
+{
+    return assert_cast<EngineParadataDriver&>(LogicInterpreter::GetParadataDriver());
+}
+
+
+std::unique_ptr<InterpreterParadataDriver> CIntDriver::CreateParadataDriver()
+{
+    return std::make_unique<EngineParadataDriver>(*this);
 }
 
 
@@ -1289,12 +1299,6 @@ bool CIntDriver::IsExecutionInterrupted() const noexcept
 }
 
 
-EngineParadataDriver& CIntDriver::GetEngineParadataDriver_INTERPRETER_DLL_TODO()
-{
-    return *m_paradataDriver;
-}
-
-
 FrequencyDriver* CIntDriver::GetFrequencyDriver_INTERPRETER_DLL_TODO()
 {
     ASSERT(m_frequencyDriver != nullptr);
@@ -1323,19 +1327,6 @@ void CIntDriver::Execute_INTERPRETER_DLL_TODO(const bool before_running_callback
     {
         m_bStopExec = ( m_bSkipStmt || m_bStopProc );
     }
-}
-
-
-Paradata::ParadataDriver& CIntDriver::GetParadataDriver_INTERPRETER_DLL_TODO()
-{
-    ASSERT(m_paradataDriver != nullptr);
-    return *m_paradataDriver;
-}
-
-
-void CIntDriver::ClearParadataCachedObjects_INTERPRETER_DLL_TODO()
-{
-    m_paradataDriver->ClearCachedObjects();
 }
 
 

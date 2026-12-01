@@ -24,7 +24,7 @@ Engine::Value LogicInterpreter::ex_Barcode_read(const int program_index)
     if( operator_selection_event != nullptr )
     {
         operator_selection_event->SetPostSelectionValues(std::nullopt, barcode, true);
-        GetParadataDriver_INTERPRETER_DLL_TODO().RegisterAndLogEvent(std::move(operator_selection_event));
+        GetParadataDriver().RegisterAndLogEvent(std::move(operator_selection_event));
     }
 
     return barcode;

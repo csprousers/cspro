@@ -164,8 +164,9 @@ bool CRunAplEntry::Start( const int iMode )
 
     if( iMode == CRUNAPL_ADD )
     {
-        GetEntryDriver()->m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStart);
-        GetEntryDriver()->m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStart);
+        EngineParadataDriver& paradata_driver = GetEntryDriver()->m_pIntDriver->GetParadataDriver();
+        paradata_driver.LogEngineEvent(ParadataEngineEvent::SessionStart);
+        paradata_driver.LogEngineEvent(ParadataEngineEvent::CaseStart);
     }
 
     return true;
@@ -184,8 +185,9 @@ bool CRunAplEntry::Stop()
         m_pEntryIFaz->C_ExentryStop();
         pEntryDriver = GetEntryDriver();
 
-        GetEntryDriver()->m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStop);
-        GetEntryDriver()->m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStop);
+        EngineParadataDriver& paradata_driver = GetEntryDriver()->m_pIntDriver->GetParadataDriver();
+        paradata_driver.LogEngineEvent(ParadataEngineEvent::CaseStop);
+        paradata_driver.LogEngineEvent(ParadataEngineEvent::SessionStop);
     }
 
     SetAppMode( CRUNAPL_NONE );
@@ -1272,8 +1274,9 @@ bool CRunAplEntry::ProcessModify(double dPositionInRepository, bool* pbMoved, Pa
         return false;
     }
 
-    GetEntryDriver()->m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStart);
-    GetEntryDriver()->m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStart);
+    EngineParadataDriver& paradata_driver = GetEntryDriver()->m_pIntDriver->GetParadataDriver();
+    paradata_driver.LogEngineEvent(ParadataEngineEvent::SessionStart);
+    paradata_driver.LogEngineEvent(ParadataEngineEvent::CaseStart);
 
     pEntryDriver->SetWriteCaseParameter(WriteCaseParameter::CreateModifyParameter(data_case));
 

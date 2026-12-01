@@ -166,7 +166,6 @@ std::shared_ptr<Symbol> WorkbenchLogicInterpreter::GetFromSymbolOrEngineItemWork
 EvaluatedEngineItemSubscript WorkbenchLogicInterpreter::EvaluateEngineItemSubscript(const EngineItem& engine_item, const Nodes::ItemSubscript& item_subscript_node) { throw CreateUnimplementedException("EvaluateEngineItemSubscript"); }
 bool WorkbenchLogicInterpreter::IsDataAccessible(const Symbol& symbol, bool issue_error_if_inaccessible) { throw CreateUnimplementedException("IsDataAccessible"); }
 int WorkbenchLogicInterpreter::SelectDlgHelper_pre77(int iFunCode, const CString& csHeading, const std::vector<std::vector<CString>*>* paData, const std::vector<CString>* paColumnTitles, std::vector<bool>* pbaSelections, const std::vector<PortableColor>* row_text_colors) { throw CreateUnimplementedException("SelectDlgHelper_pre77"); }
-EngineParadataDriver& WorkbenchLogicInterpreter::GetEngineParadataDriver_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetEngineParadataDriver_INTERPRETER_DLL_TODO"); }
 Engine::Value WorkbenchLogicInterpreter::CallUserFunction(UserFunction& user_function, UserFunctionArgumentEvaluator& argument_evaluator) { throw CreateUnimplementedException("CallUserFunction"); }
 void WorkbenchLogicInterpreter::ExecuteCallbackUserFunction(int field_symbol_index, UserFunctionArgumentEvaluator& argument_evaluator) { throw CreateUnimplementedException("ExecuteCallbackUserFunction"); }
 std::unique_ptr<UserFunctionArgumentEvaluator> WorkbenchLogicInterpreter::EvaluateArgumentsForCallbackUserFunction(int program_index, FunctionCode function_code) { throw CreateUnimplementedException("EvaluateArgumentsForCallbackUserFunction"); }
@@ -185,8 +184,6 @@ Engine::Value WorkbenchLogicInterpreter::ModifyVARTValue_INTERPRETER_DLL_TODO(in
 int WorkbenchLogicInterpreter::SymbolTableSearch_INTERPRETER_DLL_TODO(std::string_view full_symbol_name_sv, SymbolType preferred_symbol_type, const std::vector<SymbolType>* allowable_symbol_types) const { throw CreateUnimplementedException("SymbolTableSearch_INTERPRETER_DLL_TODO"); }
 bool WorkbenchLogicInterpreter::GetRequestIssued_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("GetRequestIssued_INTERPRETER_DLL_TODO"); }
 void WorkbenchLogicInterpreter::Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) { throw CreateUnimplementedException("Execute_INTERPRETER_DLL_TODO"); }
-Paradata::ParadataDriver& WorkbenchLogicInterpreter::GetParadataDriver_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetParadataDriver_INTERPRETER_DLL_TODO"); }
-void WorkbenchLogicInterpreter::ClearParadataCachedObjects_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("ClearParadataCachedObjects_INTERPRETER_DLL_TODO"); }
 bool WorkbenchLogicInterpreter::InAdvance_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("InAdvance_INTERPRETER_DLL_TODO"); }
 bool WorkbenchLogicInterpreter::Get_m_bStopExec_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("Get_m_bStopExec_INTERPRETER_DLL_TODO"); }
 void WorkbenchLogicInterpreter::SetStopCode_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("SetStopCode_INTERPRETER_DLL_TODO"); }

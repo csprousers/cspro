@@ -291,15 +291,17 @@ void CEngineDriver::SetNote_pre80(std::shared_ptr<NamedReference> named_referenc
         const CaseItemReference* const case_item_reference = dynamic_cast<const CaseItemReference*>(named_reference.get());
         ASSERT(case_item_reference == nullptr || NPT_Ref(field_symbol).IsA(SymbolType::Variable));
 
-        auto note_event = std::make_unique<Paradata::NoteEvent>(Paradata::NoteEvent::Source::PutNote,
-                                                                m_pIntDriver->m_paradataDriver->CreateObject(NPT_Ref(field_symbol)),
-                                                                ( case_item_reference != nullptr ) ? m_pIntDriver->m_paradataDriver->CreateFieldInfo(VPT(field_symbol), *case_item_reference) : nullptr,
-                                                                *operator_id);
+        auto note_event = std::make_unique<Paradata::NoteEvent>(
+            Paradata::NoteEvent::Source::PutNote,
+            m_pIntDriver->GetParadataDriver().CreateObject(NPT_Ref(field_symbol)),
+            ( case_item_reference != nullptr ) ? m_pIntDriver->GetParadataDriver().CreateFieldInfo(VPT(field_symbol), *case_item_reference) : nullptr,
+            *operator_id
+        );
 
         const bool record_values = m_pPifFile->GetApplication()->GetApplicationProperties().GetParadataProperties().GetRecordValues();
         note_event->SetPostEditValues(record_values ? note_content : SharableString());
 
-        m_pIntDriver->m_paradataDriver->RegisterAndLogEvent(std::move(note_event));
+        m_pIntDriver->GetParadataDriver().RegisterAndLogEvent(std::move(note_event));
     }
 }
 
@@ -357,15 +359,17 @@ void CEngineDriver::SetNote(std::shared_ptr<NamedReference> named_reference, con
         const CaseItemReference* const case_item_reference = dynamic_cast<const CaseItemReference*>(named_reference.get());
         ASSERT(case_item_reference == nullptr || NPT_Ref(field_symbol).IsA(SymbolType::Variable));
 
-        auto note_event = std::make_unique<Paradata::NoteEvent>(Paradata::NoteEvent::Source::PutNote,
-                                                                m_pIntDriver->m_paradataDriver->CreateObject(NPT_Ref(field_symbol)),
-                                                                ( case_item_reference != nullptr ) ? m_pIntDriver->m_paradataDriver->CreateFieldInfo(VPT(field_symbol), *case_item_reference) : nullptr,
-                                                                *operator_id);
+        auto note_event = std::make_unique<Paradata::NoteEvent>(
+            Paradata::NoteEvent::Source::PutNote,
+            m_pIntDriver->GetParadataDriver().CreateObject(NPT_Ref(field_symbol)),
+            ( case_item_reference != nullptr ) ? m_pIntDriver->GetParadataDriver().CreateFieldInfo(VPT(field_symbol), *case_item_reference) : nullptr,
+            *operator_id
+        );
 
         const bool record_values = m_pPifFile->GetApplication()->GetApplicationProperties().GetParadataProperties().GetRecordValues();
         note_event->SetPostEditValues(record_values ? note_content : SharableString());
 
-        m_pIntDriver->m_paradataDriver->RegisterAndLogEvent(std::move(note_event));
+        m_pIntDriver->GetParadataDriver().RegisterAndLogEvent(std::move(note_event));
     }
 }
 
@@ -437,10 +441,12 @@ std::tuple<SharableString, bool> CEngineDriver::EditNote(std::shared_ptr<NamedRe
         const CaseItemReference* const case_item_reference = dynamic_cast<const CaseItemReference*>(named_reference.get());
         ASSERT(case_item_reference == nullptr || symbol.IsA(SymbolType::Variable));
 
-        note_event = std::make_unique<Paradata::NoteEvent>(called_from_interface ? Paradata::NoteEvent::Source::Interface : Paradata::NoteEvent::Source::EditNote,
-                                                           m_pIntDriver->m_paradataDriver->CreateObject(symbol),
-                                                           ( case_item_reference != nullptr ) ? m_pIntDriver->m_paradataDriver->CreateFieldInfo(assert_cast<const VART*>(&symbol), *case_item_reference) : nullptr,
-                                                           *operator_id);
+        note_event = std::make_unique<Paradata::NoteEvent>(
+            called_from_interface ? Paradata::NoteEvent::Source::Interface : Paradata::NoteEvent::Source::EditNote,
+            m_pIntDriver->GetParadataDriver().CreateObject(symbol),
+            ( case_item_reference != nullptr ) ? m_pIntDriver->GetParadataDriver().CreateFieldInfo(assert_cast<const VART*>(&symbol), *case_item_reference) : nullptr,
+            *operator_id
+        );
     }
 
     NoteEditDlg note_edit_dlg(std::move(title), escaped_original_note_content);
@@ -458,7 +464,7 @@ std::tuple<SharableString, bool> CEngineDriver::EditNote(std::shared_ptr<NamedRe
             {
                 const bool record_values = m_pPifFile->GetApplication()->GetApplicationProperties().GetParadataProperties().GetRecordValues();
                 note_event->SetPostEditValues(record_values ? modified_note_content : SharableString());
-                m_pIntDriver->m_paradataDriver->RegisterAndLogEvent(std::move(note_event));
+                m_pIntDriver->GetParadataDriver().RegisterAndLogEvent(std::move(note_event));
             }
 
 #ifndef WIN_DESKTOP
@@ -550,8 +556,8 @@ std::tuple<SharableString, bool> CEngineDriver::EditNote_pre77(std::shared_ptr<N
 
         note_event = std::make_unique<Paradata::NoteEvent>(
             called_from_interface ? Paradata::NoteEvent::Source::Interface : Paradata::NoteEvent::Source::EditNote,
-            m_pIntDriver->m_paradataDriver->CreateObject(NPT_Ref(field_symbol)),
-            ( case_item_reference != nullptr ) ? m_pIntDriver->m_paradataDriver->CreateFieldInfo(VPT(field_symbol), *case_item_reference) : nullptr,
+            m_pIntDriver->GetParadataDriver().CreateObject(NPT_Ref(field_symbol)),
+            ( case_item_reference != nullptr ) ? m_pIntDriver->GetParadataDriver().CreateFieldInfo(VPT(field_symbol), *case_item_reference) : nullptr,
             *operator_id
         );
     }
@@ -573,7 +579,7 @@ std::tuple<SharableString, bool> CEngineDriver::EditNote_pre77(std::shared_ptr<N
         {
             const bool record_values = m_pPifFile->GetApplication()->GetApplicationProperties().GetParadataProperties().GetRecordValues();
             note_event->SetPostEditValues(record_values ? modified_note_content : SharableString());
-            m_pIntDriver->m_paradataDriver->RegisterAndLogEvent(std::move(note_event));
+            m_pIntDriver->GetParadataDriver().RegisterAndLogEvent(std::move(note_event));
         }
 
         return std::make_tuple(std::move(modified_note_content), true);

@@ -92,7 +92,7 @@ void CBatchDriver::RunDriver()
     size_t cases_until_progress_update = process_update_frequency;
     size_t last_percent_read = SIZE_MAX;
 
-    m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStart);
+    m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::SessionStart);
 
     DICX* pDicX = DIX(0);
 
@@ -152,7 +152,7 @@ void CBatchDriver::RunDriver()
 
             while( continue_processing && pDicX->StepCaseIterator() )
             {
-                m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStart);
+                m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::CaseStart);
 
                 bool bWriteCase = false;
 
@@ -220,7 +220,7 @@ void CBatchDriver::RunDriver()
                     process_summary_reporter->SetKey(pDicX->GetCase().GetKey());
                 }
 
-                m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStop);
+                m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::CaseStop);
             }
 
             if( m_pIntDriver->m_bStopProc )
@@ -239,7 +239,7 @@ void CBatchDriver::RunDriver()
         issaerror(MessageType::Error, 10105, exception.what());
     }
 
-    m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStop);
+    m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::SessionStop);
 }
 
 

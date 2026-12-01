@@ -1335,7 +1335,7 @@ double CIntDriver::exselcase(int iExpr)
         select_dlg->SetHeader(std::move(column_headings));
 
 
-        SelectDlgHelper select_dlg_helper(*m_paradataDriver, *select_dlg, Paradata::OperatorSelectionEvent::Source::SelCase);
+        SelectDlgHelper select_dlg_helper(GetParadataDriver(), *select_dlg, Paradata::OperatorSelectionEvent::Source::SelCase);
 
         if( mark_type == SelcaseMarkType::None )
         {

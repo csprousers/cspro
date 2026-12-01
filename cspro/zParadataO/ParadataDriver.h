@@ -16,7 +16,7 @@ namespace Paradata { class Event; class MessageEvent; class ParadataDriver; }
 class Paradata::ParadataDriver
 {
 public:
-    virtual ~ParadataDriver() { }
+    virtual ~ParadataDriver() noexcept = default;
 
     virtual bool GetRecordIteratorLoadCases() const = 0;
 

@@ -320,8 +320,10 @@ Engine::Value LogicInterpreter::ex_logtext(const int program_index)
     int message_number;
     SharableString message_text = EvaluateUserMessage(program_index, FunctionCode::FNLOGTEXT_CODE, &message_number);
 
-    GetParadataDriver_INTERPRETER_DLL_TODO().RegisterAndLogEvent(
-        GetParadataDriver_INTERPRETER_DLL_TODO().CreateMessageEvent(
+    InterpreterParadataDriver& paradata_driver = GetParadataDriver();
+
+    paradata_driver.RegisterAndLogEvent(
+        paradata_driver.CreateMessageEvent(
             FunctionCode::FNLOGTEXT_CODE, message_number, std::move(message_text)
         )
     );
@@ -491,7 +493,7 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
 
         if( Paradata::Logger::IsOpen() )
         {
-            message_event = GetParadataDriver_INTERPRETER_DLL_TODO().CreateMessageEvent(
+            message_event = GetParadataDriver().CreateMessageEvent(
                 message_node.function_code, runtime_message.message_number, runtime_message.message_text
             );
 
@@ -516,7 +518,7 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
             if( engine_app_type == EngineAppType::Entry )
                 message_event->SetPostDisplayReturnValue(selected_button_number);
 
-            GetParadataDriver_INTERPRETER_DLL_TODO().RegisterAndLogEvent(std::move(message_event));
+            GetParadataDriver().RegisterAndLogEvent(std::move(message_event));
         }
 
         if( operator_selection_event != nullptr )
@@ -527,7 +529,7 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
                 true // set_display_duration
             );
 
-            GetParadataDriver_INTERPRETER_DLL_TODO().RegisterAndLogEvent(std::move(operator_selection_event));
+            GetParadataDriver().RegisterAndLogEvent(std::move(operator_selection_event));
         }
 
         // if not in a select statement, we are done, with the return value meaning success

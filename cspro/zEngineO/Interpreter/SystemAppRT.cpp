@@ -115,7 +115,7 @@ Engine::Value LogicInterpreter::ex_SystemApp_exec(const int program_index)
     if( external_application_event != nullptr )
     {
         external_application_event->SetPostExecutionValues(success, true);
-        GetParadataDriver_INTERPRETER_DLL_TODO().RegisterAndLogEvent(std::move(external_application_event));
+        GetParadataDriver().RegisterAndLogEvent(std::move(external_application_event));
     }
 
     return Engine::Value::Bool(success);

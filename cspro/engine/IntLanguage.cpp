@@ -101,12 +101,15 @@ bool CIntDriver::SetLanguage(const std::string_view language_name_sv, SetLanguag
         const std::string& system_messages_language_name = m_engineData->GetSystemMessageManager().GetMessageFile().GetCurrentLanguageName();
         const std::string& application_messages_language_name = m_engineData->GetUserMessageManager().GetMessageFile().GetCurrentLanguageName();
 
-        m_paradataDriver->RegisterAndLogEvent(std::make_unique<Paradata::LanguageChangeEvent>(
+        EngineParadataDriver& paradata_driver = GetParadataDriver();
+
+        paradata_driver.RegisterAndLogEvent(std::make_unique<Paradata::LanguageChangeEvent>(
             static_cast<Paradata::LanguageChangeEvent::Source>(language_source), std::string(language_name_sv),
-            m_paradataDriver->CreateObject(Paradata::NamedObject::Type::Language, capi_language_name),
-            m_paradataDriver->CreateObject(Paradata::NamedObject::Type::Language, dictionary_language_name),
-            m_paradataDriver->CreateObject(Paradata::NamedObject::Type::Language, system_messages_language_name),
-            m_paradataDriver->CreateObject(Paradata::NamedObject::Type::Language, application_messages_language_name)));
+            paradata_driver.CreateObject(Paradata::NamedObject::Type::Language, capi_language_name),
+            paradata_driver.CreateObject(Paradata::NamedObject::Type::Language, dictionary_language_name),
+            paradata_driver.CreateObject(Paradata::NamedObject::Type::Language, system_messages_language_name),
+            paradata_driver.CreateObject(Paradata::NamedObject::Type::Language, application_messages_language_name))
+        );
     }
 
     return language_exists;

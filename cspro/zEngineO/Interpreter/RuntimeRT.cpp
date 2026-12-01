@@ -28,6 +28,10 @@ void LogicInterpreter::StartRuntime()
     // the system and user message managers should also be non-null
     ASSERT(m_engineData->system_message_manager != nullptr && m_engineData->user_message_manager != nullptr);
 
+    // create the paradata driver
+    m_paradataDriver = CreateParadataDriver();
+    ASSERT(m_paradataDriver != nullptr);
+
     // set the logic version
     if( m_engineData->application != nullptr )
         m_usingLogicSettingsV0 = ( m_engineData->application->GetLogicSettings().GetVersion() == LogicSettings::Version::V0 );

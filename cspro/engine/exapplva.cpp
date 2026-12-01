@@ -1708,7 +1708,7 @@ Engine::Value CIntDriver::ModifyVARTValue(const int variable_compilation, const 
     }
 
     if( paradata_field_info != nullptr )
-        *paradata_field_info = m_paradataDriver->CreateFieldInfo(pVarT, dIndex);
+        *paradata_field_info = GetParadataDriver().CreateFieldInfo(pVarT, dIndex);
 
     return value;
 }

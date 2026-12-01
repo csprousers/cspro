@@ -1733,7 +1733,11 @@ C3DObject* CsDriver::DriverBrain()
             pDeFld = GetCurDeFld();
 
             if( pDeFld != nullptr )
-                to_field_entry_instance = std::make_shared<Paradata::FieldEntryInstance>(m_pIntDriver->m_paradataDriver->CreateFieldInfo(pDeFld));
+            {
+                to_field_entry_instance = std::make_unique<Paradata::FieldEntryInstance>(
+                    m_pIntDriver->GetParadataDriver().CreateFieldInfo(pDeFld)
+                );
+            }
         }
 
         auto field_movement_instance = std::make_shared<Paradata::FieldMovementInstance>(from_field_entry_instance, initial_field_movement_type,
@@ -1750,8 +1754,12 @@ C3DObject* CsDriver::DriverBrain()
             CaptureType requested_capture_type = pVarT->GetCaptureInfo().GetCaptureType();
             CaptureType actual_capture_type = pVarT->GetEvaluatedCaptureInfo().GetCaptureType();
 
-            m_currentFieldEntryEvent = std::make_shared<Paradata::FieldEntryEvent>(field_movement_instance, m_pIntDriver->m_paradataDriver->CreateFieldValidationInfo(pVarT),
-                                                                                   static_cast<int>(requested_capture_type), static_cast<int>(actual_capture_type));
+            m_currentFieldEntryEvent = std::make_unique<Paradata::FieldEntryEvent>(
+                field_movement_instance,
+                m_pIntDriver->GetParadataDriver().CreateFieldValidationInfo(pVarT),
+                static_cast<int>(requested_capture_type),
+                static_cast<int>(actual_capture_type)
+            );
         }
     }
 
@@ -4841,8 +4849,9 @@ bool CsDriver::LevelEpilogue( int iLevel, bool bRequestPosted ) {
 
             else // auto add
             {
-                m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStop);
-                m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStart);
+                EngineParadataDriver& paradata_driver = m_pIntDriver->GetParadataDriver();
+                paradata_driver.LogEngineEvent(ParadataEngineEvent::CaseStop);
+                paradata_driver.LogEngineEvent(ParadataEngineEvent::CaseStart);
             }
         }
 
@@ -5621,10 +5630,11 @@ bool CsDriver::AcceptFieldValue( CFlowAtom* pAtom ) {    // victor May 21, 01
 
         if( Paradata::Logger::IsOpen() )
         {
+            EngineParadataDriver& paradata_driver = m_pIntDriver->GetParadataDriver();
             std::unique_ptr<Paradata::FieldValueInfo> field_value_info;
 
             if( m_pEngineDriver->GetPifFile()->GetApplication()->GetApplicationProperties().GetParadataProperties().GetRecordValues() )
-                field_value_info = m_pIntDriver->m_paradataDriver->CreateFieldValueInfo(pVarT, theIndex);
+                field_value_info = paradata_driver.CreateFieldValueInfo(pVarT, theIndex);
 
             std::shared_ptr<Paradata::FieldEntryInstance> field_entry_instance;
 
@@ -5640,10 +5650,12 @@ bool CsDriver::AcceptFieldValue( CFlowAtom* pAtom ) {    // victor May 21, 01
             CFlowItem* pFlowItem = (CFlowItem*)pAtom;
             const CNDIndexes& theOneBasedIndex = pFlowItem->GetIndex();
 
-            field_validation_event = std::make_unique<Paradata::FieldValidationEvent>(m_pIntDriver->m_paradataDriver->CreateFieldInfo(pVarT, theOneBasedIndex),
-                                                                                      m_pIntDriver->m_paradataDriver->CreateFieldValidationInfo(pVarT),
-                                                                                      std::move(field_value_info),
-                                                                                      std::move(field_entry_instance));
+            field_validation_event = std::make_unique<Paradata::FieldValidationEvent>(
+                paradata_driver.CreateFieldInfo(pVarT, theOneBasedIndex),
+                paradata_driver.CreateFieldValidationInfo(pVarT),
+                std::move(field_value_info),
+                std::move(field_entry_instance)
+            );
         }
 
 

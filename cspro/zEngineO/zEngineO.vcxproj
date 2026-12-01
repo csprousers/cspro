@@ -112,6 +112,7 @@
     <ClCompile Include="Interpreter\HashMapRT.cpp" />
     <ClCompile Include="Interpreter\ImageRT.cpp" />
     <ClCompile Include="Interpreter\InstructionsRT.cpp" />
+    <ClCompile Include="Interpreter\InterpreterParadataDriver.cpp" />
     <ClCompile Include="Interpreter\ItemRT.cpp" />
     <ClCompile Include="Interpreter\JavaScriptRT.cpp" />
     <ClCompile Include="Interpreter\JsonRT.cpp" />
@@ -229,6 +230,7 @@
     <ClInclude Include="Imputation.h" />
     <ClInclude Include="Interpreter\IncludesRT.h" />
     <ClInclude Include="Interpreter\InterpreterLoopStack.h" />
+    <ClInclude Include="Interpreter\InterpreterParadataDriver.h" />
     <ClInclude Include="Interpreter\LogicInterpreter.h" />
     <ClInclude Include="Interpreter\LogicStackSaver.h" />
     <ClInclude Include="Interpreter\ProgramControlException.h" />

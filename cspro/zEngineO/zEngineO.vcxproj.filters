@@ -311,6 +311,9 @@
     <ClCompile Include="Interpreter\InstructionsRT.cpp">
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>
+    <ClCompile Include="Interpreter\InterpreterParadataDriver.cpp">
+      <Filter>Source Files\Interpreter</Filter>
+    </ClCompile>
     <ClCompile Include="Interpreter\ItemRT.cpp">
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>
@@ -650,6 +653,9 @@
       <Filter>Header Files\Interpreter</Filter>
     </ClInclude>
     <ClInclude Include="Interpreter\InterpreterLoopStack.h">
+      <Filter>Header Files\Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="Interpreter\InterpreterParadataDriver.h">
       <Filter>Header Files\Interpreter</Filter>
     </ClInclude>
     <ClInclude Include="Interpreter\LogicInterpreter.h">

@@ -816,7 +816,12 @@ Engine::Value LogicInterpreter::ex_ValueSet_show(const int program_index)
             });
     }
 
-    SelectDlgHelper select_dlg_helper(GetEngineParadataDriver_INTERPRETER_DLL_TODO(), select_dlg, Paradata::OperatorSelectionEvent::Source::ValueSetShow);
+    SelectDlgHelper select_dlg_helper(
+        GetParadataDriver(),
+        select_dlg,
+        Paradata::OperatorSelectionEvent::Source::ValueSetShow
+    );
+
     const size_t selected_row_base_one = select_dlg_helper.GetSingleSelection();
 
     if( value_set.IsNumeric() && selected_row_base_one > 0 )

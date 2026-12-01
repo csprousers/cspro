@@ -1,14 +1,13 @@
-﻿#pragma once
+#pragma once
 
 #include <engine/DeFld.h>
-#include <zParadataO/NamedObject.h>
-#include <zParadataO/ParadataDriver.h>
+#include <zEngineO/Interpreter/InterpreterParadataDriver.h>
 
 class CDataDict;
-class CEngineArea;
 class CIntDriver;
 class ItemIndex;
-namespace Paradata { class Event; class FieldInfo; class FieldValueInfo; class FieldValidationInfo; }
+namespace Paradata { class Event; class FieldInfo; class FieldValueInfo;
+                     class FieldValidationInfo; class NamedObject; }
 
 
 enum class ParadataEngineEvent
@@ -22,14 +21,10 @@ enum class ParadataEngineEvent
 };
 
 
-class EngineParadataDriver : public Paradata::ParadataDriver
+class EngineParadataDriver : public InterpreterParadataDriver // INTERPRETER_DLL_TODO move all to InterpreterParadataDriver
 {
 public:
     EngineParadataDriver(CIntDriver& interpreter);
-
-    void ClearCachedObjects();
-
-    bool GetRecordIteratorLoadCases() const override;
 
     std::shared_ptr<Paradata::NamedObject> CreateObject(const Symbol& symbol);
     std::shared_ptr<Paradata::NamedObject> CreateObject(Paradata::NamedObject::Type type, std::string_view name_sv) override;
@@ -41,9 +36,6 @@ public:
 
     std::unique_ptr<Paradata::FieldValueInfo> CreateFieldValueInfo(const VART* pVarT, const CNDIndexes& theIndex);
     std::unique_ptr<Paradata::FieldValidationInfo> CreateFieldValidationInfo(const VART* pVarT);
-
-    std::unique_ptr<Paradata::MessageEvent> CreateMessageEvent(std::variant<MessageType, FunctionCode> message_type_or_function_code,
-                                                               int message_number, SharableString message_text) override;
 
     void RegisterAndLogEvent(std::shared_ptr<Paradata::Event> event, const void* instance_object = nullptr) override;
 
@@ -57,13 +49,9 @@ private:
     const Logic::SymbolTable& GetSymbolTable() const;
 
     std::unique_ptr<Paradata::NamedObject> CreateObjectWorker(const Symbol& symbol);
-    std::shared_ptr<Paradata::NamedObject> GetPrimaryFlowObject();
+    std::shared_ptr<Paradata::NamedObject> GetPrimaryFlowObject() override;
 
 private:
     CIntDriver* const m_pIntDriver;
-    CEngineArea* const m_pEngineArea;
     CEngineDriver* const m_pEngineDriver;
-
-    std::vector<std::shared_ptr<Paradata::NamedObject>> m_cachedSymbolObjects;
-    std::vector<std::shared_ptr<Paradata::NamedObject>> m_cachedNonSymbolObjects;
 };

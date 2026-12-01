@@ -501,7 +501,7 @@ void CIntDriver::ExecuteCallbackUserFunction(const int field_symbol_index, UserF
 
         auto operator_selection_event = std::make_unique<Paradata::OperatorSelectionEvent>(source);
         operator_selection_event->SetPostSelectionValues(std::nullopt, user_function.GetName(), false);
-        m_paradataDriver->RegisterAndLogEvent(std::move(operator_selection_event));
+        GetParadataDriver().RegisterAndLogEvent(std::move(operator_selection_event));
     }
 
     CallUserFunction(user_function, argument_evaluator);

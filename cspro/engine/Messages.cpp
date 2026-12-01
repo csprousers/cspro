@@ -80,10 +80,10 @@ namespace
 
                 // create the paradata event if necessary
                 std::unique_ptr<Paradata::MessageEvent> message_event;
-                std::unique_ptr<EngineParadataDriver>& paradata_driver = m_pEngineDriver->m_pIntDriver->m_paradataDriver;
+                EngineParadataDriver& paradata_driver = m_pEngineDriver->m_pIntDriver->GetParadataDriver();
 
                 if( Paradata::Logger::IsOpen() )
-                    message_event = paradata_driver->CreateMessageEvent(message_type, message_number, message_text);
+                    message_event = paradata_driver.CreateMessageEvent(message_type, message_number, message_text);
 
                 // display the message
                 m_pEngineDriver->m_engineData->GetSystemMessageManager().IncrementMessageCount(message_number);
@@ -99,7 +99,7 @@ namespace
                     if( Issamod == ModuleType::Entry )
                         message_event->SetPostDisplayReturnValue(selected_button_number);
 
-                    paradata_driver->RegisterAndLogEvent(std::move(message_event));
+                    paradata_driver.RegisterAndLogEvent(std::move(message_event));
                 }
             }
 

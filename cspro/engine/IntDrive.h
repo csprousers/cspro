@@ -42,6 +42,7 @@ class CMsgOptions;
 class CsDriver;
 class CSubTable;
 class DictValue;
+class EngineParadataDriver;
 enum class FieldStatus : int;
 class ImputationDriver;
 class ItemIndex;
@@ -123,7 +124,6 @@ public:
     CEngineArea* m_pEngineArea;
     CSettings* m_pEngineSettings;
 
-    std::unique_ptr<EngineParadataDriver> m_paradataDriver; // non-null
     std::unique_ptr<Pre77Report::ReportManager> m_pre77reportManager;
 
 private:
@@ -145,6 +145,12 @@ protected:
 
 private:
     void AddIntDriverInstructions();
+
+public:
+    EngineParadataDriver& GetParadataDriver();
+
+private:
+    std::unique_ptr<InterpreterParadataDriver> CreateParadataDriver() override;
 
 public:
     // --- execution flags
@@ -800,7 +806,6 @@ private:
     Engine::Value RunSoonToBeRemovedFeature(std::string_view feature_sv, int program_index, void* tag) override;
     int Get_m_iExSymbol_INTERPRETER_DLL_TODO() override { return m_iExSymbol; }
     bool IsExecutionInterrupted() const noexcept override;
-    EngineParadataDriver& GetEngineParadataDriver_INTERPRETER_DLL_TODO() override;
     Engine::Value ExExecPFF_INTERPRETER_DLL_TODO(LogicPff& logic_pff) override;
     FrequencyDriver* GetFrequencyDriver_INTERPRETER_DLL_TODO() override;
     void AssignValueToVART_INTERPRETER_DLL_TODO(int variable_compilation, double value) override;
@@ -815,8 +820,6 @@ private:
                                                const std::vector<SymbolType>* allowable_symbol_types) const override;
     bool GetRequestIssued_INTERPRETER_DLL_TODO() const override { return GetRequestIssued(); }
     void Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) override;
-    Paradata::ParadataDriver& GetParadataDriver_INTERPRETER_DLL_TODO() override;
-    void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() override;
     const CSettings* GetSettings_INTERPRETER_DLL_TODO() const override { return m_pEngineSettings; }
     int HandleErrorMessage(MessageType message_type, const RuntimeMessage& runtime_message) override;
     bool InAdvance_INTERPRETER_DLL_TODO() const override;

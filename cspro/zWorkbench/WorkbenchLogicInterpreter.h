@@ -41,7 +41,6 @@ private:
     EvaluatedEngineItemSubscript EvaluateEngineItemSubscript(const EngineItem& engine_item, const Nodes::ItemSubscript& item_subscript_node) override;
     bool IsDataAccessible(const Symbol& symbol, bool issue_error_if_inaccessible) override;
     int SelectDlgHelper_pre77(int iFunCode, const CString& csHeading, const std::vector<std::vector<CString>*>* paData, const std::vector<CString>* paColumnTitles, std::vector<bool>* pbaSelections, const std::vector<PortableColor>* row_text_colors) override;
-    EngineParadataDriver& GetEngineParadataDriver_INTERPRETER_DLL_TODO() override;
     Engine::Value CallUserFunction(UserFunction& user_function, UserFunctionArgumentEvaluator& argument_evaluator) override;
     void ExecuteCallbackUserFunction(int field_symbol_index, UserFunctionArgumentEvaluator& argument_evaluator) override;
     std::unique_ptr<UserFunctionArgumentEvaluator> EvaluateArgumentsForCallbackUserFunction(int program_index, FunctionCode function_code) override;
@@ -60,8 +59,6 @@ private:
     int SymbolTableSearch_INTERPRETER_DLL_TODO(std::string_view full_symbol_name_sv, SymbolType preferred_symbol_type, const std::vector<SymbolType>* allowable_symbol_types) const override;
     bool GetRequestIssued_INTERPRETER_DLL_TODO() const override;
     void Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) override;
-    Paradata::ParadataDriver& GetParadataDriver_INTERPRETER_DLL_TODO() override;
-    void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() override;
     bool InAdvance_INTERPRETER_DLL_TODO() const override;
     bool Get_m_bStopExec_INTERPRETER_DLL_TODO() const override;
     void SetStopCode_INTERPRETER_DLL_TODO() const override;

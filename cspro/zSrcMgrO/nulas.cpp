@@ -6,7 +6,6 @@
 #include <engine/FrequencyDriver.h>
 #include <engine/ImputationDriver.h>
 #include <engine/InterpreterAccessor.h>
-#include <engine/ParadataDriver.h>
 #include <engine/SelcaseManager.h>
 #include <zEngineO/LoopStack.h>
 #include <zEngineO/UserFunctionArgumentEvaluator.h>
@@ -26,6 +25,8 @@ CIntDriver::CIntDriver(CEngineDriver& engine_driver)
 CIntDriver::~CIntDriver() { ASSERT(false); }
 
 void CIntDriver::OnStartRuntime() { throw ProgrammingErrorException(); }
+EngineParadataDriver& CIntDriver::GetParadataDriver() { throw ProgrammingErrorException(); }
+std::unique_ptr<InterpreterParadataDriver> CIntDriver::CreateParadataDriver() { throw ProgrammingErrorException(); }
 Engine::Value CIntDriver::evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) { return ReturnProgrammingError(0); }
 double CIntDriver::evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) { return ReturnProgrammingError(0); }
 bool CIntDriver::IsExecutionInterrupted() const noexcept { return ReturnProgrammingError(false); }
@@ -39,7 +40,6 @@ EvaluatedEngineItemSubscript CIntDriver::EvaluateEngineItemSubscript(const Engin
 int CIntDriver::SelectDlgHelper_pre77(int iFunCode, const CString& csHeading, const std::vector<std::vector<CString>*>* paData,
                                       const std::vector<CString>* paColumnTitles, std::vector<bool>* pbaSelections,
                                       const std::vector<PortableColor>* row_text_colors) { return ReturnProgrammingError(0); }
-EngineParadataDriver& CIntDriver::GetEngineParadataDriver_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
 Engine::Value CIntDriver::ExecuteInstructions(int program_index) { return ReturnProgrammingError(0); }
 Engine::Value CIntDriver::CallUserFunction(UserFunction& user_function, UserFunctionArgumentEvaluator& argument_evaluator) { throw ProgrammingErrorException(); }
 void CIntDriver::ExecuteCallbackUserFunction(int field_symbol_index, UserFunctionArgumentEvaluator& argument_evaluator) { ASSERT(false); }
@@ -59,8 +59,6 @@ Engine::Value CIntDriver::ModifyVARTValue_INTERPRETER_DLL_TODO(int variable_comp
 int CIntDriver::SymbolTableSearch_INTERPRETER_DLL_TODO(std::string_view full_symbol_name_sv, SymbolType preferred_symbol_type,
                                                        const std::vector<SymbolType>* allowable_symbol_types) const { throw ProgrammingErrorException(); }
 void CIntDriver::Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) { throw ProgrammingErrorException(); }
-Paradata::ParadataDriver& CIntDriver::GetParadataDriver_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
-void CIntDriver::ClearParadataCachedObjects_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
 bool CIntDriver::InAdvance_INTERPRETER_DLL_TODO() const { throw ProgrammingErrorException(); }
 void CIntDriver::SetStopCode_INTERPRETER_DLL_TODO() const { }
 std::unique_ptr<EngineDictionaryModifier> CIntDriver::CreateEngineDictionaryModifier_INTERPRETER_DLL_TODO(Symbol& symbol) { throw ProgrammingErrorException(); }

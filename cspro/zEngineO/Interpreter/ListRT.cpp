@@ -351,7 +351,7 @@ Engine::Value LogicInterpreter::ex_List_show(const int program_index)
     }
 
     SelectDlgHelper select_dlg_helper(
-        GetEngineParadataDriver_INTERPRETER_DLL_TODO(),
+        GetParadataDriver(),
         select_dlg,
         Paradata::OperatorSelectionEvent::Source::ListShow
     );

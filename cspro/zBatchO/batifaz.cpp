@@ -1,4 +1,4 @@
-﻿//---------------------------------------------------------------------------
+//---------------------------------------------------------------------------
 //
 //  BatIFaz: Interfaz for Batch Applications
 //
@@ -8,7 +8,6 @@
 #include <engine/BatIFaz.h>
 #include <engine/Ctab.h>
 #include <engine/IntDrive.h>
-#include <engine/ParadataDriver.h>
 #include <zEngineO/FileApplicationLoader.h>
 #include <zToolsO/WinSettings.h>
 #include <zBridgeO/PifDlg.h>

@@ -1461,7 +1461,7 @@ double CIntDriver::exshow(int iExpr)
 
     m_aShowLines.clear();
 
-    SelectDlgHelper select_dlg_helper(*m_paradataDriver, select_dlg, Paradata::OperatorSelectionEvent::Source::Show);
+    SelectDlgHelper select_dlg_helper(GetParadataDriver(), select_dlg, Paradata::OperatorSelectionEvent::Source::Show);
     return static_cast<double>(select_dlg_helper.GetSingleSelection());
 }
 
@@ -1766,7 +1766,7 @@ double CIntDriver::exshowarray(int iExpr)
         select_dlg.AddRow(std::move(row_data));
     }
 
-    SelectDlgHelper select_dlg_helper(*m_paradataDriver, select_dlg, Paradata::OperatorSelectionEvent::Source::ShowArray);
+    SelectDlgHelper select_dlg_helper(GetParadataDriver(), select_dlg, Paradata::OperatorSelectionEvent::Source::ShowArray);
     return static_cast<double>(select_dlg_helper.GetSingleSelection());
 }
 
@@ -2902,7 +2902,7 @@ int CIntDriver::SelectDlgHelper_pre77(int iFunCode, const CString& csHeading, co
         SharableString selected_text = ( iRet == 0 ) ? SharableString() :
                                                        UTF8_TODO::GetUtf8(paData->at(iRet - 1)->at(0));
         operator_selection_event->SetPostSelectionValues(iRet, std::move(selected_text), true);
-        m_paradataDriver->RegisterAndLogEvent(operator_selection_event);
+        GetParadataDriver().RegisterAndLogEvent(operator_selection_event);
     }
 
     return iRet;

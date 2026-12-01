@@ -1,6 +1,6 @@
 #pragma once
 
-#include <engine/ParadataDriver.h>
+#include <zParadataO/ParadataDriver.h>
 #include <zUtilF/SelectDlg.h>
 #include <zParadataO/Logger.h>
 
@@ -8,7 +8,7 @@
 class SelectDlgHelper
 {
 public:
-    SelectDlgHelper(EngineParadataDriver& paradata_driver, SelectDlg& select_dlg,
+    SelectDlgHelper(Paradata::ParadataDriver& paradata_driver, SelectDlg& select_dlg,
                     Paradata::OperatorSelectionEvent::Source operator_selection_event_source);
 
     size_t GetSingleSelection();
@@ -19,7 +19,7 @@ private:
     void FinalizeParadataEvent();
 
 private:
-    EngineParadataDriver& m_paradataDriver;
+    Paradata::ParadataDriver& m_paradataDriver;
     SelectDlg& m_selectDlg;
     std::unique_ptr<Paradata::OperatorSelectionEvent> m_operatorSelectionEvent;
 };
@@ -30,8 +30,8 @@ private:
 // inline implementations
 // --------------------------------------------------------------------------
 
-inline SelectDlgHelper::SelectDlgHelper(EngineParadataDriver& paradata_driver, SelectDlg& select_dlg,
-                                        Paradata::OperatorSelectionEvent::Source operator_selection_event_source)
+inline SelectDlgHelper::SelectDlgHelper(Paradata::ParadataDriver& paradata_driver, SelectDlg& select_dlg,
+                                        const Paradata::OperatorSelectionEvent::Source operator_selection_event_source)
     :   m_paradataDriver(paradata_driver),
         m_selectDlg(select_dlg)
 {

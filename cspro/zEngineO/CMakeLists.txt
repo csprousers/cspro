@@ -121,6 +121,7 @@ add_library(${PROJECT_NAME}
     Interpreter/HashMapRT.cpp
     Interpreter/ImageRT.cpp
     Interpreter/InstructionsRT.cpp
+    Interpreter/InterpreterParadataDriver.cpp
     Interpreter/ItemRT.cpp
     Interpreter/FileRT.cpp
     Interpreter/JavaScriptRT.cpp
