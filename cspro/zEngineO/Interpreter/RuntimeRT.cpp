@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "IncludesRT.h"
 #include <zUtilO/Randomizer.h>
+#include <zHtml/UseHtmlDialogs.h>
 #include <zListingO/WriteFile.h>
 
 
@@ -32,9 +33,15 @@ void LogicInterpreter::StartRuntime()
     m_paradataDriver = CreateParadataDriver();
     ASSERT(m_paradataDriver != nullptr);
 
-    // set the logic version
+    // set some properties from the application...
     if( m_engineData->application != nullptr )
+    {
+        // set the logic version
         m_usingLogicSettingsV0 = ( m_engineData->application->GetLogicSettings().GetVersion() == LogicSettings::Version::V0 );
+
+        // set the HTML dialogs property
+        SetUseHtmlDialogs(m_engineData->application->GetApplicationProperties().UseHtmlDialogs);
+    }
 
     // INTERPRETER_DLL_TODO initialize any variables used by CIntDriver
     OnStartRuntime();
