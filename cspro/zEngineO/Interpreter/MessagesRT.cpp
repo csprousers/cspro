@@ -198,8 +198,8 @@ SharableString LogicInterpreter::EvaluateUserMessage(const int message_node_inde
                                                      int* const out_message_number/* = nullptr*/)
 {
     const auto& message_node = GetNode<Nodes::Message>(message_node_index);
-    MessageManager& user_message_manager = GetUserMessageManager_INTERPRETER_DLL_TODO();
-    MessageEvaluator& user_message_evaluator = GetUserMessageEvaluator_INTERPRETER_DLL_TODO();
+    MessageManager& user_message_manager = m_engineData->GetUserMessageManager();
+    MessageEvaluator& user_message_evaluator = m_engineData->GetUserMessageEvaluator();
 
     // get the message number
     int message_number;
@@ -410,7 +410,7 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
            message_node.function_code == FunctionCode::FNERRMSG_CODE ||
            message_node.function_code == FunctionCode::FNWARNING_CODE);
 
-    MessageManager& user_message_manager = GetUserMessageManager_INTERPRETER_DLL_TODO();
+    MessageManager& user_message_manager = m_engineData->GetUserMessageManager();
 
     // evaluate the message
     RuntimeMessage runtime_message;

@@ -548,10 +548,6 @@ protected:
     const LogicSettings& GetLogicSettings() const override;
     void FormatMessageAndProcessParserMessage(Logic::ParserMessage& parser_message, va_list parg) override;
 
-    // overrides of LogicCompiler methods
-    MessageManager& GetUserMessageManager() override;
-    MessageEvaluator& GetUserMessageEvaluator() override;
-
     // BaseCompiler overrides
 protected:
     void MarkSymbolAsUsed(Symbol& symbol) override;

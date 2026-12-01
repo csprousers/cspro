@@ -257,9 +257,9 @@ void CEngineDriver::StopLister()
 
     const std::vector<std::vector<MessageSummary>> message_summary_sets =
     {
-        m_systemMessageManager->GenerateMessageSummaries(MessageSummary::Type::System, denominator_calculator),
-        m_userMessageManager->GenerateMessageSummaries(MessageSummary::Type::UserNumbered, denominator_calculator),
-        m_userMessageManager->GenerateMessageSummaries(MessageSummary::Type::UserUnnumbered, denominator_calculator)
+        m_engineData->GetSystemMessageManager().GenerateMessageSummaries(MessageSummary::Type::System, denominator_calculator),
+        m_engineData->GetUserMessageManager().GenerateMessageSummaries(MessageSummary::Type::UserNumbered, denominator_calculator),
+        m_engineData->GetUserMessageManager().GenerateMessageSummaries(MessageSummary::Type::UserUnnumbered, denominator_calculator)
     };
 
     m_engineData->lister->Finalize(*m_pPifFile, message_summary_sets);

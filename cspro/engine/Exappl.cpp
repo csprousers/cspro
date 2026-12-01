@@ -115,11 +115,11 @@ void CEngineDriver::BuildMessageManagers()
     {
         try
         {
-            if( m_systemMessageManager == nullptr )
-                m_systemMessageManager = m_pApplication->GetApplicationLoader()->GetSystemMessages();
+            if( m_engineData->system_message_manager == nullptr )
+                m_engineData->system_message_manager = m_pApplication->GetApplicationLoader()->GetSystemMessages();
 
-            if( m_userMessageManager == nullptr )
-                m_userMessageManager = m_pApplication->GetApplicationLoader()->GetUserMessages();
+            if( m_engineData->user_message_manager == nullptr )
+                m_engineData->user_message_manager = m_pApplication->GetApplicationLoader()->GetUserMessages();
 
             UpdateMessageIssuers();
         }

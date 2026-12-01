@@ -21,9 +21,14 @@ void LogicInterpreter::StartRuntime()
     // once a listing file is open, the system message issuer must be non-null
     ASSERT(m_engineData->system_message_issuer != nullptr);
 
+    // the system and user message managers should also be non-null
+    ASSERT(m_engineData->system_message_manager != nullptr && m_engineData->user_message_manager != nullptr);
+
+    // set the logic version
     if( m_engineData->application != nullptr )
         m_usingLogicSettingsV0 = ( m_engineData->application->GetLogicSettings().GetVersion() == LogicSettings::Version::V0 );
 
+    // INTERPRETER_DLL_TODO initialize any variables used by CIntDriver
     OnStartRuntime();
 
     // run OnStart events

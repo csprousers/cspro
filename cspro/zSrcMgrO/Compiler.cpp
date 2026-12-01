@@ -1,4 +1,4 @@
-﻿#include "StdAfx.h"
+#include "StdAfx.h"
 #include "Compiler.h"
 #include "DesignerApplicationLoader.h"
 #include "SrcCode.h"
@@ -240,7 +240,7 @@ int CCompiler::GetLinkTables( CArray<CLinkTable*,CLinkTable*>& aLinkTables )
 
 CCompiler::Result CCompiler::AddUserMessageParserMessages()
 {
-    const MessageFile& user_message_file = m_CompIFaz.m_pEngineDriver->GetUserMessageManager().GetMessageFile();
+    const MessageFile& user_message_file = m_CompIFaz.m_engineData->GetUserMessageManager().GetMessageFile();
 
     Result result = Result::NoErrors;
 

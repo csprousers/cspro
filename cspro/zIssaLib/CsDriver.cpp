@@ -5738,7 +5738,9 @@ bool CsDriver::AcceptFieldValue( CFlowAtom* pAtom ) {    // victor May 21, 01
             {
                 // keyed fields
                 if( !pVarT->IsProtectedOrNoNeedVerif() )
-                    m_pEngineDriver->GetSystemMessageManager().IncrementMessageCount(MGF::OperatorEnteredInvalidValue);
+                {
+                    m_engineData->GetSystemMessageManager().IncrementMessageCount(MGF::OperatorEnteredInvalidValue);
+                }
 
                 // protected fields
                 else

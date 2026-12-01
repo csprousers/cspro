@@ -86,7 +86,7 @@ namespace
                     message_event = paradata_driver->CreateMessageEvent(message_type, message_number, message_text);
 
                 // display the message
-                m_pEngineDriver->GetSystemMessageManager().IncrementMessageCount(message_number);
+                m_pEngineDriver->m_engineData->GetSystemMessageManager().IncrementMessageCount(message_number);
 
                 const RuntimeMessage runtime_message { message_number, message_number, message_text };
 
@@ -180,10 +180,6 @@ void CEngineDriver::UpdateMessageIssuers(const bool set_on_system_message_define
 
     if( m_engineData->system_message_issuer == nullptr )
         m_engineData->system_message_issuer = std::make_unique<EngineSystemMessageIssuer>(this, m_compilerErrorLister.get());
-
-    // set up the user message evaluator
-    if( m_userMessageManager != nullptr )
-        m_userMessageEvaluator = std::make_unique<MessageEvaluator>(m_userMessageManager->GetSharedMessageFile());
 }
 
 

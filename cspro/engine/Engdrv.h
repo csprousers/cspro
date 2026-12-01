@@ -43,8 +43,6 @@ class CWnd;
 class ExecutionStackEntry;
 class InterpreterAccessor;
 namespace Listing { class ErrorLister; class WriteFile; }
-class LogicByteCode;
-class MessageManager;
 class Pre74_CaseLevel;
 class Pre74_CaseRecord;
 struct RuntimeMessage;
@@ -98,21 +96,8 @@ public:
     CString         m_TmpCtabTmp;
 
     // message managers
-private:
-    std::shared_ptr<MessageManager> m_systemMessageManager;
-
-    std::shared_ptr<MessageManager> m_userMessageManager;
-    std::unique_ptr<MessageEvaluator> m_userMessageEvaluator;
-
     void UpdateMessageIssuers(bool set_on_system_message_defined = false);
-
-public:
     void BuildMessageManagers();
-
-    MessageManager& GetSystemMessageManager()   { return *m_systemMessageManager; }
-
-    MessageManager& GetUserMessageManager()     { return *m_userMessageManager; }
-    MessageEvaluator& GetUserMessageEvaluator() { return *m_userMessageEvaluator; }
 
     virtual int HandleErrorMessage(MessageType message_type, const RuntimeMessage& runtime_message);
 

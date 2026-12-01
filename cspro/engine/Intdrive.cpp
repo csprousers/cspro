@@ -1376,18 +1376,6 @@ Listing::WriteFile* CIntDriver::GetWriteFile_INTERPRETER_DLL_TODO()
 }
 
 
-MessageEvaluator& CIntDriver::GetUserMessageEvaluator_INTERPRETER_DLL_TODO()
-{
-    return m_pEngineDriver->GetUserMessageEvaluator();
-}
-
-
-MessageManager& CIntDriver::GetUserMessageManager_INTERPRETER_DLL_TODO()
-{
-    return m_pEngineDriver->GetUserMessageManager();
-}
-
-
 void CIntDriver::SetStopCode_INTERPRETER_DLL_TODO() const
 {
     m_pEngineDriver->SetStopCode(1);

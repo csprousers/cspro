@@ -157,8 +157,6 @@ Paradata::ParadataDriver& WorkbenchLogicInterpreter::GetParadataDriver_INTERPRET
 void WorkbenchLogicInterpreter::ClearParadataCachedObjects_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("ClearParadataCachedObjects_INTERPRETER_DLL_TODO"); }
 const CSettings* WorkbenchLogicInterpreter::GetSettings_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("GetSettings_INTERPRETER_DLL_TODO"); }
 Listing::WriteFile* WorkbenchLogicInterpreter::GetWriteFile_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetWriteFile_INTERPRETER_DLL_TODO"); }
-MessageEvaluator& WorkbenchLogicInterpreter::GetUserMessageEvaluator_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetUserMessageEvaluator_INTERPRETER_DLL_TODO"); }
-MessageManager& WorkbenchLogicInterpreter::GetUserMessageManager_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetUserMessageManager_INTERPRETER_DLL_TODO"); }
 int WorkbenchLogicInterpreter::HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType message_type, const RuntimeMessage& runtime_message) { throw CreateUnimplementedException("HandleErrorMessage_INTERPRETER_DLL_TODO"); }
 bool WorkbenchLogicInterpreter::InAdvance_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("InAdvance_INTERPRETER_DLL_TODO"); }
 LoopStack& WorkbenchLogicInterpreter::GetLoopStack() { throw CreateUnimplementedException("GetLoopStack"); }

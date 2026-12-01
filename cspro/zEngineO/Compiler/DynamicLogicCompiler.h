@@ -47,8 +47,6 @@ private:
 
     void CompileExternalCodeLogic(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO(CompileExternalCodeLogic)
     bool CompileExternalCodeJavaScript(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO_ALLOW_OVERRIDE_BY_WORKBENCH(CompileExternalCodeJavaScript)
-    MessageManager& GetUserMessageManager() NOT_IMPLEMENTED_COMPILER_DLL_TODO(GetUserMessageManager)
-    MessageEvaluator& GetUserMessageEvaluator() NOT_IMPLEMENTED_COMPILER_DLL_TODO(GetUserMessageEvaluator)
     int& get_COMPILER_DLL_TODO_Tokstindex() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_Tokstindex)
     int& get_COMPILER_DLL_TODO_InCompIdx() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_InCompIdx)
     std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester)

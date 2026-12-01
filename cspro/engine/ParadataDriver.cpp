@@ -351,7 +351,7 @@ std::unique_ptr<Paradata::MessageEvent> EngineParadataDriver::CreateMessageEvent
     // process unnumbered messages
     if( message_type == MessageType::User )
     {
-        const MessageManager& user_message_manager = m_pEngineDriver->GetUserMessageManager();
+        const MessageManager& user_message_manager = m_pIntDriver->GetEngineData().GetUserMessageManager();
         const int message_number_for_display = user_message_manager.GetMessageNumberForDisplay(message_number);
 
         if( message_number != message_number_for_display )
@@ -364,8 +364,9 @@ std::unique_ptr<Paradata::MessageEvent> EngineParadataDriver::CreateMessageEvent
     // for numbered messages, we need to look up the unformatted text and the language name
     if( !unformatted_message_text.IsSet() )
     {
-        const MessageFile& message_file = ( source == MessageEvent::Source::System ) ? m_pEngineDriver->GetSystemMessageManager().GetMessageFile() :
-                                                                                       m_pEngineDriver->GetUserMessageManager().GetMessageFile();
+        const MessageFile& message_file = ( source == MessageEvent::Source::System )
+            ? m_pIntDriver->GetEngineData().GetSystemMessageManager().GetMessageFile()
+            : m_pIntDriver->GetEngineData().GetUserMessageManager().GetMessageFile();
 
         std::tie(unformatted_message_text, message_language) = message_file.GetMessageTextAndCurrentLanguage(message_number);
     }

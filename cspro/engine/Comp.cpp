@@ -138,18 +138,6 @@ Logic::ParserMessage CEngineCompFunc::CreateParserMessageFromIssaError(const Mes
 }
 
 
-MessageManager& CEngineCompFunc::GetUserMessageManager()
-{
-    return m_pEngineDriver->GetUserMessageManager();
-}
-
-
-MessageEvaluator& CEngineCompFunc::GetUserMessageEvaluator()
-{
-    return m_pEngineDriver->GetUserMessageEvaluator();
-}
-
-
 void CEngineCompFunc::MarkSymbolAsUsed(Symbol& symbol)
 {
     VART* pVarT = symbol.IsA(SymbolType::Item)     ? &assert_cast<EngineItem&>(symbol).GetVarT() :

@@ -16,8 +16,6 @@ class DynamicValueSet;
 enum class EngineAppType : int;
 class EnginePreprocessor;
 class LoopStack;
-class MessageEvaluator;
-class MessageManager;
 class ReportFile;
 enum class SetAction : int;
 class TextTemplateTokenizer;
@@ -696,14 +694,6 @@ protected:
 
 private:
     void ProcessSymbolEngineItem(EngineItem& engine_item);
-
-
-    // --------------------------------------------------------------------------
-    // methods for subclasses to override
-    // --------------------------------------------------------------------------
-protected:
-    virtual MessageManager& GetUserMessageManager() = 0;
-    virtual MessageEvaluator& GetUserMessageEvaluator() = 0;
 
 
     // --------------------------------------------------------------------------

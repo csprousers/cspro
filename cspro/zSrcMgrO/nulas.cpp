@@ -64,8 +64,6 @@ Paradata::ParadataDriver& CIntDriver::GetParadataDriver_INTERPRETER_DLL_TODO() {
 void CIntDriver::ClearParadataCachedObjects_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
 LoopStack& CIntDriver::GetLoopStack() { throw ProgrammingErrorException(); }
 Listing::WriteFile* CIntDriver::GetWriteFile_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
-MessageEvaluator& CIntDriver::GetUserMessageEvaluator_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
-MessageManager& CIntDriver::GetUserMessageManager_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
 bool CIntDriver::InAdvance_INTERPRETER_DLL_TODO() const { throw ProgrammingErrorException(); }
 void CIntDriver::SetStopCode_INTERPRETER_DLL_TODO() const { }
 std::unique_ptr<EngineDictionaryModifier> CIntDriver::CreateEngineDictionaryModifier_INTERPRETER_DLL_TODO(Symbol& symbol) { throw ProgrammingErrorException(); }

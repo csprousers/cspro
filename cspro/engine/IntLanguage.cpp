@@ -65,8 +65,8 @@ bool CIntDriver::SetLanguage(const std::string_view language_name_sv, SetLanguag
         }
 
         // change the language of the messages
-        language_exists |= m_pEngineDriver->GetSystemMessageManager().GetMessageFile().ChangeLanguage(formatted_language_name);
-        language_exists |= m_pEngineDriver->GetUserMessageManager().GetMessageFile().ChangeLanguage(formatted_language_name);
+        language_exists |= m_engineData->GetSystemMessageManager().GetMessageFile().ChangeLanguage(formatted_language_name);
+        language_exists |= m_engineData->GetUserMessageManager().GetMessageFile().ChangeLanguage(formatted_language_name);
     }
 
     if( language_exists )
@@ -98,8 +98,8 @@ bool CIntDriver::SetLanguage(const std::string_view language_name_sv, SetLanguag
         const std::string& dictionary_language_name = pDict->GetCurrentLanguage().GetName();
 
         // messages
-        const std::string& system_messages_language_name = m_pEngineDriver->GetSystemMessageManager().GetMessageFile().GetCurrentLanguageName();
-        const std::string& application_messages_language_name = m_pEngineDriver->GetUserMessageManager().GetMessageFile().GetCurrentLanguageName();
+        const std::string& system_messages_language_name = m_engineData->GetSystemMessageManager().GetMessageFile().GetCurrentLanguageName();
+        const std::string& application_messages_language_name = m_engineData->GetUserMessageManager().GetMessageFile().GetCurrentLanguageName();
 
         m_paradataDriver->RegisterAndLogEvent(std::make_unique<Paradata::LanguageChangeEvent>(
             static_cast<Paradata::LanguageChangeEvent::Source>(language_source), std::string(language_name_sv),
@@ -189,7 +189,7 @@ Engine::Value CIntDriver::ex_setlanguage(const int program_index)
 Engine::Value CIntDriver::ex_tr(const int program_index)
 {
     const auto& va_node = GetNode<Nodes::VariableArguments>(program_index);
-    const MessageFile& user_message_file = m_pEngineDriver->GetUserMessageManager().GetMessageFile();
+    const MessageFile& user_message_file = m_engineData->GetUserMessageManager().GetMessageFile();
 
     if( static_cast<DataType>(va_node.arguments[0]) == DataType::String )
     {

@@ -12,6 +12,8 @@ class Application;
 class CommonStore;
 class EngineJavaScriptProcessor;
 namespace Listing { class Lister; }
+class MessageEvaluator;
+class MessageManager;
 class PFF;
 class SystemMessageFormatter;
 class SystemMessageIssuer;
@@ -47,6 +49,18 @@ struct ZENGINEO_API EngineData
     // The message issuer for system messages.
     // Access using GetSystemMessageIssuer or GetSharedSystemMessageIssuer.
     std::shared_ptr<SystemMessageIssuer> system_message_issuer;
+
+    // The message manager for system messages.
+    // Access using GetSystemMessageManager.
+    std::shared_ptr<MessageManager> system_message_manager;
+
+    // The message manager for user messages.
+    // Access using GetUserMessageManager.
+    std::shared_ptr<MessageManager> user_message_manager;
+
+    // The message evaluator for user messages.
+    // Access using GetUserMessageEvaluator.
+    std::unique_ptr<MessageEvaluator> user_message_evaluator;
 
     // The current lister (if applicable).
     std::shared_ptr<Listing::Lister> lister;
@@ -125,6 +139,19 @@ struct ZENGINEO_API EngineData
     // but if not, an instance of ExceptionThrowingSystemMessageIssuer is returned.
     SystemMessageIssuer& GetSystemMessageIssuer();
     std::shared_ptr<SystemMessageIssuer> GetSharedSystemMessageIssuer();
+
+    // Returns the system message manager.
+    // This should have been set by the application controlling this engine data,
+    // but if not, an instance is created and returned.
+    MessageManager& GetSystemMessageManager();
+
+    // Returns the user message manager.
+    // This should have been set by the application controlling this engine data,
+    // but if not, an instance is created and returned.
+    MessageManager& GetUserMessageManager();
+
+    // Returns the message evaluator for user messages, instantiating it if necessary.
+    MessageEvaluator& GetUserMessageEvaluator();
 
     // Returns the engine's JavaScript processor, instantiating it if necessary.
     EngineJavaScriptProcessor& GetJavaScriptProcessor();

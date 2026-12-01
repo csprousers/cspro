@@ -89,7 +89,7 @@ const PFF& EngineInterpreterAccessor::GetPff()
 
 const MessageFile& EngineInterpreterAccessor::GetUserMessageFile()
 {
-    return m_pEngineDriver->GetUserMessageManager().GetMessageFile();
+    return m_interpreter.GetEngineData().GetUserMessageManager().GetMessageFile();
 }
 
 

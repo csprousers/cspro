@@ -55,7 +55,7 @@ int LogicCompiler::CompileMessageFunction(FunctionCode function_code)
                                       function_code == FunctionCode::FNWRITE_CODE);
     }
 
-    MessageManager& user_message_manager = GetUserMessageManager();
+    MessageManager& user_message_manager = m_engineData->GetUserMessageManager();
 
     // the first argument is one of:
     // - constant number (from the message file)
@@ -87,7 +87,7 @@ int LogicCompiler::CompileMessageFunction(FunctionCode function_code)
 
         if( unformatted_message_text_lookup.IsSet() )
         {
-            unformatted_message_text = std::move(*unformatted_message_text_lookup);
+            unformatted_message_text = std::move(unformatted_message_text_lookup);
         }
 
         else
@@ -108,7 +108,11 @@ int LogicCompiler::CompileMessageFunction(FunctionCode function_code)
     else if( next_token_helper_result == NextTokenHelperResult::StringLiteral )
     {
         unformatted_message_text = Tokstr;
-        message_number = user_message_manager.CreateMessageNumberForUnnumberedMessage(GetCurrentBasicTokenLineNumber(), *unformatted_message_text);
+
+        message_number = user_message_manager.CreateMessageNumberForUnnumberedMessage(
+            int32_cast(GetCurrentBasicTokenLineNumber()),
+            *unformatted_message_text
+        );
 
         // ignore the results of the string compilation because we will use the text from the message file
         CompileStringExpression();
@@ -117,7 +121,10 @@ int LogicCompiler::CompileMessageFunction(FunctionCode function_code)
     // evaluated string
     else
     {
-        message_number = user_message_manager.CreateMessageNumberForUnnumberedMessage(GetCurrentBasicTokenLineNumber());
+        message_number = user_message_manager.CreateMessageNumberForUnnumberedMessage(
+            int32_cast(GetCurrentBasicTokenLineNumber())
+        );
+
         message_expression = CompileStringExpression();
     }
 
@@ -129,8 +136,10 @@ int LogicCompiler::CompileMessageFunction(FunctionCode function_code)
     {
         NextToken();
 
-        const int variable_index = ( IsCurrentTokenVART(*this) && VPT(Tokstindex)->GetDictItem() != nullptr ) ? Tokstindex :
-                                                                                                                -1;
+        const int variable_index =
+            ( IsCurrentTokenVART(*this) && VPT(Tokstindex)->GetDictItem() != nullptr )
+            ? Tokstindex
+            : -1;
 
         const DataType argument_data_type = GetCurrentTokenDataType();
         arguments_data_types.emplace_back(argument_data_type);
@@ -156,7 +165,12 @@ int LogicCompiler::CompileMessageFunction(FunctionCode function_code)
     // check if the formats are valid
     if( unformatted_message_text.has_value() )
     {
-        const std::vector<MessageFormat> message_formats = GetUserMessageEvaluator().GetMessageFormats(unformatted_message_text->GetString(), false);
+        MessageEvaluator& user_message_evaluator = m_engineData->GetUserMessageEvaluator();
+
+        const std::vector<MessageFormat> message_formats = user_message_evaluator.GetMessageFormats(
+            unformatted_message_text->GetString(),
+            false // include_formats_without_parameters
+        );
 
         if( arguments_data_types.size() != message_formats.size() )
         {

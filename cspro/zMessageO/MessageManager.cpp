@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "MessageManager.h"
 
 
@@ -7,7 +7,7 @@ MessageManager::MessageManager(std::shared_ptr<MessageFile> message_file/* = nul
         m_nextUnnumberedMessageNumber(std::numeric_limits<int>::max())
 {
     if( m_messageFile == nullptr )
-        m_messageFile = std::make_shared<MessageFile>();
+        m_messageFile = std::make_unique<MessageFile>();
 }
 
 

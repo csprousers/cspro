@@ -5,6 +5,8 @@
 #include <engine/Ctab.h>
 #include <zUtilO/CommonStore.h>
 #include <zMessageO/ExceptionThrowingSystemMessageIssuer.h>
+#include <zMessageO/MessageEvaluator.h>
+#include <zMessageO/MessageManager.h>
 #include <zMessageO/SystemMessageFormatter.h>
 
 
@@ -161,6 +163,10 @@ void EngineData::ClearForRuntimeReuse()
 {
     Clear();
 
+    system_message_manager.reset();
+    user_message_manager.reset();
+    user_message_evaluator.reset();
+
     lister.reset();
 
     ASSERT(!runtime_events_processor.HasEvents());
@@ -217,6 +223,43 @@ std::shared_ptr<SystemMessageIssuer> EngineData::GetSharedSystemMessageIssuer()
 {
     GetSystemMessageIssuer();
     return system_message_issuer;
+}
+
+
+MessageManager& EngineData::GetSystemMessageManager()
+{
+    if( system_message_manager == nullptr )
+    {
+        ASSERT(false);
+        system_message_manager = std::make_unique<MessageManager>();
+    }
+
+    return *system_message_manager;
+}
+
+
+MessageManager& EngineData::GetUserMessageManager()
+{
+    if( user_message_manager == nullptr )
+    {
+        ASSERT(false);
+        user_message_manager = std::make_unique<MessageManager>();
+    }
+
+    return *user_message_manager;
+}
+
+
+MessageEvaluator& EngineData::GetUserMessageEvaluator()
+{
+    if( user_message_evaluator == nullptr )
+    {
+        user_message_evaluator = std::make_unique<MessageEvaluator>(
+            GetUserMessageManager().GetSharedMessageFile()
+        );
+    }
+
+    return *user_message_evaluator;
 }
 
 
