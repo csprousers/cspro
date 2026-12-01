@@ -932,6 +932,8 @@ protected: // INTERPRETER_DLL_TODO change to private
     SharableString EncodeText(SharableString text, EncodeType encode_type);
     SharableString EncodeText(SharableString text, const Symbol& symbol);
 
+    SharableString EvaluateTextFill(int program_index);
+
     // If the symbol is a StringWriter, the underlying type (e.g., a Report) is returned.
     // The returned text builder is null if the text template is inaccessible.
     std::tuple<Symbol*, std::string*> GetTextTemplateBuilder(Symbol& symbol);
@@ -1056,7 +1058,6 @@ protected:
 private:
     virtual Engine::Value evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) = 0;
     virtual double evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) = 0;
-    virtual SharableString EvaluateTextFill(int program_index) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual InterpreterExecuteResult Report_Evaluate_INTERPRETER_DLL_TODO(Report& report) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual Engine::Value RunSoonToBeRemovedFeature(std::string_view feature_sv, int program_index, void* tag) = 0;
 public:

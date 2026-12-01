@@ -156,7 +156,6 @@ CSProException WorkbenchLogicInterpreter::CreateUnimplementedException(const cha
 std::string WorkbenchLogicInterpreter::GetCurrentProcName() const { throw CreateUnimplementedException("GetCurrentProcName"); }
 Engine::Value WorkbenchLogicInterpreter::evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) { throw CreateUnimplementedException("evalexpr_INTERPRETER_DLL_TODO"); }
 double WorkbenchLogicInterpreter::evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) { throw CreateUnimplementedException("evalexpr_INTERPRETER_DLL_TODO"); }
-SharableString WorkbenchLogicInterpreter::EvaluateTextFill(int program_index) { throw CreateUnimplementedException("EvaluateTextFill"); }
 InterpreterExecuteResult WorkbenchLogicInterpreter::Report_Evaluate_INTERPRETER_DLL_TODO(Report& report) { throw CreateUnimplementedException("Report_Evaluate_INTERPRETER_DLL_TODO"); }
 Engine::Value WorkbenchLogicInterpreter::RunSoonToBeRemovedFeature(std::string_view feature_sv, int program_index, void* tag) { throw CreateUnimplementedException("RunSoonToBeRemovedFeature"); }
 bool WorkbenchLogicInterpreter::HasSpecialFunction(SpecialFunction::Code special_function) { throw CreateUnimplementedException("HasSpecialFunction"); }

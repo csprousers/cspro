@@ -31,7 +31,6 @@ private:
     std::string GetCurrentProcName() const override;
     Engine::Value evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) override;
     double evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) override;
-    SharableString EvaluateTextFill(int program_index) override;
     InterpreterExecuteResult Report_Evaluate_INTERPRETER_DLL_TODO(Report& report) override;
     Engine::Value RunSoonToBeRemovedFeature(std::string_view feature_sv, int program_index, void* tag) override;
     bool HasSpecialFunction(SpecialFunction::Code special_function) override;

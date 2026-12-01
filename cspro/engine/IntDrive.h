@@ -681,8 +681,6 @@ private:
 
     SharableString EvaluatePre81CapiText(const Symbol& symbol, const CapiQuestion& question, const CapiText& capi_text);
 
-    SharableString EvaluateTextFill(int program_index) override;
-
     // --- tables & arrays processing
 public:
     double  DoXtab( CTAB* ct, double dTableWeight, int iTabLogicExpr, LIST_NODE* pListNode );

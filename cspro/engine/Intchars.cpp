@@ -11,9 +11,6 @@
 #include <zEngineO/AllSymbols.h>
 #include <zEngineO/PffExecutor.h>
 #include <zEngineO/Nodes/Strings.h>
-#include <zEngineO/Nodes/UserInterface.h>
-#include <zEngineO/Nodes/Various.h>
-#include <zToolsO/Tools.h>
 #include <zUtilO/TransactionManager.h>
 #include <zDictO/DDClass.h>
 #include <zDictO/ValueProcessor.h>
@@ -22,7 +19,6 @@
 #include <zBridgeO/NPff.h>
 #include <zIssaLib/CsDriver.h>
 #include <zParadataO/Logger.h>
-#include <zEngineF/EngineUI.h>
 
 
 //----------------------------------------------------------------------
@@ -946,31 +942,4 @@ double CIntDriver::exsetcaselabel(int iExpr)
     }
 
     return 1;
-}
-
-
-SharableString CIntDriver::EvaluateTextFill(const int program_index)
-{
-    const auto& text_fill_node = GetNode<Nodes::TextFill>(program_index);
-
-    if( IsBinary(text_fill_node.data_type) )
-    {
-        const BinarySymbol* const binary_symbol = GetFromSymbolOrEngineItem<BinarySymbol*>(
-            text_fill_node.symbol_index_or_expression,
-            text_fill_node.subscript_compilation
-        );
-
-        return ( binary_symbol != nullptr ) ? LocalhostCreateMappingForBinarySymbol(*binary_symbol) :
-                                              SharableString();
-    }
-
-    else
-    {
-        SharableString text = Evaluate<Engine::Value>(text_fill_node.symbol_index_or_expression).as<SharableString>();
-
-        if( m_usingLogicSettingsV0 )
-            text.MakeTrimRight();
-
-        return text;
-    }
 }
