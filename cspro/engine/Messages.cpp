@@ -192,7 +192,7 @@ int CEngineDriver::HandleErrorMessage(const MessageType message_type, const Runt
 }
 
 
-int CIntDriver::HandleErrorMessage_INTERPRETER_DLL_TODO(const MessageType message_type, const RuntimeMessage& runtime_message)
+int CIntDriver::HandleErrorMessage(const MessageType message_type, const RuntimeMessage& runtime_message)
 {
     return m_pEngineDriver->HandleErrorMessage(message_type, runtime_message);
 }

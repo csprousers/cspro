@@ -191,7 +191,12 @@ public:
     template<typename... Args>
     std::string GetFormattedMessage(int message_number, Args const&... args);
 
+    // Displays an error message using the "errmsg" HTML dialog.
     int DisplayUserMessage(MessageType message_type, const RuntimeMessage& runtime_message);
+
+    // Handles an errmsg or warning function call.
+    // Subclasses may display the message, or write it to a listing file.
+    virtual int HandleErrorMessage(MessageType message_type, const RuntimeMessage& runtime_message) = 0;
 
 protected:
     Engine::Value ex_errmsg(int program_index);
@@ -1084,7 +1089,6 @@ private:
     virtual void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO refactor
     virtual const CSettings* GetSettings_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?
     virtual Listing::WriteFile* GetWriteFile_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO is this needed?
-    virtual int HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType message_type, const RuntimeMessage& runtime_message) = 0; // INTERPRETER_DLL_TODO refactor
     virtual bool InAdvance_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO refactor
 public:
     virtual LoopStack& GetLoopStack() = 0; // INTERPRETER_DLL_TODO remove as virtual

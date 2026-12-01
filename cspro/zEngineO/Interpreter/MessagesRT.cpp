@@ -440,8 +440,8 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
         // modify the default display type
         display_type = extended_message_node->display_type;
 
-        // process any select options for the display function, or for errmsg/warning in entry
-        if( !is_errmsg_warning || engine_app_type == EngineAppType::Entry )
+        // process any select options for the display function, or for errmsg / warning when running entry / script applications
+        if( !is_errmsg_warning || engine_app_type == EngineAppType::Entry || engine_app_type == EngineAppType::Script )
         {
             const Nodes::List& select_button_texts_list_node = GetListNode(extended_message_node->select_button_texts_list);
 
@@ -519,7 +519,7 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
 
         // display the message
         const int selected_button_number = is_errmsg_warning
-            ? HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType::User, runtime_message)
+            ? HandleErrorMessage(MessageType::User, runtime_message)
             : DisplayUserMessage(MessageType::User, runtime_message);
 
         ASSERT(selected_button_number > 0);
@@ -645,5 +645,4 @@ int LogicInterpreter::DisplayUserMessage(const MessageType message_type, const R
                 return errmsg_dlg.GetSelectedButtonIndex();
         }
     }
-
 }

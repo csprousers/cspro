@@ -3,6 +3,7 @@
 #include "RuntimeResultsLister.h"
 #include "RuntimeResultsSystemMessageIssuer.h"
 #include <zToolsO/ApplicationInterfaceCreator.h>
+#include <zMessageO/RuntimeMessage.h>
 #include <zEngineO/Interpreter/ProgramControlException.h>
 #include <zEngineO/Nodes/BaseNodes.h>
 #include <engine/InterpreterAccessor.h>
@@ -102,6 +103,25 @@ Engine::Value WorkbenchLogicInterpreter::ExecuteInstructions(int program_index)
 }
 
 
+int WorkbenchLogicInterpreter::HandleErrorMessage(const MessageType message_type, const RuntimeMessage& runtime_message)
+{
+    std::optional<int> selected_button;
+
+    if( m_data.wb_properties.errmsg_mode != WBProperties::ErrmsgMode::Display )
+    {
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->Write(message_type, runtime_message.message_number_for_display, runtime_message.message_text);
+    }
+
+    if( m_data.wb_properties.errmsg_mode != WBProperties::ErrmsgMode::Log )
+    {
+        selected_button = DisplayUserMessage(message_type, runtime_message);
+    }
+
+    return selected_button.value_or(1);
+}
+
+
 const CSettings* WorkbenchLogicInterpreter::GetSettings_INTERPRETER_DLL_TODO() const
 {
     return nullptr;
@@ -162,7 +182,6 @@ void WorkbenchLogicInterpreter::Execute_INTERPRETER_DLL_TODO(bool before_running
 Paradata::ParadataDriver& WorkbenchLogicInterpreter::GetParadataDriver_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetParadataDriver_INTERPRETER_DLL_TODO"); }
 void WorkbenchLogicInterpreter::ClearParadataCachedObjects_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("ClearParadataCachedObjects_INTERPRETER_DLL_TODO"); }
 Listing::WriteFile* WorkbenchLogicInterpreter::GetWriteFile_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetWriteFile_INTERPRETER_DLL_TODO"); }
-int WorkbenchLogicInterpreter::HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType message_type, const RuntimeMessage& runtime_message) { throw CreateUnimplementedException("HandleErrorMessage_INTERPRETER_DLL_TODO"); }
 bool WorkbenchLogicInterpreter::InAdvance_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("InAdvance_INTERPRETER_DLL_TODO"); }
 LoopStack& WorkbenchLogicInterpreter::GetLoopStack() { throw CreateUnimplementedException("GetLoopStack"); }
 bool WorkbenchLogicInterpreter::Get_m_bStopExec_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("Get_m_bStopExec_INTERPRETER_DLL_TODO"); }

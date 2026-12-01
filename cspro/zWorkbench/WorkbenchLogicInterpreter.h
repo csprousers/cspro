@@ -19,6 +19,8 @@ protected:
 
     Engine::Value ExecuteInstructions(int program_index) override;
 
+    int HandleErrorMessage(MessageType message_type, const RuntimeMessage& runtime_message) override;
+
     const CSettings* GetSettings_INTERPRETER_DLL_TODO() const override;
 
 private:
@@ -60,7 +62,6 @@ private:
     Paradata::ParadataDriver& GetParadataDriver_INTERPRETER_DLL_TODO() override;
     void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() override;
     Listing::WriteFile* GetWriteFile_INTERPRETER_DLL_TODO() override;
-    int HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType message_type, const RuntimeMessage& runtime_message) override;
     bool InAdvance_INTERPRETER_DLL_TODO() const override;
     LoopStack& GetLoopStack() override;
     bool Get_m_bStopExec_INTERPRETER_DLL_TODO() const override;
