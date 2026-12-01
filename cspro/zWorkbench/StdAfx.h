@@ -5,6 +5,7 @@
 
 #include <zWorkbench/resource.h>
 #include <zWorkbench/UWM.h>
+#include <zWorkbench/WorkbenchData.h>
 #include <zWorkbench/WorkbenchDoc.h>
 #include <zWorkbench/WorkbenchProperties.h>
 #include <zUtilO/Interapp.h>

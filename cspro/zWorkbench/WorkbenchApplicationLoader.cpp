@@ -75,14 +75,14 @@ std::shared_ptr<MessageManager> WorkbenchApplicationLoader::GetSystemMessages()
 {
     // the user cannot specify any messages as system messages for a workbench script,
     // so load the default system messages
-    if( m_data.system_message_manager == nullptr )
+    if( m_data.engine_data->system_message_manager == nullptr )
     {
-        m_data.system_message_manager = std::make_unique<MessageManager>(
+        m_data.engine_data->system_message_manager = std::make_unique<MessageManager>(
             SystemMessages::GetSharedMessageFile()
         );
     }
 
-    return m_data.system_message_manager;
+    return m_data.engine_data->system_message_manager;
 }
 
 

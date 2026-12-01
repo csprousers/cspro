@@ -1,9 +1,9 @@
 #pragma once
 
-struct EngineData;
-class MessageManager;
+#include <zWorkbench/WorkbenchProperties.h>
+#include <zEngineO/EngineData.h>
+
 class RuntimeResultsView;
-class SystemMessageFormatter;
 
 
 struct WorkbenchData
@@ -12,10 +12,11 @@ struct WorkbenchData
     ~WorkbenchData();
 
     // --------------------------------------------------------------------------
-    // compilation inputs
+    // compilation inputs and cached compilations
     // --------------------------------------------------------------------------
 
     int64_t compiled_iteration_messages;
+    std::shared_ptr<MessageManager> user_message_manager;
 
 
     // --------------------------------------------------------------------------
@@ -28,13 +29,9 @@ struct WorkbenchData
     // workbench properties
     WBProperties wb_properties;
 
+    // non-null
+    std::shared_ptr<EngineData> engine_data;
+
     // non-null following WorkbenchEngine::SetApplicationProperties
     std::unique_ptr<Application> application;
-
-    // non-null following WorkbenchEngine::CompileMessages
-    std::shared_ptr<MessageManager> system_message_manager;
-    std::shared_ptr<MessageManager> user_message_manager;
-
-    // non-null, and reset, following WorkbenchEngine:ResetEngineData
-    std::shared_ptr<EngineData> engine_data;
 };

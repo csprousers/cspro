@@ -1,6 +1,5 @@
 #pragma once
 
-#include <zWorkbench/WorkbenchData.h>
 #include <zEngineO/Compiler/DynamicLogicCompiler.h>
 
 class WorkbenchApplicationLoader;

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <zWorkbench/WorkbenchData.h>
 #include <zEngineO/Interpreter/LogicInterpreter.h>
 
 
@@ -19,6 +18,8 @@ protected:
     bool EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const override;
 
     Engine::Value ExecuteInstructions(int program_index) override;
+
+    const CSettings* GetSettings_INTERPRETER_DLL_TODO() const override;
 
 private:
     static CSProException CreateUnimplementedException(const char* missing_method);
@@ -58,7 +59,6 @@ private:
     void Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) override;
     Paradata::ParadataDriver& GetParadataDriver_INTERPRETER_DLL_TODO() override;
     void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() override;
-    const CSettings* GetSettings_INTERPRETER_DLL_TODO() const override;
     Listing::WriteFile* GetWriteFile_INTERPRETER_DLL_TODO() override;
     int HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType message_type, const RuntimeMessage& runtime_message) override;
     bool InAdvance_INTERPRETER_DLL_TODO() const override;

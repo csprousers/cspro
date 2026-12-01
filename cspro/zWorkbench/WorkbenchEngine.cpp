@@ -1,15 +1,14 @@
 #include "StdAfx.h"
 #include "WorkbenchEngine.h"
 #include "WorkbenchApplicationLoader.h"
-#include "WorkbenchEngineAccessor.h"
 #include "WorkbenchLogicCompiler.h"
 #include "WorkbenchLogicInterpreter.h"
 #include <zEngineO/ApplicationBuilder.h>
-#include <zEngineO/EngineData.h>
 
 
 WorkbenchEngine::WorkbenchEngine(RuntimeResultsView& runtime_results_view)
     :   m_data(runtime_results_view),
+        m_engineData(*m_data.engine_data),
         m_interpreter(nullptr),
         m_logicProgramIndex(-1)
 {
@@ -22,9 +21,11 @@ void WorkbenchEngine::Compile(std::shared_ptr<WorkbenchApplicationLoader> workbe
     ASSERT(workbench_application_loader != nullptr);
     m_workbenchApplicationLoader = std::move(workbench_application_loader);
 
-    SetApplicationProperties(properties);
+    // reset the engine data
+    m_engineData.ClearForRuntimeReuse();
 
-    ResetEngineData();
+    // create the Application object
+    SetApplicationProperties(properties);
 
     // build the workbench script application
     BuildApplication(m_workbenchApplicationLoader, EngineAppType::Script);
@@ -32,7 +33,7 @@ void WorkbenchEngine::Compile(std::shared_ptr<WorkbenchApplicationLoader> workbe
     // compile the messages
     CompileMessages();
 
-    // compile the logic and / or JavaScript
+    // create the compiler
     ASSERT(!m_data.application->IsCompiled());
 
     WorkbenchLogicCompiler logic_compiler(m_data, m_workbenchApplicationLoader);
@@ -40,6 +41,7 @@ void WorkbenchEngine::Compile(std::shared_ptr<WorkbenchApplicationLoader> workbe
     // add the external dictionaries
     logic_compiler.AddApplicationObjects();
 
+    // compile the logic and / or JavaScript
     CompileLogic(logic_compiler);
     CompileJavaScript(logic_compiler);
 
@@ -50,7 +52,9 @@ void WorkbenchEngine::Compile(std::shared_ptr<WorkbenchApplicationLoader> workbe
 void WorkbenchEngine::SetApplicationProperties(const WorkbenchProperties& properties)
 {
     m_data.wb_properties = properties.GetWBProperties();
+
     m_data.application = std::make_unique<Application>(properties.GetApplication());
+    m_engineData.application = m_data.application.get();
 
     // add the messages
     ASSERT(m_data.application->GetMessageFiles().empty());
@@ -93,34 +97,18 @@ void WorkbenchEngine::SetApplicationProperties(const WorkbenchProperties& proper
 }
 
 
-void WorkbenchEngine::ResetEngineData()
-{
-    if( m_data.engine_data == nullptr )
-    {
-        m_data.engine_data = std::make_unique<EngineData>(std::make_unique<WorkbenchEngineAccessor>());
-    }
-
-    else
-    {
-        m_data.engine_data->ClearForRuntimeReuse();
-    }
-
-    m_data.engine_data->application = m_data.application.get();
-}
-
-
 void WorkbenchEngine::CompileMessages()
 {
     ASSERT(m_workbenchApplicationLoader != nullptr);
 
     m_workbenchApplicationLoader->GetSystemMessages();
-    ASSERT(m_data.system_message_manager != nullptr);
-    ASSERT(m_data.system_message_manager->GetMessageFile().GetLoadParserMessages().empty());
+    ASSERT(m_engineData.system_message_manager != nullptr);
+    ASSERT(m_engineData.system_message_manager->GetMessageFile().GetLoadParserMessages().empty());
 
-    m_workbenchApplicationLoader->GetUserMessages();
-    ASSERT(m_data.user_message_manager != nullptr);
+    m_engineData.user_message_manager = m_workbenchApplicationLoader->GetUserMessages();
+    ASSERT(m_engineData.user_message_manager != nullptr);
 
-    for( const Logic::ParserMessage& parser_message : m_data.user_message_manager->GetMessageFile().GetLoadParserMessages() )
+    for( const Logic::ParserMessage& parser_message : m_engineData.user_message_manager->GetMessageFile().GetLoadParserMessages() )
         m_workbenchApplicationLoader->AddParserMessage(parser_message);
 }
 

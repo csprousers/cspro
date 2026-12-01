@@ -1,7 +1,5 @@
 #pragma once
 
-#include <zWorkbench/WorkbenchData.h>
-
 class LogicCompiler;
 class RuntimeResultsView;
 class WorkbenchApplicationLoader;
@@ -38,16 +36,20 @@ private:
     void Run();
 
 private:
+    // Sets the application properties and sets EngineData::application.
     void SetApplicationProperties(const WorkbenchProperties& properties);
 
-    void ResetEngineData();
-
+    // Compiles the messages and sets EngineData::system_message_manager
+    // and EngineData::user_message_manager.
     void CompileMessages();
+
     void CompileLogic(LogicCompiler& logic_compiler);
+
     void CompileJavaScript(LogicCompiler& logic_compiler);
 
 private:
     WorkbenchData m_data;
+    EngineData& m_engineData;
     std::shared_ptr<WorkbenchApplicationLoader> m_workbenchApplicationLoader;
     WorkbenchLogicInterpreter* m_interpreter;
     int m_logicProgramIndex;
