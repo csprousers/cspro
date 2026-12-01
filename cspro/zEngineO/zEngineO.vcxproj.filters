@@ -368,6 +368,9 @@
     <ClCompile Include="Interpreter\RuntimeRT.cpp">
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>
+    <ClCompile Include="Interpreter\ScopeRT.cpp">
+      <Filter>Source Files\Interpreter</Filter>
+    </ClCompile>
     <ClCompile Include="Interpreter\StringRT.cpp">
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>

@@ -39,8 +39,9 @@ class VirtualFileMappingHandler;
 namespace ActionInvoker { class Caller; class Runtime; }
 namespace JavaScript { class Value; }
 namespace Listing { class WriteFile; }
-namespace Nodes { struct ItemSubscript; struct List; struct SymbolComputeWithSubscript;
-                  struct SymbolVariableArgumentsWithSubscript; struct SymbolValue; }
+namespace Nodes { struct ItemSubscript; struct List; struct ScopeChange;
+                  struct SymbolComputeWithSubscript; struct SymbolVariableArgumentsWithSubscript;
+                  struct SymbolValue; }
 namespace Paradata { class FieldInfo; class ParadataDriver; }
 namespace SpecialFunction { enum class Code : int; }
 
@@ -161,6 +162,21 @@ public:
 
     template<typename ST = SharableString> // ST can also be std::string
     std::variant<double, ST> EvaluateVariant(DataType value_data_type, int program_index);
+
+
+    // --------------------------------------------------------------------------
+    // scope-related routines
+    // (ScopeRT.cpp)
+    // --------------------------------------------------------------------------
+protected:
+    Engine::Value ex_scope_change(int program_index);
+
+    // Runs the callback function on each of the current scope change nodes.
+    // The function should return true to continue processing.
+    void IterateOverScopeChangeNodes(const std::function<bool(const Nodes::ScopeChange&)>& callback_function);
+
+private:
+    std::vector<const Nodes::ScopeChange*> m_scopeChangeNodeIndices;
 
 
     // --------------------------------------------------------------------------

@@ -197,9 +197,6 @@
     <ClInclude Include="RunModes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ScopeChangeNodeIterator.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="SecX.h">
       <Filter>Header Files</Filter>
     </ClInclude>

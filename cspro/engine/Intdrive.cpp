@@ -779,7 +779,7 @@ void CIntDriver::AddIntDriverInstructions()
     OP_ENGVAL(441, ex_Symbol_getJson_getValueJson);
     OP_ENGVAL(442, ex_Symbol_setValueFromJson);
     OP_ENGVAL(443, ex_Barcode_createQRCode);
-    OP_DOUBLE(444, exScopeChange);
+    OP_ENGVAL(444, ex_scope_change);
     OP_DOUBLE(445, exdictaccess);
     OP_ENGVAL(446, ex_WorkString_compute);
     OP_ENGVAL(447, ex_ActionInvoker);
@@ -1381,17 +1381,6 @@ LoopStack& CIntDriver::GetLoopStack()
     }
 
     return *m_loopStack;
-}
-
-
-double CIntDriver::exScopeChange(const int program_index)
-{
-    const auto& scope_change_node = GetNode<Nodes::ScopeChange>(program_index);
-    ASSERT(scope_change_node.program_index != -1);
-
-    const RAII::PushOnVectorAndPopOnDestruction scope_change_holder(m_scopeChangeNodeIndices, &scope_change_node);
-
-    return ExecuteProgramStatements(scope_change_node.program_index);
 }
 
 

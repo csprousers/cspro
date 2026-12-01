@@ -152,7 +152,6 @@
     <ClInclude Include="Relation.h" />
     <ClInclude Include="RelT.h" />
     <ClInclude Include="RunModes.h" />
-    <ClInclude Include="ScopeChangeNodeIterator.h" />
     <ClInclude Include="SecX.h" />
     <ClInclude Include="SelcaseManager.h" />
     <ClInclude Include="Settings.h" />

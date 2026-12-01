@@ -768,17 +768,6 @@ public:
     T ExecuteProgramStatements(int program_index);
     Engine::Value ExecuteInstructions(int program_index) override;
 
-    // scope functions
-    double exScopeChange(int program_index);
-
-private:
-    // runs the callback function on each of the current scope change nodes; the function should return true to continue processing
-    template<typename CF>
-    void IterateOverScopeChangeNodes(CF callback_function);
-
-private:
-    std::vector<const Nodes::ScopeChange*> m_scopeChangeNodeIndices;
-
 private:
     const std::vector<UserFunction*>& GetSpecialFunctions();
     std::vector<UserFunction*> m_specialFunctions;

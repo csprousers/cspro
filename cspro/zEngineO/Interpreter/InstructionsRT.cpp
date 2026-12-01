@@ -510,7 +510,7 @@ LogicInterpreter::Instruction LogicInterpreter::m_instructions[] =
 /* 441 */   OP(ex_Symbol_getJson_getValueJson), // symbol.getValueJson
 /* 442 */   OP(ex_Symbol_setValueFromJson),
 /* 443 */   OP(ex_Barcode_createQRCode), // Barcode.createQRCode + Image.createQRCode
-/* 444 */   OP_ID(exScopeChange),
+/* 444 */   OP(ex_scope_change),
 /* 445 */   OP_ID(exdictaccess),
 /* 446 */   OP(ex_WorkString_compute),
 /* 447 */   OP(ex_ActionInvoker),

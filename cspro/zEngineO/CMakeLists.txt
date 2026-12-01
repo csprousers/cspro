@@ -141,6 +141,7 @@ add_library(${PROJECT_NAME}
     Interpreter/QueryRT.cpp
     Interpreter/ReportRT.cpp
     Interpreter/RuntimeRT.cpp
+    Interpreter/ScopeRT.cpp
     Interpreter/StringRT.cpp
     Interpreter/StringWriterRT.cpp
     Interpreter/SwitchRT.cpp

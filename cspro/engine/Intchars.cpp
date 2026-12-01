@@ -8,7 +8,6 @@
 #include "Interpreter.h"
 #include "Engine.h"
 #include "Ctab.h"
-#include "ScopeChangeNodeIterator.h"
 #include <zEngineO/AllSymbols.h>
 #include <zEngineO/PffExecutor.h>
 #include <zEngineO/Nodes/Strings.h>
