@@ -61,7 +61,6 @@ private:
     void Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) override;
     Paradata::ParadataDriver& GetParadataDriver_INTERPRETER_DLL_TODO() override;
     void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() override;
-    Listing::WriteFile* GetWriteFile_INTERPRETER_DLL_TODO() override;
     bool InAdvance_INTERPRETER_DLL_TODO() const override;
     LoopStack& GetLoopStack() override;
     bool Get_m_bStopExec_INTERPRETER_DLL_TODO() const override;

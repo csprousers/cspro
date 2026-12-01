@@ -63,7 +63,6 @@ void CIntDriver::Execute_INTERPRETER_DLL_TODO(bool before_running_callback_funct
 Paradata::ParadataDriver& CIntDriver::GetParadataDriver_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
 void CIntDriver::ClearParadataCachedObjects_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
 LoopStack& CIntDriver::GetLoopStack() { throw ProgrammingErrorException(); }
-Listing::WriteFile* CIntDriver::GetWriteFile_INTERPRETER_DLL_TODO() { throw ProgrammingErrorException(); }
 bool CIntDriver::InAdvance_INTERPRETER_DLL_TODO() const { throw ProgrammingErrorException(); }
 void CIntDriver::SetStopCode_INTERPRETER_DLL_TODO() const { }
 std::unique_ptr<EngineDictionaryModifier> CIntDriver::CreateEngineDictionaryModifier_INTERPRETER_DLL_TODO(Symbol& symbol) { throw ProgrammingErrorException(); }
@@ -141,7 +140,7 @@ bool CEngineDriver::IsBlankField( int , int  ) { ASSERT(0); return false;}
 bool CEngineDriver::IsBlankField( VART*, int ) { ASSERT(0); return false;}
 bool CEngineDriver::IsBlankField( VART*, CNDIndexes& ) { ASSERT(0); return false;}
 void CEngineDriver::LoadCompiledBinary() { ASSERT(0); }
-void CEngineDriver::CloseListerAndWriteFiles() { }
+void CEngineDriver::StopLister() { }
 void CEngineDriver::PrepareCaseFromEngineForQuestionnaireViewer(DICT*, Case&) { }
 
 void CExport::ExportDescriptions( void ) {}

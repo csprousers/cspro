@@ -181,7 +181,6 @@ bool WorkbenchLogicInterpreter::GetRequestIssued_INTERPRETER_DLL_TODO() const { 
 void WorkbenchLogicInterpreter::Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) { throw CreateUnimplementedException("Execute_INTERPRETER_DLL_TODO"); }
 Paradata::ParadataDriver& WorkbenchLogicInterpreter::GetParadataDriver_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetParadataDriver_INTERPRETER_DLL_TODO"); }
 void WorkbenchLogicInterpreter::ClearParadataCachedObjects_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("ClearParadataCachedObjects_INTERPRETER_DLL_TODO"); }
-Listing::WriteFile* WorkbenchLogicInterpreter::GetWriteFile_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("GetWriteFile_INTERPRETER_DLL_TODO"); }
 bool WorkbenchLogicInterpreter::InAdvance_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("InAdvance_INTERPRETER_DLL_TODO"); }
 LoopStack& WorkbenchLogicInterpreter::GetLoopStack() { throw CreateUnimplementedException("GetLoopStack"); }
 bool WorkbenchLogicInterpreter::Get_m_bStopExec_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("Get_m_bStopExec_INTERPRETER_DLL_TODO"); }

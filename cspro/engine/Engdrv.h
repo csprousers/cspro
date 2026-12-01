@@ -42,7 +42,7 @@ class CompilerCreator;
 class CWnd;
 class ExecutionStackEntry;
 class InterpreterAccessor;
-namespace Listing { class ErrorLister; class WriteFile; }
+namespace Listing { class ErrorLister; }
 class Pre74_CaseLevel;
 class Pre74_CaseRecord;
 struct RuntimeMessage;
@@ -105,17 +105,13 @@ public:
 private:
     std::shared_ptr<ProcessSummary> m_processSummary;
     std::unique_ptr<Listing::ErrorLister> m_compilerErrorLister;
-    std::unique_ptr<Listing::WriteFile> m_writeFile;
 
 public:
     const std::shared_ptr<ProcessSummary>& GetProcessSummary() const { return m_processSummary; }
     std::shared_ptr<ProcessSummary> GetProcessSummary()              { return m_processSummary; }
 
     Listing::ErrorLister* GetCompilerErrorLister() { return m_compilerErrorLister.get(); }
-    Listing::WriteFile* GetWriteFile()             { return m_writeFile.get(); }
 
-    void OpenListerAndWriteFiles();
-    void CloseListerAndWriteFiles();
     void StartLister();
     void StopLister();
 

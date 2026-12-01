@@ -5,6 +5,7 @@
 #include "Userbar.h"
 #include "Nodes/TextTemplate.h"
 #include <zHtml/VirtualFileMapping.h>
+#include <zListingO/WriteFile.h>
 #include <zEngineF/TraceHandler.h>
 #include <zAction/Caller.h>
 

@@ -123,7 +123,7 @@ void CEntryDriver::exentrystart() {     // called from C_ExentryStart
 
     try
     {
-        OpenListerAndWriteFiles();
+        StartLister();
     }
 
     catch( const CSProException& exception )

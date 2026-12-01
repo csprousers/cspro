@@ -201,7 +201,6 @@ public:
 protected:
     Engine::Value ex_errmsg(int program_index);
     Engine::Value ex_display(int program_index);
-    Engine::Value ex_write(int program_index);
     Engine::Value ex_maketext(int program_index);
     Engine::Value ex_logtext(int program_index);
     Engine::Value ex_warning(int program_index);
@@ -640,6 +639,19 @@ protected:
 
     // Closes the listing file.
     virtual void CloseListingFile();
+
+    // Opens the write file (when used).
+    // The base implementation opens a text file based on a file path specified in the PFF.
+    // If not specified, and if a listing file is open, an instance of Listing::ListerWriteFile is created.
+    virtual std::unique_ptr<Listing::WriteFile> OpenWriteFile();
+
+    // Closes the write file.
+    void CloseWriteFile() noexcept;
+
+    Engine::Value ex_write(int program_index);
+
+private:
+    std::unique_ptr<Listing::WriteFile> m_writeFile;
 
 
     // --------------------------------------------------------------------------
@@ -1088,7 +1100,6 @@ private:
     virtual Paradata::ParadataDriver& GetParadataDriver_INTERPRETER_DLL_TODO() = 0;// INTERPRETER_DLL_TODO is this needed?
     virtual void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO refactor
     virtual const CSettings* GetSettings_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?
-    virtual Listing::WriteFile* GetWriteFile_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO is this needed?
     virtual bool InAdvance_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO refactor
 public:
     virtual LoopStack& GetLoopStack() = 0; // INTERPRETER_DLL_TODO remove as virtual

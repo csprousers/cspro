@@ -17,7 +17,6 @@
 #include <zMessageO/MessageEvaluator.h>
 #include <zBridgeO/NPff.h>
 #include <zListingO/ErrorLister.h>
-#include <zListingO/WriteFile.h>
 
 
 // temporary...

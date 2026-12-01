@@ -71,7 +71,7 @@ bool BatchDriver::InitializeRun()
 
     try
     {
-        OpenListerAndWriteFiles();
+        StartLister();
 
         ASSERT(m_engineData->lister != nullptr);
         m_engineData->lister->SetMessageSource(SO::Concatenate(m_lpszExecutorLabel, " INITIALIZATION"));
@@ -130,7 +130,7 @@ void BatchDriver::FinalizeRun()
 
     m_pIntDriver->StopApplication();
 
-    m_pEngineDriver->CloseListerAndWriteFiles();
+    m_pEngineDriver->StopLister();
 
     // reset the flow
     // FLOW_TODO m_pEngineDriver->ResetFlowInProcess();

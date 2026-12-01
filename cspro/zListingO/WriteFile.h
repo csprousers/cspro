@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 namespace Listing { class WriteFile; }
 
@@ -6,10 +6,10 @@ namespace Listing { class WriteFile; }
 class Listing::WriteFile
 {
 protected:
-    WriteFile() { }
+    WriteFile() noexcept = default;
 
 public:
-    virtual ~WriteFile() { }
+    virtual ~WriteFile() noexcept = default;
 
     virtual void WriteLine(SharableString text) = 0;
 };

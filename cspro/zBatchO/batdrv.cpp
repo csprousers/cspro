@@ -26,7 +26,7 @@ bool CBatchDriverBase::RunInit() {
 
     try
     {
-        OpenListerAndWriteFiles();
+        StartLister();
         ASSERT(m_engineData->lister != nullptr);
 
         m_engineData->lister->SetMessageSource("LEVEL 0 PREPROC");
@@ -296,7 +296,7 @@ void CBatchDriverBase::RunEnd() {
 
     m_pIntDriver->StopApplication();
 
-    m_pEngineDriver->CloseListerAndWriteFiles();
+    m_pEngineDriver->StopLister();
 }
 
 

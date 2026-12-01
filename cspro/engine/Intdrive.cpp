@@ -1370,12 +1370,6 @@ void CIntDriver::ClearParadataCachedObjects_INTERPRETER_DLL_TODO()
 }
 
 
-Listing::WriteFile* CIntDriver::GetWriteFile_INTERPRETER_DLL_TODO()
-{
-    return m_pEngineDriver->GetWriteFile();
-}
-
-
 void CIntDriver::SetStopCode_INTERPRETER_DLL_TODO() const
 {
     m_pEngineDriver->SetStopCode(1);

@@ -246,7 +246,7 @@ bool CCalcDriver::LoadBreak( CString csCurrentBreakKey, int iBreakKeyNum, CArray
     {
         if( m_engineData->lister == nullptr )
         {
-            OpenListerAndWriteFiles();
+            StartLister();
             ASSERT(m_engineData->lister != nullptr);
         }
     }

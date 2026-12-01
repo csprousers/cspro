@@ -133,7 +133,7 @@ namespace
 
         void OnAbort(const std::string& message_text) override
         {
-            m_pEngineDriver->CloseListerAndWriteFiles();
+            m_pEngineDriver->StopLister();
 
             // JH 11/29/06 - if we got here we are about to show "implement clean up"
             // or some other such less than informative message so at least show the

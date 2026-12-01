@@ -9,7 +9,6 @@
 #include <zMessageO/MessageEvaluator.h>
 #include <zMessageO/MessageManager.h>
 #include <zMessageO/RuntimeMessage.h>
-#include <zListingO/WriteFile.h>
 
 
 namespace MessagesRT
@@ -304,19 +303,6 @@ Engine::Value LogicInterpreter::ex_display(const int program_index)
         return Engine::Value::Integer(0);
 
     return DisplayUserMessage(program_index);
-}
-
-
-Engine::Value LogicInterpreter::ex_write(const int program_index)
-{
-    Listing::WriteFile* const write_file = GetWriteFile_INTERPRETER_DLL_TODO();
-
-    if( write_file == nullptr )
-        return Engine::Value::Bool(false);
-
-    write_file->WriteLine(EvaluateUserMessage(program_index, FunctionCode::FNWRITE_CODE));
-
-    return Engine::Value::Bool(true);
 }
 
 

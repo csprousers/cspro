@@ -6,31 +6,10 @@
 #include <zMessageO/MessageManager.h>
 #include <zListingO/ErrorLister.h>
 #include <zListingO/HeaderAttribute.h>
-#include <zListingO/ListerWriteFile.h>
-#include <zListingO/TextWriteFile.h>
 
 #ifdef WIN_DESKTOP
 #include "Batdrv.h"
 #endif
-
-
-void CEngineDriver::OpenListerAndWriteFiles()
-{
-    ASSERT(m_engineData->lister == nullptr && m_writeFile == nullptr);
-
-    if( !m_pPifFile->GetWriteFName().IsEmpty() )
-        m_writeFile = std::make_unique<Listing::TextWriteFile>(UTF8_TODO::GetUtf8(m_pPifFile->GetWriteFName()));
-
-    StartLister();
-}
-
-
-void CEngineDriver::CloseListerAndWriteFiles()
-{
-    m_writeFile.reset();
-    m_compilerErrorLister.reset();
-    StopLister();
-}
 
 
 void CEngineDriver::StartLister()
@@ -84,10 +63,6 @@ void CEngineDriver::StartLister()
         const DICT* pMainDicT = DIP(0);
         m_engineData->lister = Listing::Lister::Create(m_processSummary, *m_pPifFile, append, pMainDicT->GetSharedCaseAccess());
     }
-
-    // if no write filename is defined, hookup the write function with the lister
-    if( m_pPifFile->GetWriteFName().IsEmpty() )
-        m_writeFile = std::make_unique<Listing::ListerWriteFile>(m_engineData->lister);
 
 
     // initialize the listing by writing out a header of various attributes
@@ -237,12 +212,10 @@ void CEngineDriver::StartLister()
 
 void CEngineDriver::StopLister()
 {
+    m_compilerErrorLister.reset();
+
     if( m_engineData->lister == nullptr )
         return;
-
-    // if the write file is associated with the lister, close it
-    if( m_pPifFile->GetWriteFName().IsEmpty() )
-        m_writeFile.reset();
 
     // write out the listing summary, which will include message summaries
 
