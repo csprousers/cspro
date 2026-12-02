@@ -312,15 +312,9 @@ Engine::Value LogicInterpreter::ex_maketext(const int program_index)
 }
 
 
-bool LogicInterpreter::ProcessLogText() const
-{
-    return Paradata::Logger::IsOpen();
-}
-
-
 Engine::Value LogicInterpreter::ex_logtext(const int program_index)
 {
-    if( !ProcessLogText() )
+    if( !Paradata::Logger::IsOpen() && !m_runtimeDriver->LogTextIfParadataLogIsNotOpen() )
         return Engine::Value::Bool(false);
 
     int message_number;

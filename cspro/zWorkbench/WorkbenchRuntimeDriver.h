@@ -6,4 +6,5 @@
 class WorkbenchRuntimeDriver : public RuntimeDriver
 {
 public:
+    bool LogTextIfParadataLogIsNotOpen() const noexcept;
 };

@@ -62,14 +62,6 @@ std::unique_ptr<InterpreterParadataDriver> WorkbenchLogicInterpreter::CreatePara
 }
 
 
-bool WorkbenchLogicInterpreter::ProcessLogText() const
-{
-    // no paradata log is open for the workbench, but we will return true so that
-    // logtext messages are displayed in the Runtime Results (by WorkbenchParadataDriver)
-    return true;
-}
-
-
 Engine::Value WorkbenchLogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
 {
     Engine::Value value = LogicInterpreter::EvaluateJavaScriptAtRuntimeStart();

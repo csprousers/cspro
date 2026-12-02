@@ -212,8 +212,6 @@ private:
     SharableString EvaluateUserMessage(int message_node_index, FunctionCode function_code, int* out_message_number = nullptr);
     Engine::Value DisplayUserMessage(int message_node_index);
 
-    virtual bool ProcessLogText() const;
-
 
     // --------------------------------------------------------------------------
     // general execution routines
