@@ -74,6 +74,7 @@
     <ClInclude Include="DynamicMenuBuilder.h" />
     <ClInclude Include="EditControls.h" />
     <ClInclude Include="ErrmsgDlg.h" />
+    <ClInclude Include="FocusRestorer.h" />
     <ClInclude Include="HtmlDialogFunctionRunner.h" />
     <ClInclude Include="IconToPngConverter.h" />
     <ClInclude Include="ImageCaptureDlg.h" />

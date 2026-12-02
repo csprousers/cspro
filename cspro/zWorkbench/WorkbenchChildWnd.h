@@ -64,10 +64,10 @@ private:
     WorkbenchLogicView& GetWorkbenchLogicView();
 
     // Compiles the script, returning false if there are errors.
-    bool Compile();
+    bool Compile(bool run_mode);
 
     // Displays the results of the compilation in the Compiler Output tab, returning false if there are errors.
-    bool ShowCompilationResults(WorkbenchApplicationLoader* workbench_application_loader, const std::string& exception_text);
+    bool ShowCompilationResults(bool run_mode, WorkbenchApplicationLoader* workbench_application_loader, const std::string& exception_text);
 
     std::shared_ptr<const std::vector<std::shared_ptr<CDataDict>>> GetOpenDictionaries();
 

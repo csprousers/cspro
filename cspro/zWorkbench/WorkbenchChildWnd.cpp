@@ -5,6 +5,7 @@
 #include "WorkbenchExecutor.h"
 #include "WorkbenchLogicView.h"
 #include "WorkbenchPropertiesDlg.h"
+#include <zUtilF/FocusRestorer.h>
 #include <zDesignerF/CompilerOutputView.h>
 #include <zDesignerF/resource_shared.h>
 #include <zDesignerF/UWM.h>
@@ -281,7 +282,11 @@ void WorkbenchChildWnd::OnCompile()
 {
     ASSERT(m_workbenchExecutor == nullptr && !m_stopPending);
 
-    Compile();
+    // if it had focus, restore the focus to the source editor post-compilation
+    FocusRestorer focus_restorer;
+    focus_restorer.IfMatches(GetSourceLogicCtrl());
+
+    Compile(false);
 }
 
 
@@ -289,11 +294,15 @@ void WorkbenchChildWnd::OnRun()
 {
     ASSERT(m_workbenchExecutor == nullptr && !m_stopPending);
 
+    // if it had focus, restore the focus to the source editor post-run
+    FocusRestorer focus_restorer;
+    focus_restorer.IfMatches(GetSourceLogicCtrl());
+
     // save the files before running
     WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
     workbench_doc.SaveTextSources();
 
-    if( !Compile() )
+    if( !Compile(true) )
         return;
 
     // prior to running the code, clear any previous text in the
@@ -334,7 +343,7 @@ void WorkbenchChildWnd::OnUpdateStop(CCmdUI* const pCmdUI)
 }
 
 
-bool WorkbenchChildWnd::Compile()
+bool WorkbenchChildWnd::Compile(const bool run_mode)
 {
     WorkbenchDoc& workbench_doc = GetWorkbenchDoc();
     const WorkbenchProperties& properties = workbench_doc.GetProperties();
@@ -379,7 +388,7 @@ bool WorkbenchChildWnd::Compile()
         ErrorMessage::PostMessageForDisplay(exception);
     }
 
-    return ShowCompilationResults(workbench_application_loader.get(), exception_text);
+    return ShowCompilationResults(run_mode, workbench_application_loader.get(), exception_text);
 }
 
 
@@ -400,7 +409,7 @@ const Application& WorkbenchChildWnd::GetCompilationApplication()
 }
 
 
-bool WorkbenchChildWnd::ShowCompilationResults(WorkbenchApplicationLoader* const workbench_application_loader,
+bool WorkbenchChildWnd::ShowCompilationResults(const bool run_mode, WorkbenchApplicationLoader* const workbench_application_loader,
                                                const std::string& exception_text)
 {
     ASSERT(!exception_text.empty() || workbench_application_loader != nullptr);
@@ -497,10 +506,14 @@ bool WorkbenchChildWnd::ShowCompilationResults(WorkbenchApplicationLoader* const
 
     compiler_output_view.GetLogicCtrl()->SetReadOnlyText(compilation_results);
 
-    m_logicDlgBar.SelectCompilerOutputTab();
+    // when running, don't select the Compiler Output tab when there are no
+    // errors because the Runtime Results tab will immediately be selected;
+    // avoiding this selection prevents an unnecessary flicker
+    if( had_errors || !run_mode )
+        m_logicDlgBar.SelectCompilerOutputTab();
 
     if( had_errors )
-        ErrorMessage::PostMessageForDisplay("Compile Failed!");
+        AfxMessageBox(L"Compile Failed!");
 
     return !had_errors;
 }

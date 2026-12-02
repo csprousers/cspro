@@ -157,6 +157,9 @@
     <ClInclude Include="ErrmsgDlg.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="FocusRestorer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="HtmlDialogFunctionRunner.h">
       <Filter>Header Files</Filter>
     </ClInclude>
