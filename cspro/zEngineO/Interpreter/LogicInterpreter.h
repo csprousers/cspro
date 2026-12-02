@@ -204,6 +204,7 @@ protected:
     Engine::Value ex_errmsg(int program_index);
     Engine::Value ex_display(int program_index);
     Engine::Value ex_maketext(int program_index);
+    Engine::Value ex_tr(int program_index);
     Engine::Value ex_logtext(int program_index);
     Engine::Value ex_warning(int program_index);
     Engine::Value ex_variablevalue(int program_index);

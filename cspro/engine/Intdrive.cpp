@@ -608,7 +608,7 @@ void CIntDriver::AddIntDriverInstructions()
     OP_ENGVAL_ID(260, ex_setproperty);
     OP_ENGVAL(261, ex_logtext);
     OP_ENGVAL(262, ex_warning);
-    OP_ENGVAL_ID(263, ex_tr);
+    OP_ENGVAL(263, ex_tr);
     OP_ENGVAL(264, ex_uuid);
     OP_ENGVAL(265, ex_paradata);
     OP_ENGVAL(266, ex_sqlquery);

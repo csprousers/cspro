@@ -448,7 +448,6 @@ public:
 
     Engine::Value ex_getlanguage(int program_index);
     Engine::Value ex_setlanguage(int program_index);
-    Engine::Value ex_tr(int program_index);
 
     double  exmessageoverrides(int program_index);
 

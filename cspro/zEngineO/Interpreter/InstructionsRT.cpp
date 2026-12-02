@@ -329,7 +329,7 @@ LogicInterpreter::Instruction LogicInterpreter::m_instructions[] =
 /* 260 */   OP_ID(ex_setproperty),
 /* 261 */   OP(ex_logtext),
 /* 262 */   OP(ex_warning),
-/* 263 */   OP_ID(ex_tr),
+/* 263 */   OP(ex_tr),
 /* 264 */   OP(ex_uuid),
 /* 265 */   OP(ex_paradata),
 /* 266 */   OP(ex_sqlquery),

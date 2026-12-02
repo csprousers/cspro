@@ -312,6 +312,27 @@ Engine::Value LogicInterpreter::ex_maketext(const int program_index)
 }
 
 
+Engine::Value LogicInterpreter::ex_tr(const int program_index)
+{
+    const auto& va_node = GetNode<Nodes::VariableArguments>(program_index);
+    const MessageFile& user_message_file = m_engineData->GetUserMessageManager().GetMessageFile();
+
+    if( static_cast<DataType>(va_node.arguments[0]) == DataType::String )
+    {
+        const SharableString text = Evaluate<SharableString>(va_node.arguments[1]);
+        return user_message_file.GetTranslation(text);
+    }
+
+    else
+    {
+        ASSERT(static_cast<DataType>(va_node.arguments[0]) == DataType::Numeric);
+
+        const int message_number = Evaluate<int>(va_node.arguments[1]);
+        return user_message_file.GetMessageText(message_number);
+    }
+}
+
+
 Engine::Value LogicInterpreter::ex_logtext(const int program_index)
 {
     if( !Paradata::Logger::IsOpen() && !m_runtimeDriver->LogTextIfParadataLogIsNotOpen() )
