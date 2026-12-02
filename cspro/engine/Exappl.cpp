@@ -10,6 +10,7 @@
 #include "Exappl.h"
 #include <zEngineO/ApplicationLoader.h>
 #include <zEngineO/Block.h>
+#include <zEngineO/RuntimeDriver.h>
 #include <zEngineO/Userbar.h>
 #include <zPlatformO/PlatformInterface.h>
 #include <zUtilO/AppLoader.h>
@@ -31,7 +32,8 @@
 //
 //////////////////////////////////////////////////////////////////////////////
 
-CEngineDriver::CEngineDriver(Application* pApplication, bool bDoInterpreter, CompilerCreator* compiler_creator/* = nullptr*/)
+CEngineDriver::CEngineDriver(Application* pApplication, std::unique_ptr<RuntimeDriver> runtime_driver_for_interpreter,
+                             CompilerCreator* compiler_creator/* = nullptr*/)
     :   m_pApplication(pApplication),
         m_engineData(&m_EngineArea.GetEngineData()),
         m_pEngineArea(&m_EngineArea),
@@ -55,8 +57,8 @@ CEngineDriver::CEngineDriver(Application* pApplication, bool bDoInterpreter, Com
     ASSERT( m_pEngineArea != 0 );
     m_pEngineArea->SetEngineDriver( this );
 
-    if( bDoInterpreter )
-        m_pIntDriver = std::make_unique<CIntDriver>(*this);
+    if( runtime_driver_for_interpreter != nullptr )
+        m_pIntDriver = std::make_unique<CIntDriver>(*this, std::move(runtime_driver_for_interpreter));
 
     // process options & flags
     m_Issamod       = ModuleType::Designer;
@@ -92,8 +94,8 @@ CEngineDriver::CEngineDriver(Application* pApplication, bool bDoInterpreter, Com
 }
 
 
-CEngineDriver::CEngineDriver(CNPifFile* pPifFile)
-    :   CEngineDriver(pPifFile->GetApplication(), true)
+CEngineDriver::CEngineDriver(CNPifFile* pPifFile, std::unique_ptr<RuntimeDriver> runtime_driver_for_interpreter)
+    :   CEngineDriver(pPifFile->GetApplication(), std::move(runtime_driver_for_interpreter))
 {
     SetPifFile(pPifFile);
 }

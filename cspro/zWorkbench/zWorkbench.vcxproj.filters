@@ -60,6 +60,9 @@
     <ClCompile Include="WorkbenchPropertiesDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="WorkbenchRuntimeDriver.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="zWorkbench.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -120,6 +123,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="WorkbenchPropertiesDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkbenchRuntimeDriver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="zWorkbench.h">

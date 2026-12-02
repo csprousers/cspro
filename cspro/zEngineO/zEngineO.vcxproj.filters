@@ -470,6 +470,9 @@
     <ClCompile Include="RunnableSymbol.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="RuntimeDriver.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="RuntimeEvent.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -809,6 +812,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="RunnableSymbol.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="RuntimeDriver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="RuntimeEvent.h">

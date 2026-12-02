@@ -1,11 +1,12 @@
 #include "StdAfx.h"
 #include "BatchDriver.h"
 #include <zEngineO/EngineDictionary.h>
+#include <engine/BatchRuntimeDriver.h>
 #include <engine/Engine.h>
 
 
 BatchDriver::BatchDriver(CNPifFile& pff)
-    :   CEngineDriver(&pff),
+    :   CEngineDriver(&pff, std::make_unique<BatchRuntimeDriver>()),
         m_processSummaryReporter(nullptr),
         m_engineCase(nullptr)
 {

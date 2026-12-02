@@ -1,4 +1,4 @@
-﻿#include "StandardSystemIncludes.h"
+#include "StandardSystemIncludes.h"
 
 #undef  GENCODE
 #define GENCODE
@@ -7,6 +7,7 @@
 #include "CompIlad.h"
 #include "Engine.h"
 #include "Batdrv.h"
+#include "BatchRuntimeDriver.h"
 #include "RunModes.h"
 #include "Ctab.h"
 #include <zEngineO/Block.h>
@@ -29,7 +30,7 @@ static char THIS_FILE[]= __FILE__;
 //////////////////////////////////////////////////////////////////////////////
 
 CBatchDriverBase::CBatchDriverBase(Application* pApplication)
-    :   CEngineDriver(pApplication, true)
+    :   CEngineDriver(pApplication, std::make_unique<BatchRuntimeDriver>())
 {
     SetBatchMode( CRUNAPL_NONE );
     SetHasAnyTable( false );

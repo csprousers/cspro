@@ -9,17 +9,15 @@
 #include <engine/SelcaseManager.h>
 #include <zEngineO/LoopStack.h>
 #include <zEngineO/UserFunctionArgumentEvaluator.h>
-#include <zEngineF/WindowsApplicationInterface.h>
 #include <zUtilF/KeyboardLoader.h>
 #include <zIssaLib/CFlAdmin.h>
 #include <zReportO/Pre77ReportManager.h>
 
 
-CIntDriver::CIntDriver(CEngineDriver& engine_driver)
-    :   LogicInterpreter(engine_driver.m_pEngineArea->GetSharedEngineData(),
-                         std::make_shared<WindowsApplicationInterface>())
+CIntDriver::CIntDriver(CEngineDriver& /*engine_driver*/, std::unique_ptr<RuntimeDriver> /*runtime_driver*/)
+    :   LogicInterpreter(nullptr, nullptr, nullptr)
 {
-    ASSERT(0);
+    ASSERT(false);
 }
 
 CIntDriver::~CIntDriver() { ASSERT(false); }

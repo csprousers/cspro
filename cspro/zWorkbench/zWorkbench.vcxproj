@@ -36,6 +36,7 @@
     <ClCompile Include="WorkbenchLogicView.cpp" />
     <ClCompile Include="WorkbenchProperties.cpp" />
     <ClCompile Include="WorkbenchPropertiesDlg.cpp" />
+    <ClCompile Include="WorkbenchRuntimeDriver.cpp" />
     <ClCompile Include="zWorkbench.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -58,6 +59,7 @@
     <ClInclude Include="WorkbenchParadataDriver.h" />
     <ClInclude Include="WorkbenchProperties.h" />
     <ClInclude Include="WorkbenchPropertiesDlg.h" />
+    <ClInclude Include="WorkbenchRuntimeDriver.h" />
     <ClInclude Include="zWorkbench.h" />
   </ItemGroup>
   <ItemGroup>

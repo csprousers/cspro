@@ -12,11 +12,13 @@
 
 
 LogicInterpreter::LogicInterpreter(cs::non_null_shared_or_raw_ptr<EngineData> engine_data,
+                                   cs::non_null_shared_or_raw_ptr<RuntimeDriver> runtime_driver,
                                    cs::non_null_shared_or_raw_ptr<ApplicationInterface> application_interface)
     :   m_symbolTable(engine_data->symbol_table),
         m_logicByteCode(engine_data->logic_byte_code),
         m_currentEncodeType(EncodeType::Html),
         m_engineData(std::move(engine_data)),
+        m_runtimeDriver(std::move(runtime_driver)),
         m_applicationInterface(std::move(application_interface)),
         m_usingLogicSettingsV0(true)
 {

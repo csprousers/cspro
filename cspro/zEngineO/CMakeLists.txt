@@ -36,6 +36,7 @@ add_library(${PROJECT_NAME}
     Report.cpp
     ResponseProcessor.cpp
     RunnableSymbol.cpp
+    RuntimeDriver.cpp
     RuntimeEvent.cpp
     SaveArrayFile.cpp
     StringWriter.cpp

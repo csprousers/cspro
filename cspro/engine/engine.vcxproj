@@ -25,6 +25,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="BatchRuntimeDriver.cpp" />
     <ClCompile Include="Break.cpp" />
     <ClCompile Include="Cdeclare.cpp" />
     <ClCompile Include="CIterator.cpp" />
@@ -96,6 +97,7 @@
   <ItemGroup>
     <ClInclude Include="3dException.h" />
     <ClInclude Include="Apl.h" />
+    <ClInclude Include="BatchRuntimeDriver.h" />
     <ClInclude Include="Batdrv.h" />
     <ClInclude Include="BatIFaz.h" />
     <ClInclude Include="BinaryStorageFor80.h" />

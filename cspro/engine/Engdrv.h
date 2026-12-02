@@ -45,6 +45,7 @@ class InterpreterAccessor;
 namespace Listing { class ErrorLister; }
 class Pre74_CaseLevel;
 class Pre74_CaseRecord;
+class RuntimeDriver;
 struct RuntimeMessage;
 
 
@@ -147,8 +148,9 @@ public:
 
     // construction/destruction
 public:
-    CEngineDriver(Application* pApplication, bool bDoInterpreter, CompilerCreator* compiler_creator = nullptr);
-    CEngineDriver(CNPifFile* pPifFile);
+    CEngineDriver(Application* pApplication, std::unique_ptr<RuntimeDriver> runtime_driver_for_interpreter,
+                  CompilerCreator* compiler_creator = nullptr);
+    CEngineDriver(CNPifFile* pPifFile, std::unique_ptr<RuntimeDriver> runtime_driver_for_interpreter);
     virtual ~CEngineDriver();
 
     // marked as virtual to make it accessible outside of the engine library
