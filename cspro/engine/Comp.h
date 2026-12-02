@@ -545,7 +545,6 @@ public:
 
     // BasicTokenCompiler overrides
 protected:
-    const LogicSettings& GetLogicSettings() const override;
     void FormatMessageAndProcessParserMessage(Logic::ParserMessage& parser_message, va_list parg) override;
 
     // BaseCompiler overrides

@@ -24,6 +24,15 @@ LogicCompiler::~LogicCompiler()
 }
 
 
+const LogicSettings& LogicCompiler::GetLogicSettings() const
+{
+    if( m_engineData->application == nullptr )
+        throw ProgrammingErrorException();
+
+    return m_engineData->application->GetLogicSettings();
+}
+
+
 std::string LogicCompiler::GetCurrentProcName() const
 {
     return ( m_compilationSymbol != nullptr ) ? m_compilationSymbol->GetName() :

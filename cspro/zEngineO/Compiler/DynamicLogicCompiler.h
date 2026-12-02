@@ -16,14 +16,6 @@ public:
     using LogicCompiler::LogicCompiler;
 
 protected:
-    const LogicSettings& GetLogicSettings() const override
-    {
-        if( m_engineData->application == nullptr )
-            throw CreateCompilationException();
-
-        return m_engineData->application->GetLogicSettings();
-    }
-
     virtual CSProException CreateCompilationException(const char* const missing_method = nullptr) const
     {
         return CSProException("There was an error compiling the logic. CSPro currently supports the dynamic compilation "

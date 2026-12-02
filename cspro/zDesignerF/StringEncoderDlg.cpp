@@ -368,8 +368,8 @@ public:
     }
 
 protected:
-    const LogicSettings& GetLogicSettings() const override  { return m_logicSettings; }
-    virtual std::string GetCurrentProcName() const override { return std::string(); }
+    const LogicSettings& GetLogicSettings() const override { return m_logicSettings; }
+    std::string GetCurrentProcName() const override        { return std::string(); }
 
     void FormatMessageAndProcessParserMessage(Logic::ParserMessage& parser_message, va_list parg) override
     {

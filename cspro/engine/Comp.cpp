@@ -87,12 +87,6 @@ bool CEngineCompFunc::CompExpIsValidVar( bool bCheckLevel )
 }
 
 
-const LogicSettings& CEngineCompFunc::GetLogicSettings() const
-{
-    return m_pEngineDriver->GetApplication()->GetLogicSettings();
-}
-
-
 void CEngineCompFunc::FormatMessageAndProcessParserMessage(Logic::ParserMessage& parser_message, va_list parg)
 {
     if( ShouldSuppressErrorReporting() )

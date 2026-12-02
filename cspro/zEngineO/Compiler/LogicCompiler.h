@@ -682,6 +682,7 @@ public:
     // BasicTokenCompiler overrides
     // --------------------------------------------------------------------------
 public:
+    const LogicSettings& GetLogicSettings() const override;
     std::string GetCurrentProcName() const override;
 
 
