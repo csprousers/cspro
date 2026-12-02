@@ -434,10 +434,7 @@ public:
     double  expre77_setreportdata(int iExpr);
     double  expre77_report(int iExpr);
 
-
     double exsavepartial(int iExpr);
-    Engine::Value ex_getoperatorid(int program_index);
-    double exsetoperatorid(int iExpr);
 
     double  exdemode(int iExpr);
     double  exclrcase(int iExpr);

@@ -806,6 +806,9 @@ protected:
 protected:
     Engine::Value ex_diagnostics(int program_index);
 
+    Engine::Value ex_getoperatorid(int program_index);
+    Engine::Value ex_setoperatorid(int program_index);
+
 
     // --------------------------------------------------------------------------
     // query-related functions

@@ -215,7 +215,7 @@ LogicInterpreter::Instruction LogicInterpreter::m_instructions[] =
 
 /* 153 */   OP_ID(exmoveto),         // RHF Dec 09, 2003
 /* 154 */   OP(ex_nop_abort),     // an old implementation of exsavepartial [original: RHF Dec 01, 2003]
-/* 155 */   OP_ID(ex_getoperatorid), // RHF Dec 03, 2003
+/* 155 */   OP(ex_getoperatorid), // RHF Dec 03, 2003
 /* 156 */   OP(ex_for_next),      // RHC Sep 04, 2000
 /* 157 */   OP(ex_for_break),     // RHC Sep 04, 2000
 /* 158 */   OP_ID(ex_setfile),
@@ -312,7 +312,7 @@ LogicInterpreter::Instruction LogicInterpreter::m_instructions[] =
 /* 243 */   OP_ID(ex_getcaselabel),
 /* 244 */   OP_ID(exsetcaselabel),
 /* 245 */   OP_ID(exispartial),
-/* 246 */   OP_ID(exsetoperatorid),
+/* 246 */   OP(ex_setoperatorid),
 /* 247 */   OP_ID(exgetnote),
 /* 248 */   OP_ID(exeditnote),
 /* 249 */   OP_ID(exputnote),

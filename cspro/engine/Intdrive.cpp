@@ -500,7 +500,7 @@ void CIntDriver::AddIntDriverInstructions()
     OP_ENGVAL(152, ex_maketext);
     OP_DOUBLE(153, exmoveto);
     OP_ENGVAL(154, ex_nop_abort);
-    OP_ENGVAL_ID(155, ex_getoperatorid);
+    OP_ENGVAL(155, ex_getoperatorid);
     OP_ENGVAL(156, ex_for_next);
     OP_ENGVAL(157, ex_for_break);
     OP_ENGVAL_ID(158, ex_setfile);
@@ -591,7 +591,7 @@ void CIntDriver::AddIntDriverInstructions()
     OP_ENGVAL_ID(243, ex_getcaselabel);
     OP_DOUBLE(244, exsetcaselabel);
     OP_DOUBLE(245, exispartial);
-    OP_DOUBLE(246, exsetoperatorid);
+    OP_ENGVAL(246, ex_setoperatorid);
     OP_ENGVAL_ID(247, exgetnote);
     OP_ENGVAL_ID(248, exeditnote);
     OP_ENGVAL_ID(249, exputnote);

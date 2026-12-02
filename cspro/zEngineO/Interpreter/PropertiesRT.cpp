@@ -115,3 +115,28 @@ Engine::Value LogicInterpreter::ex_diagnostics(const int program_index)
 
     return diagnostics_text;
 }
+
+
+Engine::Value LogicInterpreter::ex_getoperatorid(int /*program_index*/)
+{
+    return m_runtimeDriver->GetOperatorId();
+}
+
+
+Engine::Value LogicInterpreter::ex_setoperatorid(const int program_index)
+{
+    const auto& fnn_node = GetNode<FNN_NODE>(program_index);
+    SharableString operator_id = Evaluate<SharableString>(fnn_node.fn_expr[0]);
+
+    // the maximum length of an operator ID is 32 characters
+    constexpr size_t MaximumOperatorIdLength = 32;
+
+    const size_t max_pos_utf8 = SO::WideGetOffset(*operator_id, MaximumOperatorIdLength);
+
+    if( max_pos_utf8 < operator_id->size() )
+        operator_id.MakeModifiable().resize(max_pos_utf8);
+
+    return Engine::Value::Bool(
+        m_runtimeDriver->SetOperatorId(std::move(operator_id))
+    );
+}

@@ -613,34 +613,6 @@ Engine::Value CIntDriver::exeditnote(const int program_index)
 }
 
 
-Engine::Value CIntDriver::ex_getoperatorid(const int program_index)
-{
-    if( Issamod == ModuleType::Entry )
-        return UTF8_TODO::GetUtf8(assert_cast<CEntryDriver*>(m_pEngineDriver)->GetOperatorId());
-
-    return Engine::Value::Undefined<SharableString>();
-}
-
-
-double CIntDriver::exsetoperatorid(int iExpr)
-{
-    if( Issamod != ModuleType::Entry )
-        return 0;
-
-    const FNN_NODE* pFun = (FNN_NODE*)PPT(iExpr);
-    CString operator_id = EvalAlphaExprCS(pFun->fn_expr[0]);
-
-    // the maximum length of an operator ID is 32 characters
-    constexpr int MaximumOperatorIdLength = 32;
-    if( operator_id.GetLength() > MaximumOperatorIdLength )
-        operator_id.Truncate(MaximumOperatorIdLength);
-
-    assert_cast<CEntryDriver*>(m_pEngineDriver)->SetOperatorId(operator_id);
-
-    return 1;
-}
-
-
 //----------------------------------------------------------------------
 //  ExExecSystem: execute EXECSYSTEM function
 //----------------------------------------------------------------------
