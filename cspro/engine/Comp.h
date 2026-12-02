@@ -602,14 +602,10 @@ public:
     void    useForPrecedence();
     void    stopUsingForPrecedence( int iGroupToUse );
 
-    int& GetLastFoundVariableIndex();
-
 
     // --------------------------------------------------------------------------
     // COMPILER_DLL_TODO...
     // --------------------------------------------------------------------------
-public:
-    int& get_COMPILER_DLL_TODO_Tokstindex() override { return GetLastFoundVariableIndex(); }
 private:
     int& get_COMPILER_DLL_TODO_InCompIdx() override { return m_InCompIdx; }
     std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() override { return m_loneAlphaFunctionCallTester; }
@@ -645,7 +641,5 @@ public:
 
 #define ObjInComp     m_pEngineCompFunc->m_ObjInComp // COMPILER_DLL_TODO, note: for reports and user-defined functions, ObjInComp = SymbolType::Application
 #define LvlInComp     m_pEngineCompFunc->m_LvlInComp
-
-#define Tokstindex    m_pEngineCompFunc->GetLastFoundVariableIndex()
 
 #define InCompIdx     m_pEngineCompFunc->m_InCompIdx

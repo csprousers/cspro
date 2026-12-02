@@ -17,6 +17,9 @@ public:
 
     Token& GetCurrentToken() const { return *m_currentToken; } // LOGIC_TODO eventually return: const Token&
 
+    int& GetCurrentTokenSymbolIndex() { return m_currentTokenSymbolIndex; } // LOGIC_TODO could this be m_currentToken->symbol->GetSymbolIndex() ?
+    const Symbol* GetCurrentTokenSymbol() const; // LOGIC_TODO could this be m_currentToken->symbol ?
+
     // Gets and processes the next token.
     const Token& NextToken() { return NextTokenWithPreference(SymbolType::None); }
 
@@ -93,6 +96,7 @@ private:
     std::unique_ptr<Token[]> m_tokens;
     const Token* m_tokensEnd;
     Token* m_currentToken;
+    int m_currentTokenSymbolIndex;
     std::vector<std::string> m_textTokensForProcessText;
 
     // some settings
@@ -102,10 +106,11 @@ private:
 };
 
 
-#define CurrentToken    (GetCurrentToken())
-#define Tkn             CurrentToken.code
-#define Tokstr          CurrentToken.text
-#define Tokvalue        CurrentToken.value
+#define CurrentToken (GetCurrentToken())
+#define Tkn          CurrentToken.code
+#define Tokstr       CurrentToken.text
+#define Tokvalue     CurrentToken.value
+#define Tokstindex   (GetCurrentTokenSymbolIndex())
 
 
 

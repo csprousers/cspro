@@ -138,7 +138,7 @@ public:
 private:
     Logic::SymbolTable& GetSymbolTable()        { return m_compiler.GetSymbolTable(); }
     const Logic::Token& GetCurrentToken() const { return m_compiler.GetCurrentToken(); }
-    int& get_COMPILER_DLL_TODO_Tokstindex()     { return m_compiler.get_COMPILER_DLL_TODO_Tokstindex(); }
+    int& GetCurrentTokenSymbolIndex()           { return m_compiler.GetCurrentTokenSymbolIndex(); }
 
 private:
     LogicCompiler& m_compiler;

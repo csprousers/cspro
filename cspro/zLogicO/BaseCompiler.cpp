@@ -21,10 +21,19 @@ BaseCompiler::BaseCompiler(SymbolTable& symbol_table)
         m_tokens(std::make_unique_for_overwrite<Token[]>(NumberTokensToBuffer)),
         m_tokensEnd(m_tokens.get() + NumberTokensToBuffer),
         m_currentToken(const_cast<Token*>(m_tokensEnd) - 1),
+        m_currentTokenSymbolIndex(-1),
         m_suppressErrorReporting(false),
         m_suppressExceptionsOnInvalidSymbols(false),
         m_preferredSymbolType(SymbolType::None)
 {
+}
+
+
+const Symbol* BaseCompiler::GetCurrentTokenSymbol() const
+{
+    return ( m_currentTokenSymbolIndex != -1 )
+        ? &m_symbolTable.GetAt(m_currentTokenSymbolIndex)
+        : nullptr;
 }
 
 

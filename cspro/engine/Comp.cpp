@@ -377,13 +377,6 @@ void CEngineCompFunc::stopUsingForPrecedence( int iGroupToUse )
 }
 
 
-int& CEngineCompFunc::GetLastFoundVariableIndex()
-{
-    static int xx = -1; // LOGIC_TODO
-    return xx;
-}
-
-
 
 // --------------------------------------------------------------------------
 // COMPILER_DLL_TODO...

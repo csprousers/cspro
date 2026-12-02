@@ -24,13 +24,6 @@ protected:
         return m_engineData->application->GetLogicSettings();
     }
 
-    void ProcessSymbol() override
-    {
-        // COMPILER_DLL_TODO LogicCompiler::ProcessSymbol's implementation sets Tokstindex,
-        // which is currently only in CEngineCompFunc, so only use the base version
-        BaseCompiler::ProcessSymbol();
-    }
-
     virtual CSProException CreateCompilationException(const char* const missing_method = nullptr) const
     {
         return CSProException("There was an error compiling the logic. CSPro currently supports the dynamic compilation "
@@ -47,7 +40,6 @@ private:
 
     void CompileExternalCodeLogic(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO(CompileExternalCodeLogic)
     bool CompileExternalCodeJavaScript(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO_ALLOW_OVERRIDE_BY_WORKBENCH(CompileExternalCodeJavaScript)
-    int& get_COMPILER_DLL_TODO_Tokstindex() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_Tokstindex)
     int& get_COMPILER_DLL_TODO_InCompIdx() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_InCompIdx)
     std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester)
     int CompileHas_COMPILER_DLL_TODO(int iVarNode) NOT_IMPLEMENTED_COMPILER_DLL_TODO(CompileHas_COMPILER_DLL_TODO)

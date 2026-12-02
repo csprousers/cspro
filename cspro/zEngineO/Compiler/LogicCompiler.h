@@ -709,7 +709,6 @@ public:
 public:
     friend class CEngineCompFunc; // COMPILER_DLL_TODO remove once all all functionality is in this class
 
-    virtual int& get_COMPILER_DLL_TODO_Tokstindex() = 0;
     virtual int& get_COMPILER_DLL_TODO_InCompIdx() = 0;
     virtual std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() = 0;
 
