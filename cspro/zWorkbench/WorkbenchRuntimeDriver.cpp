@@ -1,5 +1,12 @@
 #include "StdAfx.h"
 #include "WorkbenchRuntimeDriver.h"
+#include "RuntimeResultsJavaScriptPrinter.h"
+
+
+WorkbenchRuntimeDriver::WorkbenchRuntimeDriver(WorkbenchData& data) noexcept
+    :   m_data(data)
+{
+}
 
 
 bool WorkbenchRuntimeDriver::LogTextIfParadataLogIsNotOpen() const noexcept
@@ -13,4 +20,10 @@ bool WorkbenchRuntimeDriver::LogTextIfParadataLogIsNotOpen() const noexcept
 bool WorkbenchRuntimeDriver::JavaScriptEvaluationAtRuntimeStartCanUseActionInvoker() const noexcept
 {
     return true;
+}
+
+
+std::unique_ptr<JavaScript::Printer> WorkbenchRuntimeDriver::CreateJavaScriptPrinter()
+{
+    return std::make_unique<RuntimeResultsJavaScriptPrinter>(m_data.runtime_results_view);
 }

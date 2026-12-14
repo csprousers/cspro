@@ -41,6 +41,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h" />
+    <ClInclude Include="RuntimeResultsJavaScriptPrinter.h" />
     <ClInclude Include="RuntimeResultsLister.h" />
     <ClInclude Include="RuntimeResultsSystemMessageIssuer.h" />
     <ClInclude Include="RuntimeResultsWriteFile.h" />

@@ -71,6 +71,9 @@
     <ClInclude Include="resource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="RuntimeResultsJavaScriptPrinter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="RuntimeResultsLister.h">
       <Filter>Header Files</Filter>
     </ClInclude>

@@ -3,6 +3,7 @@
 #include "AllSymbols.h"
 #include "EngineAccessor.h"
 #include "EngineCaseConstructionReporter.h"
+#include "RuntimeDriver.h"
 #include "UserFunctionArgumentChecker.h"
 #include "UserFunctionArgumentEvaluator.h"
 #include "Interpreter/LogicInterpreter.h"
@@ -511,7 +512,14 @@ void EngineJavaScriptProcessor::EnsureExecutorEvaluationState(const ExecutorEval
     ASSERT(state >= ExecutorEvaluationState::PrinterOnly);
 
     if( m_executorEvaluationState < ExecutorEvaluationState::PrinterOnly )
-        m_executor->SetPrinter(std::make_unique<Printer>(m_engineData));
+    {
+        ASSERT(m_engineData.runtime_driver != nullptr);
+        std::unique_ptr<JavaScript::Printer> printer = m_engineData.runtime_driver->CreateJavaScriptPrinter();
+
+        m_executor->SetPrinter(
+            ( printer == nullptr ) ? std::make_unique<Printer>(m_engineData) : std::move(printer)
+        );
+    }
 
     if( state == ExecutorEvaluationState::FullRuntimeAccess )
     {

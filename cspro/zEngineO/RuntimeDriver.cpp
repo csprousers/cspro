@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "RuntimeDriver.h"
 #include "EngineValue.h"
+#include <zJavaScript/Executor.h>
 
 
 Engine::Value RuntimeDriver::GetOperatorId()
@@ -29,4 +30,10 @@ bool RuntimeDriver::JavaScriptEvaluationAtRuntimeStartCanUseActionInvoker() cons
     // of the Action Invoker cannot occur in the global context but must instead occur
     // in functions."
     return false;
+}
+
+
+std::unique_ptr<JavaScript::Printer> RuntimeDriver::CreateJavaScriptPrinter()
+{
+    return nullptr;
 }

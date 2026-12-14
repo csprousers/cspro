@@ -3,6 +3,7 @@
 #include <zEngineO/zEngineO.h>
 
 namespace Engine { class Value; }
+namespace JavaScript { struct Printer; }
 
 
 // --------------------------------------------------------------------------
@@ -48,4 +49,9 @@ public:
     // access to the Action Invoker.
     // The default implementation returns false.
     virtual bool JavaScriptEvaluationAtRuntimeStartCanUseActionInvoker() const noexcept;
+
+    // Returns a custom JavaScript printer that handles the console.log and print functions.
+    // The default implementation returns null, which means that
+    // EngineJavaScriptProcessor::Printer is used.
+    virtual std::unique_ptr<JavaScript::Printer> CreateJavaScriptPrinter();
 };
