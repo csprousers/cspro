@@ -40,6 +40,7 @@
     <ClCompile Include="zWorkbench.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="MessageSourcePrefixes.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="RuntimeResultsJavaScriptPrinter.h" />
     <ClInclude Include="RuntimeResultsLister.h" />

@@ -26,12 +26,14 @@ protected:
 
     const std::string& GetCurrentApplicationFilePath() override;
 
+private:
+    // dummy overrides
+    std::string GetCurrentProcName() const override;
     const CSettings* GetSettings_INTERPRETER_DLL_TODO() const override;
 
-private:
+    // overrides that throw exceptions
     static CSProException CreateUnimplementedException(const char* missing_method);
 
-    std::string GetCurrentProcName() const override;
     Engine::Value evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) override;
     double evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) override;
     InterpreterExecuteResult Report_Evaluate_INTERPRETER_DLL_TODO(Report& report) override;

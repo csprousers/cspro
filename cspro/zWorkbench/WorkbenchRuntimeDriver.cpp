@@ -25,5 +25,8 @@ bool WorkbenchRuntimeDriver::JavaScriptEvaluationAtRuntimeStartCanUseActionInvok
 
 std::unique_ptr<JavaScript::Printer> WorkbenchRuntimeDriver::CreateJavaScriptPrinter()
 {
-    return std::make_unique<RuntimeResultsJavaScriptPrinter>(m_data.runtime_results_view);
+    return std::make_unique<RuntimeResultsJavaScriptPrinter>(
+        m_data.runtime_results_view,
+        m_data.wb_properties.display_message_sources
+    );
 }

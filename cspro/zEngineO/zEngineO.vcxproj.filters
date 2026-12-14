@@ -661,6 +661,9 @@
     <ClInclude Include="Interpreter\InterpreterParadataDriver.h">
       <Filter>Header Files\Interpreter</Filter>
     </ClInclude>
+    <ClInclude Include="Interpreter\InterpreterVariableArgumentsMessageParameterEvaluator.h">
+      <Filter>Header Files\Interpreter</Filter>
+    </ClInclude>
     <ClInclude Include="Interpreter\LogicInterpreter.h">
       <Filter>Header Files\Interpreter</Filter>
     </ClInclude>

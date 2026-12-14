@@ -4,14 +4,13 @@
 #include "IntDrive.h"
 #include "ParadataDriver.h"
 #include <zEngineO/ApplicationLoader.h>
+#include <zEngineO/Interpreter/InterpreterVariableArgumentsMessageParameterEvaluator.h>
 #include <zPlatformO/PlatformInterface.h>
 #include <zAppO/Application.h>
 #include <zMessageO/Messages.h>
-#include <zMessageO/MessageEvaluator.h>
 #include <zMessageO/MessageManager.h>
 #include <zMessageO/RuntimeMessage.h>
 #include <zMessageO/SystemMessageIssuer.h>
-#include <zMessageO/VariableArgumentsMessageParameterEvaluator.h>
 #include <zListingO/ErrorLister.h>
 #include <zListingO/Lister.h>
 #include <zParadataO/Logger.h>
@@ -19,30 +18,11 @@
 
 namespace
 {
-    class EngineVariableArgumentsMessageParameterEvaluator : public VariableArgumentsMessageParameterEvaluator
-    {
-    public:
-        EngineVariableArgumentsMessageParameterEvaluator(CIntDriver* const interpreter)
-            :   m_interpreter(interpreter)
-        {
-        }
-
-        SharableString GetProc() override
-        {
-            return ( m_interpreter != nullptr ) ? m_interpreter->GetCurrentProcName() :
-                                                  "Unknown";
-        }
-
-    private:
-        CIntDriver* m_interpreter;
-    };
-
-
     class EngineSystemMessageIssuer : public SystemMessageIssuer
     {
     public:
         EngineSystemMessageIssuer(CEngineDriver* const pEngineDriver, Listing::ErrorLister* const compiler_error_lister)
-            :   SystemMessageIssuer(std::make_unique<EngineVariableArgumentsMessageParameterEvaluator>(pEngineDriver->m_pIntDriver.get())),
+            :   SystemMessageIssuer(std::make_unique<InterpreterVariableArgumentsMessageParameterEvaluator>(pEngineDriver->m_pIntDriver.get())),
                 m_pEngineDriver(pEngineDriver),
                 m_callOnSystemMessage(false)
         {

@@ -232,6 +232,7 @@
     <ClInclude Include="Interpreter\IncludesRT.h" />
     <ClInclude Include="Interpreter\InterpreterLoopStack.h" />
     <ClInclude Include="Interpreter\InterpreterParadataDriver.h" />
+    <ClInclude Include="Interpreter\InterpreterVariableArgumentsMessageParameterEvaluator.h" />
     <ClInclude Include="Interpreter\LogicInterpreter.h" />
     <ClInclude Include="Interpreter\LogicStackSaver.h" />
     <ClInclude Include="Interpreter\ProgramControlException.h" />

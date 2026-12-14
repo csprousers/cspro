@@ -24,10 +24,17 @@ void WorkbenchLogicInterpreter::RunWorkbench(const std::optional<int> logic_prog
 
     if( logic_program_index.has_value() )
     {
-        const Engine::Value result = ExecuteInstructions(*logic_program_index);
+        Engine::Value result = ExecuteInstructions(*logic_program_index);
 
         if( !result.IsUndefined() )
-            m_data.runtime_results_view.AddText(result.as<SharableString>());
+        {
+            SharableString result_text = std::move(result).as<SharableString>();
+
+            if( m_data.wb_properties.display_message_sources )
+                MessageSourcePrefixes::Prefix(result_text, MessageSourcePrefixes::LogicResult);
+
+            m_data.runtime_results_view.AddText(std::move(result_text));
+        }
     }
 
     StopRuntime();
@@ -37,9 +44,17 @@ void WorkbenchLogicInterpreter::RunWorkbench(const std::optional<int> logic_prog
 void WorkbenchLogicInterpreter::OpenListingFile()
 {
     ASSERT(m_engineData->lister == nullptr);
-    m_engineData->lister = std::make_unique<RuntimeResultsLister>(m_data.runtime_results_view);
 
-    m_engineData->system_message_issuer = std::make_unique<RuntimeResultsSystemMessageIssuer>(m_data.runtime_results_view);
+    m_engineData->lister = std::make_unique<RuntimeResultsLister>(
+        m_data.runtime_results_view,
+        m_data.wb_properties.display_message_sources
+    );
+
+    m_engineData->system_message_issuer = std::make_unique<RuntimeResultsSystemMessageIssuer>(
+        this,
+        m_data.runtime_results_view,
+        m_data.wb_properties.display_message_sources
+    );
 }
 
 
@@ -52,13 +67,13 @@ void WorkbenchLogicInterpreter::CloseListingFile()
 
 std::unique_ptr<Listing::WriteFile> WorkbenchLogicInterpreter::OpenWriteFile()
 {
-    return std::make_unique<RuntimeResultsWriteFile>(m_data.runtime_results_view);
+    return std::make_unique<RuntimeResultsWriteFile>(m_data.runtime_results_view, m_data.wb_properties.display_message_sources);
 }
 
 
 std::unique_ptr<InterpreterParadataDriver> WorkbenchLogicInterpreter::CreateParadataDriver()
 {
-    return std::make_unique<WorkbenchParadataDriver>(*this, m_data.runtime_results_view);
+    return std::make_unique<WorkbenchParadataDriver>(*this, m_data.runtime_results_view, m_data.wb_properties.display_message_sources);
 }
 
 
@@ -67,7 +82,14 @@ Engine::Value WorkbenchLogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
     Engine::Value value = LogicInterpreter::EvaluateJavaScriptAtRuntimeStart();
 
     if( !value.IsUndefined() )
-        m_data.runtime_results_view.AddText(value.as<SharableString>());
+    {
+        SharableString value_text = value.as<SharableString>();
+
+        if( m_data.wb_properties.display_message_sources )
+            MessageSourcePrefixes::Prefix(value_text, MessageSourcePrefixes::JavaScriptResult);
+
+        m_data.runtime_results_view.AddText(std::move(value_text));
+    }
 
     return value;
 }
@@ -152,6 +174,12 @@ const std::string& WorkbenchLogicInterpreter::GetCurrentApplicationFilePath()
 }
 
 
+std::string WorkbenchLogicInterpreter::GetCurrentProcName() const
+{
+    return "Logic Workbench";
+}
+
+
 const CSettings* WorkbenchLogicInterpreter::GetSettings_INTERPRETER_DLL_TODO() const
 {
     return nullptr;
@@ -176,7 +204,6 @@ CSProException WorkbenchLogicInterpreter::CreateUnimplementedException(const cha
 
 #pragma warning(disable:4100) // 'identifier': unreferenced formal parameter
 
-std::string WorkbenchLogicInterpreter::GetCurrentProcName() const { throw CreateUnimplementedException("GetCurrentProcName"); }
 Engine::Value WorkbenchLogicInterpreter::evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) { throw CreateUnimplementedException("evalexpr_INTERPRETER_DLL_TODO"); }
 double WorkbenchLogicInterpreter::evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) { throw CreateUnimplementedException("evalexpr_INTERPRETER_DLL_TODO"); }
 InterpreterExecuteResult WorkbenchLogicInterpreter::Report_Evaluate_INTERPRETER_DLL_TODO(Report& report) { throw CreateUnimplementedException("Report_Evaluate_INTERPRETER_DLL_TODO"); }
