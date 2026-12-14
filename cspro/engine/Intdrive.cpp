@@ -1058,56 +1058,10 @@ Engine::Value CIntDriver::expersistentsymbolreset(int iExpr)
 }
 
 
-const std::vector<UserFunction*>& CIntDriver::GetSpecialFunctions()
-{
-    if( m_specialFunctions.empty() )
-    {
-        // check which of the special functions exists
-        for( const SpecialFunction::Definition& special_function : SpecialFunction::GetDefinitions() )
-        {
-            UserFunction* user_function = nullptr;
-
-            try
-            {
-                if( GetSymbolTable().NameExists(special_function.name) )
-                {
-                    user_function = &assert_cast<UserFunction&>(GetSymbolTable().FindSymbolOfType(special_function.name, SymbolType::UserFunction));
-
-                    // make sure the function is defined in a valid way
-                    if( special_function.returns != user_function->GetReturnType() ||
-                        !special_function.ValidateParameters(user_function->GetParameterSymbolTypes()) )
-                    {
-                        // in CSPro 8.1, special function are checked in logic
-                        ASSERT(m_engineData->PredatesCompiledLogicVersion(Serializer::Iteration_8_1_000_1));
-                        user_function = nullptr;
-                    }
-                }
-            }
-
-            catch(...)
-            {
-                // in the future, perhaps symbols of other types should not be allowed to use the names of special functions
-                ASSERT(user_function == nullptr);
-            }
-
-            m_specialFunctions.emplace_back(user_function);
-        }
-    }
-
-    return m_specialFunctions;
-}
-
-
-bool CIntDriver::HasSpecialFunction(const SpecialFunction::Code special_function)
-{
-    return ( GetSpecialFunctions()[static_cast<size_t>(special_function)] != nullptr );
-}
-
-
 Engine::Value CIntDriver::ExecSpecialFunction(const int iSymVar, const SpecialFunction::Code special_function,
                                               std::vector<std::variant<double, SharableString>> arguments)
 {
-    UserFunction* const user_function = GetSpecialFunctions()[static_cast<size_t>(special_function)];
+    UserFunction* const user_function = GetSpecialFunction(special_function);
 
     if( user_function == nullptr )
     {
@@ -1163,7 +1117,7 @@ Engine::Value CIntDriver::ExecSpecialFunction(const int iSymVar, const SpecialFu
 
 bool CIntDriver::ExecuteOnSystemMessage(const MessageType message_type, const int message_number, const std::string& message_text)
 {
-    const UserFunction* const user_function = GetSpecialFunctions()[static_cast<size_t>(SpecialFunction::Code::OnSystemMessage)];
+    const UserFunction* const user_function = GetSpecialFunction(SpecialFunction::Code::OnSystemMessage);
     ASSERT(user_function != nullptr);
 
     // OnSystemMessage can have one to three arguments (up to two numerics and one string);

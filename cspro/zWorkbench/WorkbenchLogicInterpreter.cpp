@@ -181,7 +181,6 @@ Engine::Value WorkbenchLogicInterpreter::evalexpr_INTERPRETER_DLL_TODO(Engine::V
 double WorkbenchLogicInterpreter::evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) { throw CreateUnimplementedException("evalexpr_INTERPRETER_DLL_TODO"); }
 InterpreterExecuteResult WorkbenchLogicInterpreter::Report_Evaluate_INTERPRETER_DLL_TODO(Report& report) { throw CreateUnimplementedException("Report_Evaluate_INTERPRETER_DLL_TODO"); }
 Engine::Value WorkbenchLogicInterpreter::RunSoonToBeRemovedFeature(std::string_view feature_sv, int program_index, void* tag) { throw CreateUnimplementedException("RunSoonToBeRemovedFeature"); }
-bool WorkbenchLogicInterpreter::HasSpecialFunction(SpecialFunction::Code special_function) { throw CreateUnimplementedException("HasSpecialFunction"); }
 Engine::Value WorkbenchLogicInterpreter::ExecSpecialFunction(int symbol_index, SpecialFunction::Code special_function, std::vector<std::variant<double, SharableString>> arguments) { throw CreateUnimplementedException("ExecSpecialFunction"); }
 int WorkbenchLogicInterpreter::Get_m_iExSymbol_INTERPRETER_DLL_TODO() { throw CreateUnimplementedException("Get_m_iExSymbol_INTERPRETER_DLL_TODO"); }
 Symbol* WorkbenchLogicInterpreter::GetFromSymbolOrEngineItemWorker_INTERPRETER_DLL_TODO(const SymbolReference<Symbol*>& symbol_reference, bool use_exceptions) { throw CreateUnimplementedException("GetFromSymbolOrEngineItemWorker_INTERPRETER_DLL_TODO"); }

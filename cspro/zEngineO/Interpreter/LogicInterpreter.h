@@ -969,8 +969,15 @@ private:
     // UserFunction object
     // (UserFunctionRT.cpp)
     // --------------------------------------------------------------------------
+public:
+    bool HasSpecialFunction(SpecialFunction::Code special_function);
+    UserFunction* GetSpecialFunction(SpecialFunction::Code special_function);
+
 protected:
     Engine::Value ex_UserFunction_compute(int program_index);
+
+private:
+    std::vector<UserFunction*> m_specialFunctions;
 
 
     // --------------------------------------------------------------------------
@@ -1074,7 +1081,6 @@ private:
     virtual InterpreterExecuteResult Report_Evaluate_INTERPRETER_DLL_TODO(Report& report) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual Engine::Value RunSoonToBeRemovedFeature(std::string_view feature_sv, int program_index, void* tag) = 0;
 public:
-    virtual bool HasSpecialFunction(SpecialFunction::Code special_function) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual Engine::Value ExecSpecialFunction(int symbol_index, SpecialFunction::Code special_function, std::vector<std::variant<double, SharableString>> arguments) = 0; // INTERPRETER_DLL_TODO remove as virtual
 private:
     virtual int Get_m_iExSymbol_INTERPRETER_DLL_TODO() = 0;

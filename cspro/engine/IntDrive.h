@@ -765,12 +765,9 @@ public:
     Engine::Value ExecuteInstructions(int program_index) override;
 
 private:
-    const std::vector<UserFunction*>& GetSpecialFunctions();
-    std::vector<UserFunction*> m_specialFunctions;
     bool m_bExecSpecFunc;
 
 public:
-    bool HasSpecialFunction(SpecialFunction::Code special_function) override;
     Engine::Value ExecSpecialFunction(int symbol_index, SpecialFunction::Code special_function, std::vector<std::variant<double, SharableString>> arguments) override;
 
     bool ExecuteOnSystemMessage(MessageType message_type, int message_number, const std::string& message_text);
