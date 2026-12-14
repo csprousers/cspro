@@ -26,7 +26,8 @@ void WorkbenchLogicInterpreter::RunWorkbench(const std::optional<int> logic_prog
     {
         Engine::Value result = ExecuteInstructions(*logic_program_index);
 
-        if( !result.IsUndefined() )
+        if( ( m_data.wb_properties.display_last_result == WBProperties::DisplayLastResult::Always ) ||
+            ( m_data.wb_properties.display_last_result == WBProperties::DisplayLastResult::WhenNotUndefined && !result.IsUndefined() ) )
         {
             SharableString result_text = std::move(result).as<SharableString>();
 
@@ -81,7 +82,8 @@ Engine::Value WorkbenchLogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
 {
     Engine::Value value = LogicInterpreter::EvaluateJavaScriptAtRuntimeStart();
 
-    if( !value.IsUndefined() )
+    if( ( m_data.wb_properties.display_last_result == WBProperties::DisplayLastResult::Always ) ||
+        ( m_data.wb_properties.display_last_result == WBProperties::DisplayLastResult::WhenNotUndefined && !value.IsUndefined() ) )
     {
         SharableString value_text = value.as<SharableString>();
 

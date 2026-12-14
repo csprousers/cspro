@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "WorkbenchPropertiesDlg.h"
+#include <zUtilO/DataExchange.h>
 
 
 // --------------------------------------------------------------------------
@@ -46,11 +47,12 @@ std::tuple<std::optional<Application>, std::optional<WBProperties>> WorkbenchPro
 WorkbenchPropertiesDlg::WorkbenchPropertiesDlg(WorkbenchPropertiesDlgRunner& wb_dlg_runner, CWnd* const pParent/* = nullptr*/)
     :   CDialog(IDD_WORKBENCH_PROPERTIES, pParent),
         m_wbDlgRunner(wb_dlg_runner),
-        m_errmsgMode(-1),
         m_errmsgModeRadioEnumHelper({ WBProperties::ErrmsgMode::Log,
                                       WBProperties::ErrmsgMode::Display,
-                                      WBProperties::ErrmsgMode::Both })
-
+                                      WBProperties::ErrmsgMode::Both }),
+        m_displayLastResultRadioEnumHelper({ WBProperties::DisplayLastResult::Always,
+                                             WBProperties::DisplayLastResult::WhenNotUndefined,
+                                             WBProperties::DisplayLastResult::Never})
 {
     PropertiesToForm(m_wbDlgRunner.m_workbenchProperties.GetWBProperties());
 }
@@ -62,23 +64,21 @@ void WorkbenchPropertiesDlg::DoDataExchange(CDataExchange* const pDX)
 
     DDX_Check(pDX, IDC_AUTO_ADD_OPEN_DICTS, m_wbDlgRunner.m_dialogWbProperties->add_open_dictionaries);
     DDX_Check(pDX, IDC_EVALUATE_JAVASCRIPT_WITH_LOGIC, m_wbDlgRunner.m_dialogWbProperties->evaluate_js_with_logic);
+    DDX_CBIndex(pDX, IDC_ERRMSG_RESULT, m_errmsgModeRadioEnumHelper, m_wbDlgRunner.m_dialogWbProperties->errmsg_mode);
+    DDX_CBIndex(pDX, IDC_DISPLAY_LAST_RESULT, m_displayLastResultRadioEnumHelper, m_wbDlgRunner.m_dialogWbProperties->display_last_result);
     DDX_Check(pDX, IDC_DISPLAY_MESSAGE_SOURCES, m_wbDlgRunner.m_dialogWbProperties->display_message_sources);
-    DDX_Radio(pDX, IDC_ERRMSG_LOG, m_errmsgMode);
 }
 
 
 void WorkbenchPropertiesDlg::PropertiesToForm(const WBProperties& wb_properties)
 {
     m_wbDlgRunner.m_dialogWbProperties.emplace(wb_properties);
-    m_errmsgMode = m_errmsgModeRadioEnumHelper.ToForm(m_wbDlgRunner.m_dialogWbProperties->errmsg_mode);
 }
 
 
 void WorkbenchPropertiesDlg::FormToProperties()
 {
     UpdateData(TRUE);
-
-    m_wbDlgRunner.m_dialogWbProperties->errmsg_mode = m_errmsgModeRadioEnumHelper.FromForm(m_errmsgMode);
 }
 
 

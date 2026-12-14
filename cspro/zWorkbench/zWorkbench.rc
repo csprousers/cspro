@@ -345,17 +345,18 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSM
 CAPTION "Logic Workbench Properties"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    GROUPBOX        "General Options",IDC_STATIC,0,0,235,64
+    GROUPBOX        "General Options",IDC_STATIC,0,0,240,69
     CONTROL         "Add all open dictionaries to CSPro logic as external dictionaries",IDC_AUTO_ADD_OPEN_DICTS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,9,15,215,10
     CONTROL         "Evaluate JavaScript as a global script when running CSPro logic",IDC_EVALUATE_JAVASCRIPT_WITH_LOGIC,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,9,31,224,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,9,31,217,10
+    LTEXT           "Result of 'errmsg' function:",IDC_STATIC,9,48,87,8
+    COMBOBOX        IDC_ERRMSG_RESULT,104,46,126,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "Runtime Results",IDC_STATIC,0,80,240,52
+    LTEXT           "Display the result of the last statement:",IDC_STATIC,9,96,128,8
+    COMBOBOX        IDC_DISPLAY_LAST_RESULT,144,94,86,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     CONTROL         "Display the source of runtime messages",IDC_DISPLAY_MESSAGE_SOURCES,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,9,47,224,10
-    GROUPBOX        "Result of 'errmsg' Function",IDC_STATIC,0,73,235,60
-    CONTROL         "Log message to Runtime Results",IDC_ERRMSG_LOG,"Button",BS_AUTORADIOBUTTON | WS_GROUP,9,85,119,10
-    CONTROL         "Display message visually",IDC_ERRMSG_DISPLAY,"Button",BS_AUTORADIOBUTTON,9,100,94,10
-    CONTROL         "Both (log and display)",IDC_ERRMSG_BOTH,"Button",BS_AUTORADIOBUTTON,9,115,85,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,9,113,143,10
 END
 
 
@@ -381,6 +382,33 @@ END
 
 IDD_WORKBENCH_PROPERTIES AFX_DIALOG_LAYOUT
 BEGIN
+    0
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog Info
+//
+
+IDD_WORKBENCH_PROPERTIES DLGINIT
+BEGIN
+    IDC_ERRMSG_RESULT, 0x403, 31, 0
+0x6f4c, 0x2067, 0x656d, 0x7373, 0x6761, 0x2065, 0x6f74, 0x5220, 0x6e75, 
+0x6974, 0x656d, 0x5220, 0x7365, 0x6c75, 0x7374, "\000" 
+    IDC_ERRMSG_RESULT, 0x403, 25, 0
+0x6944, 0x7073, 0x616c, 0x2079, 0x656d, 0x7373, 0x6761, 0x2065, 0x6976, 
+0x7573, 0x6c61, 0x796c, "\000" 
+    IDC_ERRMSG_RESULT, 0x403, 23, 0
+0x6f42, 0x6874, 0x2820, 0x6f6c, 0x2067, 0x6e61, 0x2064, 0x6964, 0x7073, 
+0x616c, 0x2979, "\000" 
+    IDC_DISPLAY_LAST_RESULT, 0x403, 7, 0
+0x6c41, 0x6177, 0x7379, "\000" 
+    IDC_DISPLAY_LAST_RESULT, 0x403, 19, 0
+0x6857, 0x6e65, 0x6e20, 0x746f, 0x7520, 0x646e, 0x6665, 0x6e69, 0x6465, 
+"\000" 
+    IDC_DISPLAY_LAST_RESULT, 0x403, 6, 0
+0x654e, 0x6576, 0x0072, 
     0
 END
 

@@ -9,12 +9,14 @@
 
 struct WBProperties
 {
+    enum class ErrmsgMode { Log, Display, Both };
+    enum class DisplayLastResult { Always, WhenNotUndefined, Never };
+
     bool add_open_dictionaries = true;
     bool evaluate_js_with_logic = false;
-    bool display_message_sources = false;
-
-    enum class ErrmsgMode { Log, Display, Both };
     ErrmsgMode errmsg_mode = ErrmsgMode::Log;
+    DisplayLastResult display_last_result = DisplayLastResult::WhenNotUndefined;
+    bool display_message_sources = false;
 
     bool operator==(const WBProperties& rhs) const noexcept;
     bool operator!=(const WBProperties& rhs) const noexcept { return !( *this == rhs ); }

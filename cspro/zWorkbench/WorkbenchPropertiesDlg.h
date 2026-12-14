@@ -50,6 +50,6 @@ private:
 
 private:
     WorkbenchPropertiesDlgRunner& m_wbDlgRunner;
-    int m_errmsgMode;
     RadioEnumHelper<WBProperties::ErrmsgMode> m_errmsgModeRadioEnumHelper;
+    RadioEnumHelper<WBProperties::DisplayLastResult> m_displayLastResultRadioEnumHelper;
 };
