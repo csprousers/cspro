@@ -45,7 +45,6 @@ class InterpreterAccessor;
 namespace Listing { class ErrorLister; }
 class Pre74_CaseLevel;
 class Pre74_CaseRecord;
-class RuntimeDriver;
 struct RuntimeMessage;
 
 

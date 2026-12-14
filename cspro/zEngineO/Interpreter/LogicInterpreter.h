@@ -26,7 +26,6 @@ class InterpreterParadataDriver;
 class JsonReaderInterface;
 class LoopStack;
 class PortableColor;
-class RuntimeDriver;
 struct RuntimeMessage;
 struct sqlite3;
 class SyncClient;
@@ -53,7 +52,6 @@ class ZENGINEO_API LogicInterpreter
 {
 public:
     LogicInterpreter(cs::non_null_shared_or_raw_ptr<EngineData> engine_data,
-                     cs::non_null_shared_or_raw_ptr<RuntimeDriver> runtime_driver,
                      cs::non_null_shared_or_raw_ptr<ApplicationInterface> application_interface);
     virtual ~LogicInterpreter();
 
@@ -1067,7 +1065,7 @@ public:
 
 protected:
     cs::non_null_shared_or_raw_ptr<EngineData> m_engineData;
-    cs::non_null_shared_or_raw_ptr<RuntimeDriver> m_runtimeDriver;
+    RuntimeDriver& m_runtimeDriver;
     cs::non_null_shared_or_raw_ptr<ApplicationInterface> m_applicationInterface;
     bool m_usingLogicSettingsV0;
 

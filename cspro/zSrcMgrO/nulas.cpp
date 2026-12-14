@@ -14,8 +14,8 @@
 #include <zReportO/Pre77ReportManager.h>
 
 
-CIntDriver::CIntDriver(CEngineDriver& /*engine_driver*/, std::unique_ptr<RuntimeDriver> /*runtime_driver*/)
-    :   LogicInterpreter(nullptr, nullptr, nullptr)
+CIntDriver::CIntDriver(CEngineDriver& /*engine_driver*/)
+    :   LogicInterpreter(nullptr, nullptr)
 {
     ASSERT(false);
 }

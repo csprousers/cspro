@@ -4,7 +4,6 @@
 #include "RuntimeResultsSystemMessageIssuer.h"
 #include "RuntimeResultsWriteFile.h"
 #include "WorkbenchParadataDriver.h"
-#include "WorkbenchRuntimeDriver.h"
 #include <zToolsO/ApplicationInterfaceCreator.h>
 #include <zMessageO/RuntimeMessage.h>
 #include <zEngineO/Interpreter/ProgramControlException.h>
@@ -13,9 +12,7 @@
 
 
 WorkbenchLogicInterpreter::WorkbenchLogicInterpreter(WorkbenchData& data)
-    :   LogicInterpreter(data.engine_data,
-                         std::make_unique<WorkbenchRuntimeDriver>(),
-                         ApplicationInterface::Create()),
+    :   LogicInterpreter(data.engine_data, ApplicationInterface::Create()),
         m_data(data)
 {
 }

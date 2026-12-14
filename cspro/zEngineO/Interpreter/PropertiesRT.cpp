@@ -119,7 +119,7 @@ Engine::Value LogicInterpreter::ex_diagnostics(const int program_index)
 
 Engine::Value LogicInterpreter::ex_getoperatorid(int /*program_index*/)
 {
-    return m_runtimeDriver->GetOperatorId();
+    return m_runtimeDriver.GetOperatorId();
 }
 
 
@@ -137,6 +137,6 @@ Engine::Value LogicInterpreter::ex_setoperatorid(const int program_index)
         operator_id.MakeModifiable().resize(max_pos_utf8);
 
     return Engine::Value::Bool(
-        m_runtimeDriver->SetOperatorId(std::move(operator_id))
+        m_runtimeDriver.SetOperatorId(std::move(operator_id))
     );
 }

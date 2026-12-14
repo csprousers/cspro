@@ -3,6 +3,7 @@
 #include "WorkbenchApplicationLoader.h"
 #include "WorkbenchLogicCompiler.h"
 #include "WorkbenchLogicInterpreter.h"
+#include "WorkbenchRuntimeDriver.h"
 #include <zEngineO/ApplicationBuilder.h>
 
 
@@ -144,6 +145,9 @@ void WorkbenchEngine::CancelOperation()
 
 void WorkbenchEngine::Run()
 {
+    ASSERT(m_engineData.runtime_driver == nullptr);
+    m_engineData.runtime_driver = std::make_unique<WorkbenchRuntimeDriver>();
+
     WorkbenchLogicInterpreter interpreter(m_data);
     const RAII::SetValueAndRestoreOnDestruction interpreter_modifier(m_interpreter, &interpreter);
 

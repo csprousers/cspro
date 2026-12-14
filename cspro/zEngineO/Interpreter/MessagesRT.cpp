@@ -335,7 +335,7 @@ Engine::Value LogicInterpreter::ex_tr(const int program_index)
 
 Engine::Value LogicInterpreter::ex_logtext(const int program_index)
 {
-    if( !Paradata::Logger::IsOpen() && !m_runtimeDriver->LogTextIfParadataLogIsNotOpen() )
+    if( !Paradata::Logger::IsOpen() && !m_runtimeDriver.LogTextIfParadataLogIsNotOpen() )
         return Engine::Value::Bool(false);
 
     int message_number;

@@ -163,6 +163,8 @@ void EngineData::ClearForRuntimeReuse()
 {
     Clear();
 
+    runtime_driver.reset();
+
     system_message_manager.reset();
     user_message_manager.reset();
     user_message_evaluator.reset();

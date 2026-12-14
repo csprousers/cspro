@@ -57,8 +57,14 @@ CEngineDriver::CEngineDriver(Application* pApplication, std::unique_ptr<RuntimeD
     ASSERT( m_pEngineArea != 0 );
     m_pEngineArea->SetEngineDriver( this );
 
+    // optionally set up the interpreter
     if( runtime_driver_for_interpreter != nullptr )
-        m_pIntDriver = std::make_unique<CIntDriver>(*this, std::move(runtime_driver_for_interpreter));
+    {
+        ASSERT(m_engineData->runtime_driver == nullptr);
+        m_engineData->runtime_driver = std::move(runtime_driver_for_interpreter);
+
+        m_pIntDriver = std::make_unique<CIntDriver>(*this);
+    }
 
     // process options & flags
     m_Issamod       = ModuleType::Designer;

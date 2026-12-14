@@ -43,9 +43,8 @@
 //
 //------------------------------------------------------------------------
 
-CIntDriver::CIntDriver(CEngineDriver& engine_driver, std::unique_ptr<RuntimeDriver> runtime_driver)
+CIntDriver::CIntDriver(CEngineDriver& engine_driver)
     :   LogicInterpreter(engine_driver.getEngineAreaPtr()->GetSharedEngineData(),
-                         std::move(runtime_driver),
                          ApplicationInterface::Create()),
         m_aFixedDimensions(ONE_BASED),
         m_pEngineDriver(&engine_driver),

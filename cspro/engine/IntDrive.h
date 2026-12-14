@@ -134,7 +134,7 @@ private:
 // --- Methods -------------------------------------------------------------
 public:
     // --- constructor/destructor/initialization
-    CIntDriver(CEngineDriver& engine_driver, std::unique_ptr<RuntimeDriver> runtime_driver);
+    CIntDriver(CEngineDriver& engine_driver);
     ~CIntDriver();
 
     void StartApplication();

@@ -17,6 +17,7 @@ class MessageManager;
 class PFF;
 class SystemMessageFormatter;
 class SystemMessageIssuer;
+class RuntimeDriver;
 
 
 struct ZENGINEO_API EngineData
@@ -28,6 +29,10 @@ struct ZENGINEO_API EngineData
     // A way to access engine methods and objects not currently in zEngineO.
     // This object is non-null (passed in via the the constructor).
     std::shared_ptr<EngineAccessor> engine_accessor;
+
+    // Application-specific functionality used by the interpreter.
+    // LogicInterpreter cannot be instantiated without this being non-null.
+    std::shared_ptr<RuntimeDriver> runtime_driver;
 
     // Engine settings.
     EngineSettings engine_settings;
