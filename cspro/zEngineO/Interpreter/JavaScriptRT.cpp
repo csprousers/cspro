@@ -40,7 +40,7 @@ Engine::Value LogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
         [this](EngineJavaScriptProcessor& javascript_processor) -> Engine::Value
         {
             const JavaScript::Value js_result = javascript_processor.EvaluateApplicationStartupBytecode(
-                EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess()
+                m_runtimeDriver.JavaScriptEvaluationAtRuntimeStartCanUseActionInvoker()
             );
 
             return js_result.IsUndefined()
@@ -55,17 +55,6 @@ Engine::Value LogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
     }
 
     return result;
-}
-
-
-bool LogicInterpreter::EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const
-{
-    // INTERPRETER_DLL_TODO: fully set up all application objects before JavaScript
-    // is evaluated so that the Action Invoker can be used; the helps currently say:
-    // "The Action Invoker is not available during the application startup, so any use
-    // of the Action Invoker cannot occur in the global context but must instead occur
-    // in functions."
-    return false;
 }
 
 

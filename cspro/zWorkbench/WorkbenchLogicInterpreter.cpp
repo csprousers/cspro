@@ -70,12 +70,6 @@ Engine::Value WorkbenchLogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
 }
 
 
-bool WorkbenchLogicInterpreter::EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const
-{
-    return true;
-}
-
-
 Engine::Value WorkbenchLogicInterpreter::ExecuteInstructions(int program_index)
 {
     std::optional<Engine::Value> last_evaluated_value;

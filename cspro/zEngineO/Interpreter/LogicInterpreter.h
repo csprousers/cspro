@@ -584,7 +584,6 @@ protected:
     Engine::Value ExecuteWithJavaScriptProcessor(const std::function<Engine::Value(EngineJavaScriptProcessor&)>& callback_function);
 
     virtual Engine::Value EvaluateJavaScriptAtRuntimeStart();
-    virtual bool EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const;
 
 private:
     std::optional<JavaScript::Value> ConvertValueToJavaScript(EngineJavaScriptProcessor& javascript_processor,

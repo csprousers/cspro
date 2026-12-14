@@ -8,3 +8,9 @@ bool WorkbenchRuntimeDriver::LogTextIfParadataLogIsNotOpen() const noexcept
     // logtext messages are displayed in the Runtime Results (by WorkbenchParadataDriver)
     return true;
 }
+
+
+bool WorkbenchRuntimeDriver::JavaScriptEvaluationAtRuntimeStartCanUseActionInvoker() const noexcept
+{
+    return true;
+}

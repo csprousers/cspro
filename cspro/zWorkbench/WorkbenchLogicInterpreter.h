@@ -19,7 +19,6 @@ protected:
     std::unique_ptr<InterpreterParadataDriver> CreateParadataDriver() override;
 
     Engine::Value EvaluateJavaScriptAtRuntimeStart() override;
-    bool EvaluateJavaScriptAtRuntimeStartWithFullRuntimeAccess() const override;
 
     Engine::Value ExecuteInstructions(int program_index) override;
 

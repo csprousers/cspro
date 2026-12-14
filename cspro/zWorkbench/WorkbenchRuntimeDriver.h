@@ -6,5 +6,7 @@
 class WorkbenchRuntimeDriver : public RuntimeDriver
 {
 public:
-    bool LogTextIfParadataLogIsNotOpen() const noexcept;
+    bool LogTextIfParadataLogIsNotOpen() const noexcept override;
+
+    bool JavaScriptEvaluationAtRuntimeStartCanUseActionInvoker() const noexcept override;
 };
