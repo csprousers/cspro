@@ -8,7 +8,7 @@ class WorkbenchLogicInterpreter : public LogicInterpreter
 public:
     WorkbenchLogicInterpreter(WorkbenchData& data);
 
-    void RunWorkbench(int logic_program_index);
+    void RunWorkbench(std::optional<int> logic_program_index);
 
 protected:
     void OpenListingFile() override;
@@ -23,6 +23,8 @@ protected:
     Engine::Value ExecuteInstructions(int program_index) override;
 
     int HandleErrorMessage(MessageType message_type, const RuntimeMessage& runtime_message) override;
+
+    const std::string& GetCurrentApplicationFilePath() override;
 
     const CSettings* GetSettings_INTERPRETER_DLL_TODO() const override;
 
@@ -67,4 +69,5 @@ private:
 
 private:
     WorkbenchData& m_data;
+    std::string m_fakeApplicationFilePath;
 };

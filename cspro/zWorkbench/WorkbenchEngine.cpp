@@ -10,8 +10,7 @@
 WorkbenchEngine::WorkbenchEngine(RuntimeResultsView& runtime_results_view)
     :   m_data(runtime_results_view),
         m_engineData(*m_data.engine_data),
-        m_interpreter(nullptr),
-        m_logicProgramIndex(-1)
+        m_interpreter(nullptr)
 {
 }
 
@@ -119,7 +118,10 @@ void WorkbenchEngine::CompileLogic(LogicCompiler& logic_compiler)
     ASSERT(m_workbenchApplicationLoader != nullptr);
 
     if( m_workbenchApplicationLoader->GetLogicTextSource() == nullptr )
+    {
+        m_logicProgramIndex.reset();
         return;
+    }
 
     logic_compiler.SetSourceBuffer(*m_workbenchApplicationLoader->GetLogicTextSource());
 

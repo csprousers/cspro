@@ -145,6 +145,10 @@ void WorkbenchChildWnd::OnProperties()
         return;
     }
 
+    // reset the engine so that it will be recreated with the
+    // new settings when next compiling or running code
+    m_workbenchEngine.reset();
+
     bool logic_settings_changed = false;
 
     if( std::get<0>(modified_application_and_properties).has_value() )

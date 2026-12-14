@@ -52,5 +52,5 @@ private:
     EngineData& m_engineData;
     std::shared_ptr<WorkbenchApplicationLoader> m_workbenchApplicationLoader;
     WorkbenchLogicInterpreter* m_interpreter;
-    int m_logicProgramIndex;
+    std::optional<int> m_logicProgramIndex;
 };

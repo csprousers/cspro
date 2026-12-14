@@ -360,10 +360,6 @@ private:
     // Action Invoker functions
     // (ActionInvokerRT.cpp)
     // --------------------------------------------------------------------------
-public:
-    // Sets the Action Invoker runtime.
-    void SetActionInvokerRuntime(std::shared_ptr<ActionInvoker::Runtime> runtime);
-
 protected:
     Engine::Value ex_ActionInvoker(int program_index);
 
@@ -744,7 +740,7 @@ protected:
     // (PathRT.cpp)
     // --------------------------------------------------------------------------
 public:
-    const std::string& GetCurrentApplicationFilePath();
+    virtual const std::string& GetCurrentApplicationFilePath();
     const std::string& GetCurrentWorkingDirectory();
 
     std::string GetAbsolutePath(std::string path);

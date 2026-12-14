@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <engine/Engdrv.h>
 #include <engine/Interpreter.h>
@@ -14,7 +14,6 @@ public:
 
 protected:
     std::shared_ptr<CommonStore> OnGetCommonStore() override;
-    std::shared_ptr<ActionInvoker::Runtime> OnGetActionInvokerRuntime() override;
     std::shared_ptr<InterpreterAccessor> OnGetInterpreterAccessor() override;
     std::unique_ptr<ActionInvokerSyncRunner> OnCreateActionInvokerSyncRunner() const override;
 
@@ -31,7 +30,7 @@ private:
 // inline implementations
 // --------------------------------------------------------------------------
 
-inline EngineObjectTransporter::EngineObjectTransporter(const CEngineArea* engine_area)
+inline EngineObjectTransporter::EngineObjectTransporter(const CEngineArea* const engine_area)
     :   m_engineArea(engine_area)
 {
 }
@@ -48,21 +47,6 @@ inline std::shared_ptr<CommonStore> EngineObjectTransporter::OnGetCommonStore()
     }
 
     return m_commonStore;
-}
-
-
-inline std::shared_ptr<ActionInvoker::Runtime> EngineObjectTransporter::OnGetActionInvokerRuntime()
-{
-    if( m_actionInvokerRuntime == nullptr )
-    {
-        CommonObjectTransporter::OnGetActionInvokerRuntime();
-        ASSERT(m_actionInvokerRuntime != nullptr);
-
-        if( IsEngineDriverAvailable() && m_engineArea->m_pEngineDriver->m_pIntDriver != nullptr )
-            m_engineArea->m_pEngineDriver->m_pIntDriver->SetActionInvokerRuntime(m_actionInvokerRuntime);
-    }
-
-    return m_actionInvokerRuntime;
 }
 
 

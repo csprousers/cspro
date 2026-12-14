@@ -18,14 +18,17 @@ WorkbenchLogicInterpreter::WorkbenchLogicInterpreter(WorkbenchData& data)
 }
 
 
-void WorkbenchLogicInterpreter::RunWorkbench(const int logic_program_index)
+void WorkbenchLogicInterpreter::RunWorkbench(const std::optional<int> logic_program_index)
 {
     StartRuntime();
 
-    const Engine::Value result = ExecuteInstructions(logic_program_index);
+    if( logic_program_index.has_value() )
+    {
+        const Engine::Value result = ExecuteInstructions(*logic_program_index);
 
-    if( !result.IsUndefined() )
-        m_data.runtime_results_view.AddText(result.as<SharableString>());
+        if( !result.IsUndefined() )
+            m_data.runtime_results_view.AddText(result.as<SharableString>());
+    }
 
     StopRuntime();
 }
@@ -127,6 +130,25 @@ int WorkbenchLogicInterpreter::HandleErrorMessage(const MessageType message_type
     }
 
     return selected_button.value_or(1);
+}
+
+
+const std::string& WorkbenchLogicInterpreter::GetCurrentApplicationFilePath()
+{
+    // the workbench does not have an application file, so we will create a fake application file path;
+    // this path is mostly used for the purpose of creating absolute paths from relative paths, so it
+    // does not need to point to a real file
+    if( m_fakeApplicationFilePath.empty() )
+    {
+        ASSERT(!m_engineData->application->GetMessageFiles().empty());
+
+        m_fakeApplicationFilePath = Path::Combine(
+            PortableFunctions::PathGetDirectory(m_engineData->application->GetMessageFiles().front().GetFilePath()),
+            "fake.app"
+        );
+    }
+
+    return m_fakeApplicationFilePath;
 }
 
 

@@ -22,8 +22,8 @@
 
 const std::string& LogicInterpreter::GetCurrentApplicationFilePath()
 {
-    return ( m_engineData->pff != nullptr ) ? UTF8_TODO::Create_Reference(m_engineData->pff->GetAppFName()) :
-                                              ReturnProgrammingError(SO::Empty_string);
+    ASSERT(m_engineData->pff != nullptr);
+    return UTF8_TODO::Create_Reference(m_engineData->pff->GetAppFName());
 }
 
 
@@ -31,8 +31,8 @@ const std::string& LogicInterpreter::GetCurrentWorkingDirectory()
 {
     if( m_currentWorkingDirectory.empty() )
     {
-        m_currentWorkingDirectory = ( m_engineData->pff != nullptr ) ? GetWorkingDirectory(GetCurrentApplicationFilePath()) :
-                                                                       GetWorkingDirectory();
+        m_currentWorkingDirectory = GetWorkingDirectory(GetCurrentApplicationFilePath());
+        ASSERT(PortableFunctions::FileIsDirectory(m_currentWorkingDirectory));
     }
 
     return m_currentWorkingDirectory;

@@ -19,13 +19,11 @@
 class ActionInvokerEngineCaller : public ActionInvoker::Caller
 {
 public:
-    ActionInvokerEngineCaller(EngineData& engine_data, CancelFlag& stop_flag)
-        :   m_engineData(engine_data),
-            m_callerId(UniqueId::CreateInt()),
-            m_cancelFlag(stop_flag),
-            m_rootDirectory(PortableFunctions::PathGetDirectory(UTF8_TODO::GetUtf8(m_engineData.pff->GetAppFName())))
+    ActionInvokerEngineCaller(LogicInterpreter& interpreter)
+        :   m_interpreter(interpreter),
+            m_callerId(UniqueId::CreateInt())
     {
-        ASSERT(m_engineData.engine_accessor != nullptr);
+        ASSERT(m_interpreter.GetEngineData().engine_accessor != nullptr);
     }
 
     int GetCallerId() const override
@@ -35,27 +33,25 @@ public:
 
     CancelFlag& GetCancelFlag() override
     {
-        return m_cancelFlag;
+        return m_interpreter.m_bStopProc;
     }
 
     std::string GetRootDirectory() override
     {
-        return m_rootDirectory;
+        return m_interpreter.GetCurrentWorkingDirectory();
     }
 
     std::shared_ptr<CaseConstructionReporter> CreateCaseConstructionReporter() override
     {
         return std::make_unique<EngineCaseConstructionReporter>(
-            m_engineData.GetSharedSystemMessageIssuer(),
+            m_interpreter.GetEngineData().GetSharedSystemMessageIssuer(),
             nullptr // process_summary
         );
     }
 
 private:
-    EngineData& m_engineData;
+    LogicInterpreter& m_interpreter;
     int m_callerId;
-    CancelFlag& m_cancelFlag;
-    const std::string m_rootDirectory;
 };
 
 
@@ -63,13 +59,6 @@ private:
 // --------------------------------------------------------------------------
 // LogicInterpreter
 // --------------------------------------------------------------------------
-
-void LogicInterpreter::SetActionInvokerRuntime(std::shared_ptr<ActionInvoker::Runtime> runtime)
-{
-    ASSERT(m_actionInvokerRuntime == nullptr && runtime != nullptr);
-    m_actionInvokerRuntime = std::move(runtime);
-}
-
 
 Engine::Value LogicInterpreter::ex_ActionInvoker(const int program_index)
 {
@@ -108,12 +97,11 @@ Engine::Value LogicInterpreter::ex_ActionInvoker(const int program_index)
         {
             if( m_actionInvokerRuntime == nullptr )
             {
-                ObjectTransporter::GetActionInvokerRuntime();
+                m_actionInvokerRuntime = ObjectTransporter::GetActionInvokerRuntime();
                 ASSERT(m_actionInvokerRuntime != nullptr);
             }
 
-            ASSERT(m_engineData->pff != nullptr);
-            m_actionInvokerCaller = std::make_unique<ActionInvokerEngineCaller>(*m_engineData, m_bStopProc);
+            m_actionInvokerCaller = std::make_unique<ActionInvokerEngineCaller>(*this);
         }
 
         ASSERT(m_actionInvokerRuntime != nullptr && m_actionInvokerCaller != nullptr);
