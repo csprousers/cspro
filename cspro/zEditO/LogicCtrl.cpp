@@ -30,7 +30,9 @@ END_MESSAGE_MAP()
 
 
 LogicCtrl::LogicCtrl()
-    :   m_bFirstSearch(TRUE),
+    :   m_baseControlInitialized(false),
+        m_showingLineNumbers(false),
+        m_bFirstSearch(TRUE),
         m_bChangeFindRange(FALSE),
         m_lInitialSearchPos(0),
         m_modified(false),
@@ -41,24 +43,33 @@ LogicCtrl::LogicCtrl()
 }
 
 
-LogicCtrl::~LogicCtrl()
+LogicCtrl::~LogicCtrl() = default;
+
+
+void LogicCtrl::BaseInitControl(const int lexer_language)
 {
-}
+    if( !m_baseControlInitialized )
+    {
+        // SetStyles -For now styles are hard codes - TODO externalise?
+        SetTabWidth(CSPRO_LOGIC_TAB_WIDTH);
 
+        //Setup styles
+        //Default foreground and background colors for the control
+        StyleSetFore(STYLE_DEFAULT, RGB(0, 0, 0));
+        StyleSetBack(STYLE_DEFAULT, RGB(255, 255, 255));
 
-void LogicCtrl::BaseInitControl(int lexer_language)
-{
-    //SetStyles -For now styles are hard codes - TODO externalise?
-    SetTabWidth(CSPRO_LOGIC_TAB_WIDTH);
+        //Default fonts
+        StyleSetSize(STYLE_DEFAULT, 11); //font size
+        StyleSetFont(STYLE_DEFAULT, "Consolas"); //font
 
-    //Setup styles
-    //Default foreground and background colors for the control
-    StyleSetFore(STYLE_DEFAULT, RGB(0, 0, 0));
-    StyleSetBack(STYLE_DEFAULT, RGB(255, 255, 255));
+        // set up the margins, defaulting to hiding all of them
+        SetMargins(MarginProperties::MarginsUsed);
+        ASSERT(GetMarginWidthN(MarginProperties::LineNumberMargin) == 0 && !m_showingLineNumbers);
+        SetMarginWidthN(MarginProperties::MarkerMargin, 0);
+        ASSERT(GetMarginWidthN(MarginProperties::CodeFoldingMargin) == 0);
 
-    //Default fonts
-    StyleSetSize(STYLE_DEFAULT, 11); //font size
-    StyleSetFont(STYLE_DEFAULT, "Consolas"); //font
+        m_baseControlInitialized = true;
+    }
 
     // reset all styles to the default style
     StyleClearAll();
@@ -116,19 +127,16 @@ void LogicCtrl::InitLogicControl(const bool show_line_numbers, const bool show_e
 
     BaseInitControl(*lexer_language);
 
-    const int margins_needed =
-        show_error_markers ? ( MarginProperties::MarkerMargin + 1 ) :
-        show_line_numbers  ? ( MarginProperties::LineNumberMargin + 1 ) :
-                             0;
-
-    if( GetMargins() != margins_needed )
-        SetMargins(margins_needed);
+    // clear any markers currently showing
+    ClearErrorAndWarningMarkers();
 
     // optionally make room for line numbers
     SetMarginWidthN(MarginProperties::LineNumberMargin, show_line_numbers ? TextWidth(STYLE_LINENUMBER, "_9999") : 0);
 
     if( show_line_numbers )
         StyleSetFore(STYLE_LINENUMBER, RGB(128, 128, 128));
+
+    m_showingLineNumbers = show_line_numbers;
 
     // optionally make room for error and warning markers
     SetMarginWidthN(MarginProperties::MarkerMargin, show_error_markers ? MarginProperties::MarkerWidth : 0);
@@ -139,7 +147,9 @@ void LogicCtrl::InitLogicControl(const bool show_line_numbers, const bool show_e
         DefineMarker(CSPRO_LOGIC_MARKER_WARNING, Scintilla::MarkerSymbol::Circle, RGB(0, 0, 0), RGB(255, 255, 0));
     }
 
-    // setup brace matching
+    // the code folding margin is handled by LogicView::ProcessCodeFolding
+
+    // set up brace matching
     StyleSetFore(STYLE_BRACELIGHT, RGB(179, 45, 0));
     StyleSetFore(STYLE_BRACEBAD, RGB(0, 0, 0));
 }

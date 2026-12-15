@@ -10,6 +10,8 @@ class CSProScintillaFindReplaceDlg;
 
 class CLASS_DECL_ZEDITO LogicCtrl : public CSProScintillaCtrl
 {
+    friend class LogicView;
+
     DECLARE_DYNCREATE(LogicCtrl)
 
 public:
@@ -104,13 +106,15 @@ private:
     void DeleteLine();
 
 private:
+    bool m_baseControlInitialized;
+    bool m_showingLineNumbers;
     std::optional<UINT> m_contextMenuId;
-    bool            m_modified;
-    BOOL            m_bFirstSearch;                     //Is this the first search
-    BOOL            m_bChangeFindRange;                 //Should search start again from beginning
-    Sci_Position    m_lInitialSearchPos;                //Initial search position
-    bool            m_autoCompleteActive;
-    bool            m_replacedCEdit;
+    bool m_modified;
+    BOOL m_bFirstSearch;              // Is this the first search
+    BOOL m_bChangeFindRange;          // Should search start again from beginning
+    Sci_Position m_lInitialSearchPos; // Initial search position
+    bool m_autoCompleteActive;
+    bool m_replacedCEdit;
 
     const std::map<std::string, const char*, cs::case_insensitive_less>* m_logicTooltips;
 

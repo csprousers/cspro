@@ -93,6 +93,11 @@ LRESULT WorkbenchLogicView::OnRefreshCode(WPARAM /*wParam*/, LPARAM /*lParam*/)
     m_logicCtrl->SetTextAndSetSavePoint(text_source->GetText());
     m_logicCtrl->EmptyUndoBuffer();
 
+    // enable code folding when possible
+    ProcessCodeFolding(
+        true // fold_procs
+    );
+
     // add a new text source modifier
     RegisterTextSourceModifier(std::move(text_source));
 

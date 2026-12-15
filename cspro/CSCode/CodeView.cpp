@@ -37,14 +37,19 @@ void CodeView::RefreshLogicControlLexer()
     LogicCtrl* const logic_ctrl = GetLogicCtrl();
 
     // set the proper lexer
-    logic_ctrl->InitLogicControl(true, view_language_settings.CanCompileOrValidateCode(), view_language_settings.GetLexerLanguage());
+    logic_ctrl->InitLogicControl(
+        true, // show_line_numbers
+        view_language_settings.CanCompileOrValidateCode(), // show_error_markers
+        view_language_settings.GetLexerLanguage()
+    );
 
-    // enable folding if possible
-    if( Lexers::CanFoldCode(view_language_settings.GetLexerLanguage()) )
-        ProcessCodeFolding(true);
+    // enable code folding when possible
+    ProcessCodeFolding(
+        true // fold_procs
+    );
 
     // update the margin as it tended to initially be too wide
-    UpdateMarginWidth(true);
+    UpdateLineNumberMarginWidth(true);
 
     // recolorize the entire document
     logic_ctrl->ColorizeEntireDocument();

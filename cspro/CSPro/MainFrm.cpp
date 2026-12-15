@@ -1774,8 +1774,9 @@ void CMainFrame::SetSourceCode(CAplDoc* pAplDoc)
         pView->GetLogicCtrl()->InitLogicControl(true, true, lexer_language);
 
     // fold procs only when viewing PROC GLOBAL
-    if( Lexers::CanFoldCode(lexer_language) )
-        pView->ProcessCodeFolding(bAppSrcCode);
+    pView->ProcessCodeFolding(
+        bAppSrcCode // fold_procs
+    );
 }
 
 
@@ -1917,8 +1918,9 @@ void CMainFrame::SetOSourceCode(CAplDoc* pAplDoc)
         logic_ctrl->InitLogicControl(true, true, lexer_language);
 
     // fold procs only when viewing PROC GLOBAL
-    if( Lexers::CanFoldCode(lexer_language) )
-        logic_view->ProcessCodeFolding(bAppSrcCode);
+    logic_view->ProcessCodeFolding(
+        bAppSrcCode // fold_procs
+    );
 }
 
 

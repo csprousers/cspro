@@ -35,7 +35,9 @@ public:
     void RegisterTextSourceModifier(std::shared_ptr<TextSourceEditable> text_source);
 
     // Processes the code folding setting (set via the Code menu).
-    // If fold_procs is set, the fold.procs property will be sent to the lexer.
+    // The margin used by cold folding will be shown or hidden based on
+    // whether the lexer supports code folding. If so, and fold_procs is
+    // set, the fold.procs property will be sent to the lexer.
     void ProcessCodeFolding(std::optional<bool> fold_procs = std::nullopt);
 
 protected:
@@ -54,7 +56,7 @@ protected:
     virtual std::unique_ptr<CMenu> GetContextMenu();
 
     // Updates the margin width based on the line count.
-    void UpdateMarginWidth(bool force_margin_width_update = false);
+    void UpdateLineNumberMarginWidth(bool force_margin_width_update = false);
 
 protected:
     DECLARE_MESSAGE_MAP()
