@@ -15,7 +15,7 @@ public:
     class SourceModifier
     {
     public:
-        virtual ~SourceModifier() { }
+        virtual ~SourceModifier() noexcept = default;
         virtual void SyncTextSource() = 0;
         virtual void OnTextSourceSave() = 0;
     };
@@ -58,7 +58,9 @@ public:
 
     void SetSourceModifier(SourceModifier* source_modifier) noexcept;
 
-private:
+    // Syncs the text when using a SourceModifier. This happens automatically
+    // when text is retrieved (e.g., using GetText or Save), but can be called
+    // to force the syncing of the text.
     void SyncText() const;
 
 private:

@@ -21,6 +21,11 @@ public:
         m_textSourceEditable->SetSourceModifier(nullptr);
     }
 
+    TextSourceEditable& GetTextSource() noexcept
+    {
+        return *m_textSourceEditable;
+    }
+
     void SetModified(const bool modified)
     {
         m_textSourceEditable->SetModified(modified);
