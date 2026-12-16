@@ -235,6 +235,8 @@ public:
     int CompileSymbolNameText(SymbolType required_symbol_type = SymbolType::None, bool throw_exception_is_symbol_is_not_found = true);
     int CompileFillText();
 
+    int CompileStringRelation();
+
     // Compiles assignment statements for: Array, function, string, and dictionary items.
     int CompileStringComputeInstruction();
 
@@ -714,7 +716,6 @@ public:
     virtual std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() = 0;
 
     virtual int CompileHas_COMPILER_DLL_TODO(int iVarNode) = 0;
-    virtual int crelalpha_COMPILER_DLL_TODO() = 0;
     virtual int varsanal_COMPILER_DLL_TODO(int fmt) = 0;
     virtual int tvarsanal_COMPILER_DLL_TODO() = 0;
     virtual int rutfunc_COMPILER_DLL_TODO(Logic::FunctionCompilationType compilation_type) = 0;

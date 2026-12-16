@@ -226,6 +226,51 @@ int LogicCompiler::CompileFillText()
 }
 
 
+int LogicCompiler::CompileStringRelation()
+{
+    const int p1 = CompileStringExpression();
+
+    if( !IsRelationalOperator(Tkn) )
+    {
+        // 'in' and 'has' will be handled by factlog
+        if( Tkn == TOKIN || Tkn == TOKHAS )
+            return p1;
+
+        // if not a relational operator, this is a call to a function that returns a string
+
+        // 20140422 the code (the 20140228 fix) was leading to unintended side effects, so this
+        // should fix that problem, restricting the context in which calling an alpha function is possible
+        const auto& [call_tester, is_lone_function_call] = get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester();
+
+        if( !is_lone_function_call && call_tester != 1 )
+            IssueError(MGF::result_must_be_assigned_to_alpha_693);
+
+        return p1;
+
+        /*
+        // removed on 20260819, no longer necessary due to the adoption of Engine::Value, but the old code
+        // is kept here for reference until the m_loneAlphaFunctionCallTester hacks are resolved
+        auto& fnc_node = CreateCompilationNode<FNC_NODE>(FunctionCode::FNFREEALPHAMEM_CODE);
+        fnc_node.isymb = p1;
+
+        return GetProgramIndex(fnc_node);
+        */
+    }
+
+    // use the string relational operator function codes instead of the numeric ones
+    constexpr int StringToNumericFunctionCodeDifference = CH_EQ_CODE - EQ_CODE;
+
+    const FunctionCode string_function_code = static_cast<FunctionCode>(
+        static_cast<int>(Tkn) + StringToNumericFunctionCodeDifference
+    );
+
+    NextToken();
+    const int p2 = CompileStringExpression();
+
+    return CreateOperatorNode(string_function_code, p1, p2);
+}
+
+
 int LogicCompiler::CompileStringComputeInstruction()
 {
     const Symbol& symbol = NPT_Ref(Tokstindex);

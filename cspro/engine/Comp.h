@@ -159,7 +159,6 @@ public:
 
 private:
     // expresc.cpp
-    int     crelalpha();
 
     // bool CEngineCompFunc::forStackHasElements()
     // returns true if stack has elements, false otherwise
@@ -612,7 +611,6 @@ private:
     int HandleErrors_COMPILER_DLL_TODO(const std::function<int()>& callback_function);
 
     int CompileHas_COMPILER_DLL_TODO(int iVarNode) override;
-    int crelalpha_COMPILER_DLL_TODO() override;
     int varsanal_COMPILER_DLL_TODO(int fmt) override;
     int tvarsanal_COMPILER_DLL_TODO() override;
     int rutfunc_COMPILER_DLL_TODO(Logic::FunctionCompilationType compilation_type) override;

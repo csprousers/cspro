@@ -78,6 +78,7 @@ namespace MGF
     constexpr int Array_subscript_count_mismatch_609                        =    609;
 
     constexpr int symbol_assignment_not_allowed_in_proc_global_687          =    687;
+    constexpr int result_must_be_assigned_to_alpha_693                      =    693;
 
     constexpr int LoopStack_nested_for_loop_751                             =    751;
     constexpr int LoopStack_nested_dictionary_loop_753                      =    753;

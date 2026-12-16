@@ -20,47 +20,6 @@
     #define GENERATE_CODE(x)
 #endif
 
-
-int CEngineCompFunc::crelalpha()
-{
-    // crelalpha: compile alpha-relation
-    const int p1 = CompileStringExpression();
-
-    // BUCEN
-    if( Tkn == TOKIN || Tkn == TOKHAS )// || Tkn == TOKCOLON || Tkn == TOKSEMICOLON || Tkn == TOKCOMMA)
-        return p1;
-    // BUCEN
-
-    // convert aritmethic-relation operator to alpha-relation operator
-    if( !IsRelationalOperator(Tkn) )
-    {
-        // 20140422 the code below (the 20140228 fix) was leading to unintended side effects, so this should fix that problem, restricting
-        // the context in which calling an alpha function is possible
-        const auto& [call_tester, is_lone_function_call] = m_loneAlphaFunctionCallTester;
-
-        if( !is_lone_function_call && call_tester != 1 )
-            IssueError(693);
-
-        return p1;
-
-        /*
-        // removed on 20260819, no longer necessary due to the adoption of Engine::Value, but the old code
-        // is kept here for reference until the m_loneAlphaFunctionCallTester hacks are resolved
-        auto& fnc_node = CreateCompilationNode<FNC_NODE>(FunctionCode::FNFREEALPHAMEM_CODE);
-        fnc_node.isymb = p1;
-
-        return GetProgramIndex(fnc_node);
-        */
-    }
-
-    const FunctionCode oper = static_cast<FunctionCode>(static_cast<int>(Tkn) + ( CH_EQ_CODE - EQ_CODE ) );
-
-    NextToken();
-    const int p2 = CompileStringExpression();
-
-    return CreateOperatorNode(oper, p1, p2);
-}
-
 // RHC INIC Sep 20, 2001
 //
 // relanal: compile relation references potentially with subindexes

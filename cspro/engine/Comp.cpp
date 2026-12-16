@@ -394,11 +394,6 @@ int CEngineCompFunc::CompileHas_COMPILER_DLL_TODO(int iVarNode)
     return HandleErrors_COMPILER_DLL_TODO([&]() { return CompileHas(iVarNode); } );
 }
 
-int CEngineCompFunc::crelalpha_COMPILER_DLL_TODO()
-{
-    return HandleErrors_COMPILER_DLL_TODO([&]() { return crelalpha(); } );
-}
-
 int CEngineCompFunc::varsanal_COMPILER_DLL_TODO(int fmt)
 {
     return HandleErrors_COMPILER_DLL_TODO([&]() { return varsanal(fmt); } );
