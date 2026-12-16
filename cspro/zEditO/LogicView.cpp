@@ -21,6 +21,7 @@ BEGIN_MESSAGE_MAP(LogicView, CScintillaView)
     ON_WM_CREATE()
 
     ON_WM_CONTEXTMENU()
+    ON_MESSAGE(UWM::Edit::HandleContextMenu, OnHandleContextMenu)
 
     ON_REGISTERED_MESSAGE(_ScintillaMsgFindReplace, OnFindReplaceCmd)
 
@@ -156,7 +157,7 @@ std::unique_ptr<CMenu> LogicView::GetContextMenu()
 
 void LogicView::OnContextMenu(CWnd* const pWnd, CPoint point)
 {
-    ASSERT(pWnd == m_logicCtrl);
+    ASSERT(pWnd == this || pWnd == m_logicCtrl);
 
     const std::unique_ptr<CMenu> menu = GetContextMenu();
     CMenu* const submenu = ( menu != nullptr ) ? menu->GetSubMenu(0) : nullptr;
@@ -178,9 +179,15 @@ void LogicView::OnContextMenu(CWnd* const pWnd, CPoint point)
     submenu->TrackPopupMenu(
         TPM_LEFTALIGN | TPM_RIGHTBUTTON,
         point.x, point.y,
-        AfxGetMainWnd(), // using the frame will properly update (enable/disable) all of the commands
-        nullptr // lpRect
+        AfxGetMainWnd() // using the frame will properly update (enable/disable) all of the commands
     );
+}
+
+
+LRESULT LogicView::OnHandleContextMenu(const WPARAM wParam, const LPARAM lParam)
+{
+    OnContextMenu(reinterpret_cast<CWnd*>(wParam), *reinterpret_cast<CPoint*>(lParam));
+    return 1;
 }
 
 
@@ -234,7 +241,6 @@ BOOL LogicView::PreTranslateMessage(MSG* const pMsg)
                 }
             }
         }
-
     }
 
     return __super::PreTranslateMessage(pMsg);

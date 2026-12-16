@@ -13,10 +13,12 @@ namespace UWM::Edit
     constexpr unsigned ShowLogicHelp      = UWM::Ranges::EditStart + 5;
     constexpr unsigned GoToDeclaration    = UWM::Ranges::EditStart + 6;
 
+    // the following message is only used within the project
+    constexpr unsigned HandleContextMenu  = UWM::Ranges::EditStart + 7;
 }
 
 // RESOURCE_TODO ... use UWM scheme
-constexpr unsigned ZEDITO_SEL_CHANGE       = UWM::Ranges::EditStart + 7;
+constexpr unsigned ZEDITO_SEL_CHANGE      = UWM::Ranges::EditStart + 8;
 
 namespace UWM::Edit
 {

@@ -1131,6 +1131,10 @@ void LogicCtrl::OnGoToLine()
 
 void LogicCtrl::OnContextMenu(CWnd* const pWnd, CPoint point)
 {
+    // the parent, if a LogicView, may handle the context menu
+    if( GetParent()->SendMessage(UWM::Edit::HandleContextMenu, reinterpret_cast<WPARAM>(pWnd), reinterpret_cast<LPARAM>(&point)) == 1 )
+        return;
+
     const UINT evaluated_id =
         m_contextMenuId.has_value() ? *m_contextMenuId :
         GetReadOnly()               ? IDR_READ_ONLY_EDIT :

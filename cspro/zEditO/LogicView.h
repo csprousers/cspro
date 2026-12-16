@@ -67,10 +67,11 @@ protected:
     void OnActivateView(BOOL bActivate, CView* pActivateView, CView* pDeactiveView) override;
 
     void OnContextMenu(CWnd* pWnd, CPoint point);
+    LRESULT OnHandleContextMenu(WPARAM wParam, LPARAM lParam);
 
     BOOL PreTranslateMessage(MSG* pMsg) override;
 
-    LRESULT OnFindReplaceCmd(WPARAM, LPARAM lParam);
+    LRESULT OnFindReplaceCmd(WPARAM wParam, LPARAM lParam);
 
     void OnPasteStringLiteral();
     void OnUpdatePasteStringLiteral(CCmdUI* pCmdUI);
