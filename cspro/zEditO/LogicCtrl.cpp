@@ -5,6 +5,7 @@
 #include "LexerProperties.h"
 #include "MarginProperties.h"
 #include "ScintillaColorizer.h"
+#include <zUtilO/WindowHelpers.h>
 #include <zScintilla/CSPro/CSPro.h>
 
 
@@ -16,16 +17,39 @@ extern const UINT _ScintillaMsgFindReplace = ::RegisterWindowMessage(FINDMSGSTRI
 IMPLEMENT_DYNCREATE(LogicCtrl, CSProScintillaCtrl)
 
 BEGIN_MESSAGE_MAP(LogicCtrl, CSProScintillaCtrl)
+
     ON_WM_CHAR()
+
     ON_WM_CONTEXTMENU()
+
+    ON_COMMAND(ID_EDIT_COPY, OnEditCopy)
     ON_UPDATE_COMMAND_UI(ID_EDIT_COPY, OnUpdateNeedSel)
+
+    ON_COMMAND(ID_EDIT_CUT, OnEditCut)
+    ON_UPDATE_COMMAND_UI(ID_EDIT_CUT, OnUpdateEditCut)
+
+    ON_COMMAND(ID_EDIT_PASTE, OnEditPaste)
+    ON_UPDATE_COMMAND_UI(ID_EDIT_PASTE, OnUpdateEditPaste)
+
+    ON_COMMAND(ID_EDIT_CLEAR, OnEditClear)
+    ON_UPDATE_COMMAND_UI(ID_EDIT_CLEAR, OnUpdateEditClear)
+
+    ON_COMMAND(ID_EDIT_SELECT_ALL, OnEditSelectAll)
+    ON_UPDATE_COMMAND_UI(ID_EDIT_SELECT_ALL, OnUpdateEditSelectAll)
+
     ON_COMMAND(ID_EDIT_FIND, OnEditFind)
+
     ON_COMMAND(ID_EDIT_REPLACE, OnEditReplace)
+
     ON_COMMAND(ID_EDIT_REPEAT, OnEditRepeat)
+
     ON_MESSAGE(UWM::Edit::RefreshLexer, OnRefreshLexer)
+
     ON_REGISTERED_MESSAGE(_ScintillaMsgFindReplace, OnFindReplaceCmd)
+
     ON_COMMAND(ID_COMMENT_LINE, OnCommentLine)
     ON_UPDATE_COMMAND_UI(ID_COMMENT_LINE, OnUpdateCommentLine)
+
 END_MESSAGE_MAP()
 
 
@@ -571,6 +595,65 @@ void LogicCtrl::Cut()
 }
 
 
+void LogicCtrl::OnEditCopy()
+{
+    CopySelection();
+}
+
+
+void LogicCtrl::OnEditCut()
+{
+    Cut();
+}
+
+
+void LogicCtrl::OnUpdateEditCut(CCmdUI* const pCmdUI)
+{
+    GetReadOnly() ? pCmdUI->Enable(FALSE)
+                  : OnUpdateNeedSel(pCmdUI);
+}
+
+
+void LogicCtrl::OnEditPaste()
+{
+    Paste();
+}
+
+
+void LogicCtrl::OnUpdateEditPaste(CCmdUI* const pCmdUI)
+{
+    pCmdUI->Enable(CanPaste());
+}
+
+
+void LogicCtrl::OnEditClear()
+{
+    Clear();
+}
+
+
+void LogicCtrl::OnUpdateEditClear(CCmdUI* const pCmdUI)
+{
+    Scintilla::Position length;
+
+    pCmdUI->Enable(( !GetReadOnly() &&
+                     ( length = GetTextLength() ) != 0 &&
+                     length != GetSelectionStart() ));
+}
+
+
+void LogicCtrl::OnEditSelectAll()
+{
+    SelectAll();
+}
+
+
+void LogicCtrl::OnUpdateEditSelectAll(CCmdUI* const pCmdUI)
+{
+    pCmdUI->Enable(( GetTextLength() != 0 ));
+}
+
+
 void LogicCtrl::OnEditFind()
 {
     OnEditFindReplace(TRUE);
@@ -1067,63 +1150,24 @@ void LogicCtrl::OnContextMenu(CWnd* const pWnd, CPoint point)
         return;
     }
 
-    CMenu* pPopup = menu.GetSubMenu(0);
-    ASSERT(pPopup != nullptr);
+    CMenu* submenu = menu.GetSubMenu(0);
+    ASSERT(submenu != nullptr);
 
-    UpdatePopupMenu(this, pPopup);
+    WindowHelpers::DoUpdateForMenuItems(submenu, this, TRUE);
 
-    if( point.x < 0 || point.y < 0 )
+    // when triggered by the keyboard, not the mouse,
+    // show the menu at the current caret
+    if( point.x == -1 && point.y == -1 )
     {
-        point.x = point.y = 5;
+        point = GetCaretPoint();
         ClientToScreen(&point);
     }
 
-    pPopup->TrackPopupMenu(TPM_RIGHTBUTTON | TPM_LEFTALIGN, point.x, point.y,this);
-}
-
-
-void LogicCtrl::UpdatePopupMenu(CCmdTarget* pTarget, CMenu *pMenu)
-{
-    CCmdUI state;
-    state.m_pMenu = pMenu;
-
-    state.m_nIndexMax = pMenu->GetMenuItemCount();
-    for (state.m_nIndex = 0; state.m_nIndex < state.m_nIndexMax; state.m_nIndex++)
-    {
-        state.m_nID = pMenu->GetMenuItemID(state.m_nIndex);
-        if (state.m_nID == 0)
-            continue; // menu separator or invalid cmd - ignore it
-
-        ASSERT(state.m_pOther == NULL);
-        ASSERT(state.m_pMenu != NULL);
-        if (state.m_nID == (UINT)-1)
-        {
-            // possibly a popup menu
-            CMenu *pSubMenu = pMenu->GetSubMenu(state.m_nIndex);
-            if (pSubMenu != NULL)
-                UpdatePopupMenu(pTarget, pSubMenu);
-        }
-        else
-        {
-            // normal menu item
-            // Auto enable/disable if command is _not_ a system command.
-            state.m_pSubMenu = NULL;
-            state.DoUpdate(pTarget, state.m_nID < 0xF000);
-        }
-
-        // adjust for menu deletions and additions
-        UINT nCount = pMenu->GetMenuItemCount();
-        if (nCount < state.m_nIndexMax)
-        {
-            state.m_nIndex -= (state.m_nIndexMax - nCount);
-            while (state.m_nIndex < nCount &&
-                pMenu->GetMenuItemID(state.m_nIndex) == state.m_nID)
-            {
-                state.m_nIndex++;
-            }
-        }
-        state.m_nIndexMax = nCount;
-    }
+    submenu->TrackPopupMenu(
+        TPM_RIGHTBUTTON | TPM_LEFTALIGN,
+        point.x, point.y,
+        this
+    );
 }
 
 
@@ -1383,11 +1427,11 @@ BOOL LogicCtrl::PreTranslateMessage(MSG* pMsg)
                     return TRUE;
 
                 case 'A':
-                    PostMessage(WM_COMMAND, 16); // select
+                    PostMessage(WM_COMMAND, 16); // select, 16 = ScintillaBase::idcmdSelectAll
                     return TRUE;
 
                 case 'C':
-                    PostMessage(WM_COMMAND, 13); // copy
+                    PostMessage(WM_COMMAND, 13); // 13 = ScintillaBase::idcmdCopy
                     return TRUE;
 
                 // Ctrl + /

@@ -78,11 +78,27 @@ public:
 protected:
     DECLARE_MESSAGE_MAP()
 
+    void OnUpdateNeedSel(CCmdUI* pCmdUI);
+
+    void OnEditCopy();
+
+    void OnEditCut();
+    void OnUpdateEditCut(CCmdUI* pCmdUI);
+
+    void OnEditPaste();
+    void OnUpdateEditPaste(CCmdUI* pCmdUI);
+
+    void OnEditClear();
+    void OnUpdateEditClear(CCmdUI* pCmdUI);
+
+    void OnEditSelectAll();
+    void OnUpdateEditSelectAll(CCmdUI* pCmdUI);
+
     void OnEditFind();
     void OnEditReplace();
     void OnEditRepeat();
     LRESULT OnFindReplaceCmd(WPARAM, LPARAM lParam);
-    void OnUpdateNeedSel(CCmdUI* pCmdUI);
+
     void OnContextMenu(CWnd* pWnd, CPoint point);
 
     void OnChar(UINT nChar, UINT nRepCnt, UINT nFlags);
@@ -99,8 +115,6 @@ private:
 
     void Copy(Sci_Position start_pos, Sci_Position end_pos, std::string_view text_sv);
     void CopyForCSProUsers(bool for_forum);
-
-    void UpdatePopupMenu(CCmdTarget* pTarget, CMenu *pMenu);
 
     void DuplicateLineOrSelection();
     void DeleteLine();
