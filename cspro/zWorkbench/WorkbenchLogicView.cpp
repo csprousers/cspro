@@ -90,8 +90,9 @@ LRESULT WorkbenchLogicView::OnRefreshCode(WPARAM /*wParam*/, LPARAM /*lParam*/)
     );
 
     // set the text
-    m_logicCtrl->SetTextAndSetSavePoint(text_source->GetText());
+    m_logicCtrl->SetText(text_source->GetText());
     m_logicCtrl->EmptyUndoBuffer();
+    m_logicCtrl->SetSavePoint();
 
     // enable code folding when possible
     ProcessCodeFolding(

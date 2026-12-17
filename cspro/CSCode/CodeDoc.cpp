@@ -247,7 +247,10 @@ void CodeDoc::ReloadFromDisk()
     try
     {
         m_textSource->ReloadFromDisk();
-        GetPrimaryCodeView().GetLogicCtrl()->SetTextAndSetSavePoint(m_textSource->GetText());
+
+        LogicCtrl* const logic_ctrl = GetPrimaryCodeView().GetLogicCtrl();
+        logic_ctrl->SetText(m_textSource->GetText());
+        logic_ctrl->SetSavePoint();
 
         SetModifiedFlag(FALSE);
     }

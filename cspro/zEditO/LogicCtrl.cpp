@@ -203,13 +203,6 @@ void LogicCtrl::SetModified(bool modified/* = true*/)
 }
 
 
-void LogicCtrl::SetTextAndSetSavePoint(const cs::string_sz text)
-{
-    SetText(text);
-    SetSavePoint();
-}
-
-
 std::string LogicCtrl::ReturnWordAtCursorPos(const Sci_Position pos)
 {
     Sci_Position sciCurrentPos = pos;

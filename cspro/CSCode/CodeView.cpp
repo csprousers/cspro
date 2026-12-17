@@ -76,8 +76,9 @@ void CodeView::OnInitialUpdateWorker(const cs::string_sz initial_text)
 
     // set the text
     LogicCtrl* const logic_ctrl = GetLogicCtrl();
-    logic_ctrl->SetTextAndSetSavePoint(initial_text);
+    logic_ctrl->SetText(initial_text);
     logic_ctrl->EmptyUndoBuffer();
+    logic_ctrl->SetSavePoint();
 }
 
 
