@@ -59,15 +59,11 @@ LogicCtrl::LogicCtrl()
         m_bFirstSearch(TRUE),
         m_bChangeFindRange(FALSE),
         m_lInitialSearchPos(0),
-        m_modified(false),
         m_autoCompleteActive(false),
         m_replacedCEdit(false),
         m_logicTooltips(nullptr)
 {
 }
-
-
-LogicCtrl::~LogicCtrl() = default;
 
 
 void LogicCtrl::BaseInitControl(const int lexer_language)
@@ -183,18 +179,6 @@ void LogicCtrl::ColorizeEntireDocument()
 {
     ClearDocumentStyle();
     Colourise(0, -1);
-}
-
-
-void LogicCtrl::SetModified(bool modified/* = true*/)
-{
-    if( m_modified != modified )
-    {
-        m_modified = modified;
-
-        if( !m_modified )
-            SetSavePoint();
-    }
 }
 
 
@@ -455,9 +439,6 @@ void LogicCtrl::OnChar(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
     __super::OnChar(nChar, nRepCnt, nFlags);
 
-    if( nChar != VK_ESCAPE )
-        SetModified();
-
     if ((char)nChar == '\r' || (char)nChar == '\n') {
         if (IsAutoCompleteActive()) {
             SetAutoCompleteActive(false);
@@ -578,8 +559,6 @@ void LogicCtrl::Cut()
 
     // clear the text, not cutting it, because CScintillaCtrl::Cut would override the selection copied above
     Clear();
-
-    SetModified();
 }
 
 
@@ -762,8 +741,6 @@ void LogicCtrl::OnReplaceSel(_In_z_ LPCTSTR lpszFind, _In_ BOOL bNext, _In_ BOOL
     {
         const int nLine = rCtrl.LineFromPosition(rCtrl.GetSelectionStart());
         rCtrl.EnsureVisible(nLine);
-
-        SetModified();
     }
 
     ASSERT_VALID(this);
@@ -838,8 +815,6 @@ void LogicCtrl::OnReplaceAll(_In_z_ LPCTSTR lpszFind, _In_z_ LPCTSTR lpszReplace
 
     if( bFoundSomething )
     {
-        SetModified();
-
         // the default behavior sets the caret at the last replaced position,
         // but this does not match other text editors (Notepad++, Visual Studio, etc.),
         // so set the caret at the point where the replacement was initiated
@@ -1189,16 +1164,6 @@ void LogicCtrl::DuplicateLineOrSelection()
 {
     GetSelectionEmpty() ? LineDuplicate() :
                           SelectionDuplicate();
-
-    SetModified();
-}
-
-
-void LogicCtrl::DeleteLine()
-{
-    LineDelete();
-
-    SetModified();
 }
 
 
@@ -1335,7 +1300,6 @@ void LogicCtrl::OnCommentLine() // 20101215
     if (bResetSelection) {
         SetSelection(selectionStart, selectionStart + finalBlock.GetLength());
     }
-    SetModified(); // 20120125 logic file wasn't getting set as modified}
 }
 
 
@@ -1379,12 +1343,7 @@ BOOL LogicCtrl::PreTranslateMessage(MSG* pMsg)
             }
         }
 
-        if (pMsg->wParam == 'V' || pMsg->wParam == VK_DELETE) {
-            // Scintilla will handle this properly but we
-            // have to set the modified flag
-            SetModified();
-        }
-        else if (bCtrl && GetKeyState(VK_SHIFT) < 0) {
+        if (bCtrl && GetKeyState(VK_SHIFT) < 0) {
             switch (pMsg->wParam) {
             case 'F':
                 CopyForCSProUsers(true);
@@ -1394,6 +1353,7 @@ BOOL LogicCtrl::PreTranslateMessage(MSG* pMsg)
                 return TRUE;
             }
         }
+
         else if(GetKeyState(VK_SHIFT) < 0) {
             switch (pMsg->wParam) {
             case VK_F3:
@@ -1415,7 +1375,7 @@ BOOL LogicCtrl::PreTranslateMessage(MSG* pMsg)
                     return TRUE;
 
                 case 'L':
-                    DeleteLine();
+                    LineDelete();
                     return TRUE;
 
                 case 'A':
