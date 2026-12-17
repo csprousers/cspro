@@ -72,6 +72,7 @@ private:
 
 public:
     void SetSourceCode(CAplDoc* pDoc);
+    void SetSourceCode(LogicView& logic_view, const SharableString& source_code, int lexer_language, bool bAppSrcCode);
     bool PutSourceCode(CFormID* pFormID, bool bForceCompile);
     bool CompileAll(CFormDoc* form_doc);
 
@@ -80,7 +81,6 @@ public:
 
     LRESULT ShowSrcCode(WPARAM wParam, LPARAM lParam);
     LRESULT UpdateSrcCode(WPARAM wParam, LPARAM lParam);
-    LRESULT OnSelChange(WPARAM wParam, LPARAM lParam);
     LRESULT UpdateTabSrcCode(WPARAM wParam, LPARAM lParam);
     LRESULT CheckSyntax4TableLogic(WPARAM wParam, LPARAM lParam);
 

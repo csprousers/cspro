@@ -2259,7 +2259,7 @@ void CCSProApp::SyncExternalTextSources(CAplDoc* pAppDoc)
     auto send_message = [](auto pID, auto message)
     {
         if( pID->GetTextSource() != nullptr )
-            AfxGetMainWnd()->SendMessage(message, 0, reinterpret_cast<LPARAM>(pID));
+            WindowsDesktopMessage::Send(message, false, pID);
     };
 
     if( pAppDoc->GetEngineAppType() == EngineAppType::Entry )

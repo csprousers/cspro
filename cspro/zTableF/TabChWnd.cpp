@@ -426,7 +426,7 @@ void CTableChildWnd::OnViewTable()
         TableElementTreeNode* table_element_tree_node = pDoc->GetTabTreeCtrl()->GetTreeNode(hItem);
         BOOL bSendMsg = pDoc->GetTabTreeCtrl()->GetSndMsgFlg();
         if(table_element_tree_node != nullptr && table_element_tree_node->GetTabDoc() == pDoc && bSendMsg){
-            if(AfxGetMainWnd()->SendMessage(UWM::Table::PutSourceCode, 0, reinterpret_cast<LPARAM>(table_element_tree_node)) == -1)
+            if( WindowsDesktopMessage::Send(UWM::Table::PutSourceCode, false, table_element_tree_node) == -1 )
                 return;
         }//if there is an error in the logic view do not switch to the form view
         AfxGetMainWnd()->SendMessage(UWM::Table::ReconcileLinkObj, 0, reinterpret_cast<LPARAM>(pDoc));
@@ -500,7 +500,7 @@ void CTableChildWnd::OnCompile()/// need to allow in more than CTSourceEditView
 
     if( table_element_tree_node != nullptr && table_element_tree_node->GetTabDoc() == pDoc )
     {
-        constexpr WPARAM ForceCompile = 1;
+        constexpr bool ForceCompile = 1;
         WindowsDesktopMessage::Send(UWM::Table::PutSourceCode, ForceCompile, table_element_tree_node);
         GetSourceLogicCtrl()->SetFocus();
     }

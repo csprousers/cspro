@@ -195,11 +195,6 @@ void LogicCtrl::SetModified(bool modified/* = true*/)
         if( !m_modified )
             SetSavePoint();
     }
-
-    // the entry/batch logic window's modified flag is set by this message;
-    // TODO: have that code use LogicCtrl::IsModified
-    if( modified )
-        AfxGetMainWnd()->SendMessage(ZEDITO_SEL_CHANGE, reinterpret_cast<WPARAM>(this->GetParent()));
 }
 
 

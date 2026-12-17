@@ -17,9 +17,4 @@ class CLASS_DECL_ZDESIGNERF ApplicationLogicView : public LogicView
 
 protected:
     ApplicationLogicView() = default;
-
-protected:
-    DECLARE_MESSAGE_MAP()
-
-    void OnFormatLogic();
 };

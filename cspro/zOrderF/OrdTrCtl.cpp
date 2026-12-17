@@ -110,10 +110,6 @@ void COrderTreeCtrl::OnSelchanged (NMHDR* pNMHDR, LRESULT* pResult)
     {
         SetOrderDoc(pDoc);
     }
-    POSITION pos = pDoc->GetFirstViewPosition();
-    ASSERT (pos != nullptr);
-    COSourceEditView*   pView = (COSourceEditView*)pDoc->GetNextView(pos);
-    pView->GetLogicCtrl()->EmptyUndoBuffer();
 
     SetFocus();
     CMDIChildWnd* pActiveWnd = assert_cast<CMDIFrameWnd*>(AfxGetMainWnd())->MDIGetActive();
@@ -1109,7 +1105,7 @@ void COrderTreeCtrl::OnSelchanging(NMHDR* pNMHDR, LRESULT* pResult)
         COSourceEditView* pView = GetOrderView();
         AppTreeNode* app_tree_node = reinterpret_cast<AppTreeNode*>(pNMTreeView->itemOld.lParam);
 
-        if (pView && AfxGetMainWnd()->SendMessage(UWM::Order::PutSourceCode, 0, reinterpret_cast<LPARAM>(app_tree_node)) == -1)
+        if( pView != nullptr && WindowsDesktopMessage::Send(UWM::Order::PutSourceCode, false, app_tree_node) == -1 )
         {
             *pResult = 1;
             return;
