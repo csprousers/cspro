@@ -29,7 +29,9 @@ protected:
 private:
     // dummy overrides
     std::string GetCurrentProcName() const override;
+    bool GetRequestIssued_INTERPRETER_DLL_TODO() const override;
     const CSettings* GetSettings_INTERPRETER_DLL_TODO() const override;
+    bool Get_m_bStopExec_INTERPRETER_DLL_TODO() const override;
 
     // overrides that throw exceptions
     static CSProException CreateUnimplementedException(const char* missing_method);
@@ -61,10 +63,8 @@ private:
     Engine::Value ModifyVARTValue_INTERPRETER_DLL_TODO(int variable_compilation, const std::function<void(double&)>& modify_value_function, std::unique_ptr<Paradata::FieldInfo>* paradata_field_info = nullptr) override;
     Engine::Value ModifyVARTValue_INTERPRETER_DLL_TODO(int variable_compilation, const std::function<void(SharableString&)>& modify_value_function, std::unique_ptr<Paradata::FieldInfo>* paradata_field_info = nullptr) override;
     int SymbolTableSearch_INTERPRETER_DLL_TODO(std::string_view full_symbol_name_sv, SymbolType preferred_symbol_type, const std::vector<SymbolType>* allowable_symbol_types) const override;
-    bool GetRequestIssued_INTERPRETER_DLL_TODO() const override;
     void Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) override;
     bool InAdvance_INTERPRETER_DLL_TODO() const override;
-    bool Get_m_bStopExec_INTERPRETER_DLL_TODO() const override;
     void SetStopCode_INTERPRETER_DLL_TODO() const override;
     std::unique_ptr<EngineDictionaryModifier> CreateEngineDictionaryModifier_INTERPRETER_DLL_TODO(Symbol& symbol) override;
 

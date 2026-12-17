@@ -24,6 +24,7 @@ BEGIN_MESSAGE_MAP(WorkbenchChildWnd, ApplicationChildWnd)
     ON_WM_MDIACTIVATE()
     ON_WM_DESTROY()
     ON_COMMAND(ID_PROPERTIES, OnProperties)
+    //ON_UPDATE_COMMAND_UI(ID_PROPERTIES, WB_TODO) // what happens if a dialog box is open while a script is running?
     ON_COMMAND_RANGE(ID_VIEW_CSPRO_LOGIC, ID_VIEW_CSPRO_LOGIC, OnViewCode)
     ON_UPDATE_COMMAND_UI(ID_VIEW_CSPRO_LOGIC, OnUpdateViewCode)
     ON_COMMAND_RANGE(ID_VIEW_JAVASCRIPT, ID_VIEW_JAVASCRIPT, OnViewCode)

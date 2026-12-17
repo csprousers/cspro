@@ -33,7 +33,7 @@ private:
     void CompileExternalCodeLogic(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO(CompileExternalCodeLogic)
     bool CompileExternalCodeJavaScript(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO_ALLOW_OVERRIDE_BY_WORKBENCH(CompileExternalCodeJavaScript)
     int& get_COMPILER_DLL_TODO_InCompIdx() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_InCompIdx)
-    std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester)
+    std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() NOT_IMPLEMENTED_COMPILER_DLL_TODO_ALLOW_OVERRIDE_BY_WORKBENCH(get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester)
     int CompileHas_COMPILER_DLL_TODO(int iVarNode) NOT_IMPLEMENTED_COMPILER_DLL_TODO(CompileHas_COMPILER_DLL_TODO)
     int varsanal_COMPILER_DLL_TODO(int fmt) NOT_IMPLEMENTED_COMPILER_DLL_TODO(varsanal_COMPILER_DLL_TODO)
     int tvarsanal_COMPILER_DLL_TODO() NOT_IMPLEMENTED_COMPILER_DLL_TODO(tvarsanal_COMPILER_DLL_TODO)

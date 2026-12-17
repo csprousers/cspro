@@ -182,9 +182,21 @@ std::string WorkbenchLogicInterpreter::GetCurrentProcName() const
 }
 
 
+bool WorkbenchLogicInterpreter::WorkbenchLogicInterpreter::GetRequestIssued_INTERPRETER_DLL_TODO() const
+{
+    return false;
+}
+
+
 const CSettings* WorkbenchLogicInterpreter::GetSettings_INTERPRETER_DLL_TODO() const
 {
     return nullptr;
+}
+
+
+bool WorkbenchLogicInterpreter::Get_m_bStopExec_INTERPRETER_DLL_TODO() const
+{
+    return m_bStopProc;
 }
 
 
@@ -233,9 +245,7 @@ SharableString WorkbenchLogicInterpreter::EvaluateVARTValue_SharableString_INTER
 Engine::Value WorkbenchLogicInterpreter::ModifyVARTValue_INTERPRETER_DLL_TODO(int variable_compilation, const std::function<void(double&)>& modify_value_function, std::unique_ptr<Paradata::FieldInfo>* paradata_field_info/* = nullptr*/) { throw CreateUnimplementedException("ModifyVARTValue_INTERPRETER_DLL_TODO"); }
 Engine::Value WorkbenchLogicInterpreter::ModifyVARTValue_INTERPRETER_DLL_TODO(int variable_compilation, const std::function<void(SharableString&)>& modify_value_function, std::unique_ptr<Paradata::FieldInfo>* paradata_field_info/* = nullptr*/) { throw CreateUnimplementedException("ModifyVARTValue_INTERPRETER_DLL_TODO"); }
 int WorkbenchLogicInterpreter::SymbolTableSearch_INTERPRETER_DLL_TODO(std::string_view full_symbol_name_sv, SymbolType preferred_symbol_type, const std::vector<SymbolType>* allowable_symbol_types) const { throw CreateUnimplementedException("SymbolTableSearch_INTERPRETER_DLL_TODO"); }
-bool WorkbenchLogicInterpreter::GetRequestIssued_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("GetRequestIssued_INTERPRETER_DLL_TODO"); }
 void WorkbenchLogicInterpreter::Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) { throw CreateUnimplementedException("Execute_INTERPRETER_DLL_TODO"); }
 bool WorkbenchLogicInterpreter::InAdvance_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("InAdvance_INTERPRETER_DLL_TODO"); }
-bool WorkbenchLogicInterpreter::Get_m_bStopExec_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("Get_m_bStopExec_INTERPRETER_DLL_TODO"); }
 void WorkbenchLogicInterpreter::SetStopCode_INTERPRETER_DLL_TODO() const { throw CreateUnimplementedException("SetStopCode_INTERPRETER_DLL_TODO"); }
 std::unique_ptr<EngineDictionaryModifier> WorkbenchLogicInterpreter::CreateEngineDictionaryModifier_INTERPRETER_DLL_TODO(Symbol& symbol) { throw CreateUnimplementedException("CreateEngineDictionaryModifier_INTERPRETER_DLL_TODO"); }

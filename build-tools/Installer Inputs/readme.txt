@@ -76,6 +76,9 @@ CSPro 8.2.0 (beta)                                           9 November 2026
     -  The display function shows a modal dialog with message text in all
        environments, not just in entry applications.
 
+    -  The Logic Workbench provides an interactive environment for testing
+       CSPro logic and JavaScript.
+
     -  Language additions:
 
     -  Action Invoker additions:

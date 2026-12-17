@@ -501,9 +501,6 @@ bool CEngineCompFunc::varsanal_basicCheck( int* piVarNode, int fmt )
     ASSERT( piVarNode != 0 );
     bool bOk = true;
 
-    ASSERT(Tkn == TOKVAR);
-    ASSERT82(true); // if successful, remove the condition below
-
     if( Tkn == TOKVAR )
     {
         const Symbol& symbol = NPT_Ref(Tokstindex);
@@ -525,6 +522,11 @@ bool CEngineCompFunc::varsanal_basicCheck( int* piVarNode, int fmt )
             *piVarNode = iVarNode;
             bOk = false;
         }
+    }
+
+    else
+    {
+        ASSERT(Tkn == TOKVALUESET);
     }
 
     return bOk;

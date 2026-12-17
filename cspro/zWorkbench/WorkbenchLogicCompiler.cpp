@@ -8,7 +8,8 @@
 WorkbenchLogicCompiler::WorkbenchLogicCompiler(WorkbenchData& data, std::shared_ptr<WorkbenchApplicationLoader> workbench_application_loader)
     :   DynamicLogicCompiler_COMPILER_DLL_TODO(data.engine_data),
         m_data(data),
-        m_workbenchApplicationLoader(std::move(workbench_application_loader))
+        m_workbenchApplicationLoader(std::move(workbench_application_loader)),
+        m_loneAlphaFunctionCallTester(1, false)
 {
     ASSERT(m_workbenchApplicationLoader != nullptr);
 }
@@ -32,4 +33,10 @@ void WorkbenchLogicCompiler::FormatMessageAndProcessParserMessage(Logic::ParserM
     );
 
     m_workbenchApplicationLoader->AddParserMessage(parser_message);
+}
+
+
+std::tuple<int, bool>& WorkbenchLogicCompiler::get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester()
+{
+    return m_loneAlphaFunctionCallTester;
 }

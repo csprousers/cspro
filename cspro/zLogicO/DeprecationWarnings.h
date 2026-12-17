@@ -26,6 +26,8 @@ namespace DeprecationWarnings
         return AddToEnum(Level::None, nID - ID_CODE_DEPRECATION_WARNINGS_NONE);
     }
 
+    // WB_TODO create a central function to process compiler messages, also generating the
+    // full text of the compilation messages, as in WorkbenchChildWnd::ShowCompilationResults
     inline bool Issue(const Logic::ParserMessage& parser_message)
     {
         ASSERT(parser_message.IsDeprecationWarning());

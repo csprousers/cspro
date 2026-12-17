@@ -156,6 +156,7 @@ void ApplicationBuilder::LoadFormFiles()
 void BuildApplication(std::shared_ptr<ApplicationLoader> application_loader,
                       std::optional<EngineAppType> required_application_type/* = std::nullopt*/)
 {
+    // WB_TODO should the process dialog be shown while compiling from the Designer?
     ProgressDlgSharing share_progress_dialog;
 
     ApplicationBuilder application_builder(std::move(application_loader));

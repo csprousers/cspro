@@ -12,6 +12,7 @@
 
 #include "StdAfx.h"
 #include "OrdChWnd.h"
+#include <zUtilF/DocViewIterators.h>
 
 
 IMPLEMENT_DYNCREATE(COrderChildWnd, ApplicationChildWnd)
@@ -240,7 +241,10 @@ void COrderChildWnd::OnMDIActivate(BOOL bActivate, CWnd* pActivateWnd, CWnd* pDe
 COSourceEditView* COrderChildWnd::GetOSourceView()
 {
     if( m_sourceEditView == nullptr )
-        m_sourceEditView = assert_nullable_cast<COSourceEditView*>(GetActiveView());
+    {
+        m_sourceEditView = GetFirstView<COSourceEditView>(GetActiveDocument());
+        ASSERT(m_sourceEditView != nullptr);
+    }
 
     return m_sourceEditView;
 }
