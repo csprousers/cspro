@@ -219,7 +219,7 @@ void CEntryIFaz::C_ExentryStop() {      // close Externals DAT/IDX, and LST
     m_pEntryDriver->Exit_Code = m_pEntryDriver->GetStopCode().value_or(0);
     m_pEntryDriver->ResetStopCode();
 
-    m_pEngineDriver->CloseListerAndWriteFiles();
+    m_pEngineDriver->StopLister();
 
     m_pEntryDriver->SetModificationMode(false);
     m_pEntryDriver->SetInsertMode(false);

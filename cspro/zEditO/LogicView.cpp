@@ -21,6 +21,7 @@ BEGIN_MESSAGE_MAP(LogicView, CScintillaView)
     ON_WM_CREATE()
 
     ON_WM_CONTEXTMENU()
+    ON_MESSAGE(UWM::Edit::HandleContextMenu, OnHandleContextMenu)
 
     ON_REGISTERED_MESSAGE(_ScintillaMsgFindReplace, OnFindReplaceCmd)
 
@@ -57,8 +58,14 @@ LogicView::~LogicView() noexcept = default;
 
 void LogicView::RegisterTextSourceModifier(std::shared_ptr<TextSourceEditable> text_source)
 {
-    ASSERT(m_textSourceModifier == nullptr);
-    m_textSourceModifier = std::make_unique<TextSourceModifier>(*this, std::move(text_source));
+    if( m_textSourceModifier != nullptr )
+    {
+        m_textSourceModifier->GetTextSource().SyncText();
+        m_textSourceModifier.reset();
+    }
+
+    if( text_source != nullptr )
+        m_textSourceModifier = std::make_unique<TextSourceModifier>(*this, std::move(text_source));
 }
 
 
@@ -150,7 +157,7 @@ std::unique_ptr<CMenu> LogicView::GetContextMenu()
 
 void LogicView::OnContextMenu(CWnd* const pWnd, CPoint point)
 {
-    ASSERT(pWnd == m_logicCtrl);
+    ASSERT(pWnd == this || pWnd == m_logicCtrl);
 
     const std::unique_ptr<CMenu> menu = GetContextMenu();
     CMenu* const submenu = ( menu != nullptr ) ? menu->GetSubMenu(0) : nullptr;
@@ -172,9 +179,15 @@ void LogicView::OnContextMenu(CWnd* const pWnd, CPoint point)
     submenu->TrackPopupMenu(
         TPM_LEFTALIGN | TPM_RIGHTBUTTON,
         point.x, point.y,
-        AfxGetMainWnd(), // using the frame will properly update (enable/disable) all of the commands
-        nullptr // lpRect
+        AfxGetMainWnd() // using the frame will properly update (enable/disable) all of the commands
     );
+}
+
+
+LRESULT LogicView::OnHandleContextMenu(const WPARAM wParam, const LPARAM lParam)
+{
+    OnContextMenu(reinterpret_cast<CWnd*>(wParam), *reinterpret_cast<CPoint*>(lParam));
+    return 1;
 }
 
 
@@ -228,7 +241,6 @@ BOOL LogicView::PreTranslateMessage(MSG* const pMsg)
                 }
             }
         }
-
     }
 
     return __super::PreTranslateMessage(pMsg);
@@ -260,7 +272,7 @@ void LogicView::OnZoom(Scintilla::NotificationData* /*pSCNotification*/)
 {
     WinSettings::Write<DWORD>(WinSettings::Type::LogicEditorZoomLevel, m_logicCtrl->GetZoom());
 
-    UpdateMarginWidth();
+    UpdateLineNumberMarginWidth();
 }
 
 
@@ -288,7 +300,7 @@ void LogicView::OnDwellEnd(Scintilla::NotificationData* /*pSCNotification*/)
 void LogicView::OnUpdateUI(Scintilla::NotificationData* /*pSCNotification*/)
 {
     // increase or decrease the margin based on the number of lines
-    UpdateMarginWidth();
+    UpdateLineNumberMarginWidth();
 
     // update brace maching
     UpdateBraceMatchingUI();
@@ -326,8 +338,11 @@ void LogicView::UpdateStatusBarText()
 }
 
 
-void LogicView::UpdateMarginWidth(bool force_margin_width_update/* = false*/)
+void LogicView::UpdateLineNumberMarginWidth(const bool force_margin_width_update/* = false*/)
 {
+    if( !m_logicCtrl->m_showingLineNumbers )
+        return;
+
     // when there are few lines, use a margin that will account for at least 10 lines so
     // that the view don't have a jarring update upon the frequent task of adding more 9 lines
     const int line_count = std::max(static_cast<int>(m_logicCtrl->GetLineCount()), 10);
@@ -503,15 +518,26 @@ namespace CodeFolding
 
 void LogicView::ProcessCodeFolding(const std::optional<bool> fold_procs/* = std::nullopt*/)
 {
+    ASSERT(m_logicCtrl->GetMargins() == MarginProperties::MarginsUsed);
+
+    // if the lexer does not support code folding, hide the margin and quit
+    if( !Lexers::CanFoldCode(m_logicCtrl->GetLexer()) )
+    {
+        if( m_codeFoldingEnabled )
+        {
+            m_logicCtrl->SetMarginWidthN(MarginProperties::CodeFoldingMargin, 0);
+            m_logicCtrl->SetIdleStyling(Scintilla::IdleStyling::None);
+            m_codeFoldingEnabled = false;
+        }
+
+        return;
+    }
+
     const bool enable_folding = ( CodeFolding::GetLevel() != CodeFolding::Level::None );
 
     if( m_codeFoldingEnabled != enable_folding )
     {
         m_codeFoldingEnabled = enable_folding;
-
-        // add the margin if it has not already been added
-        if( m_logicCtrl->GetMargins() <= MarginProperties::CodeFoldingMargin )
-            m_logicCtrl->SetMargins(MarginProperties::CodeFoldingMargin + 1);
 
         m_logicCtrl->SetMarginWidthN(MarginProperties::CodeFoldingMargin, *m_codeFoldingEnabled ? MarginProperties::CodeFoldingWidth : 0);
         m_logicCtrl->SetIdleStyling(*m_codeFoldingEnabled ? Scintilla::IdleStyling::AfterVisible : Scintilla::IdleStyling::None);

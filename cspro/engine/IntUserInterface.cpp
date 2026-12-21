@@ -41,7 +41,7 @@ Engine::Value CIntDriver::exprompt_pre77(int iExpr)
     if( operator_selection_event != nullptr )
     {
         operator_selection_event->SetPostSelectionValues(std::nullopt, prompt_node.return_value, true);
-        m_paradataDriver->RegisterAndLogEvent(std::move(operator_selection_event));
+        GetParadataDriver().RegisterAndLogEvent(std::move(operator_selection_event));
     }
 
     return std::move(prompt_node.return_value);

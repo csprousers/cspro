@@ -218,7 +218,7 @@ Engine::Value LogicInterpreter::ex_prompt(const int program_index)
     if( operator_selection_event != nullptr )
     {
         operator_selection_event->SetPostSelectionValues(std::nullopt, return_value.as<SharableString>(), true);
-        GetParadataDriver_INTERPRETER_DLL_TODO().RegisterAndLogEvent(std::move(operator_selection_event));
+        GetParadataDriver().RegisterAndLogEvent(std::move(operator_selection_event));
     }
 
     return return_value;
@@ -294,7 +294,7 @@ Engine::Value LogicInterpreter::ex_accept(const int program_index)
             true
         );
 
-        GetParadataDriver_INTERPRETER_DLL_TODO().RegisterAndLogEvent(std::move(operator_selection_event));
+        GetParadataDriver().RegisterAndLogEvent(std::move(operator_selection_event));
     }
 
     return Engine::Value::Integer(selection);

@@ -22,6 +22,7 @@
     <ClCompile Include="CapiHandler.cpp" />
     <ClCompile Include="DeploymentPackageDownloader.cpp" />
     <ClCompile Include="EntDrv.cpp" />
+    <ClCompile Include="EntryRuntimeDriver.cpp" />
     <ClCompile Include="LevelNodeProcessing.cpp" />
     <ClCompile Include="Runaple.cpp" />
     <ClCompile Include="StdAfx.cpp">
@@ -33,6 +34,7 @@
   <ItemGroup>
     <ClInclude Include="..\zBridgeO\RunApl.h" />
     <ClInclude Include="CapiHandler.h" />
+    <ClInclude Include="EntryRuntimeDriver.h" />
     <ClInclude Include="Runaple.h" />
     <ClInclude Include="StdAfx.h" />
     <ClInclude Include="zEntryO.h" />

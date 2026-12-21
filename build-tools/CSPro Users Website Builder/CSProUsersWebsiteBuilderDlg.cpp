@@ -164,7 +164,7 @@ void CSProUsersWebsiteBuilderDlg::OnBuildTask(const UINT nID)
             {
                 try
                 {
-                    m_loggingListBox.Clear();
+                    m_loggingListBox.Clear(true);
                     m_loggingListBox.AddText("Task started at %s\n", DateTime::LocalDateTimeString(DateTime::Now()).c_str());
 
                     switch( nID )

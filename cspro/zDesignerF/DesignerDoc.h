@@ -2,6 +2,7 @@
 
 #include <zDesignerF/zDesignerF.h>
 
+class Application;
 class ApplicationChildWnd;
 class LogicSettings;
 class TextSourceEditable;
@@ -19,6 +20,9 @@ class CLASS_DECL_ZDESIGNERF DesignerDoc : public CDocument
 
 public:
     virtual ~DesignerDoc() noexcept = default;
+
+    // Returns the Application associated with this document.
+    virtual const Application& GetApplication() = 0;
 
     // Returns the logic settings used by the document.
     virtual const LogicSettings& GetLogicSettings() = 0;

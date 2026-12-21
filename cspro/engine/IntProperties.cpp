@@ -859,7 +859,7 @@ Engine::Value CIntDriver::ex_setproperty(const int program_index)
 
             if( properties_modified == 1 && Paradata::Logger::IsOpen() )
             {
-                m_paradataDriver->RegisterAndLogEvent(std::make_unique<Paradata::PropertyEvent>(
+                GetParadataDriver().RegisterAndLogEvent(std::make_unique<Paradata::PropertyEvent>(
                     parameter_name,
                     ValueToString(value),
                     true
@@ -1031,11 +1031,13 @@ Engine::Value CIntDriver::ex_setproperty(const int program_index)
 
                     if( Paradata::Logger::IsOpen() )
                     {
-                        m_paradataDriver->RegisterAndLogEvent(std::make_unique<Paradata::PropertyEvent>(
+                        EngineParadataDriver& paradata_driver = GetParadataDriver();
+
+                        paradata_driver.RegisterAndLogEvent(std::make_unique<Paradata::PropertyEvent>(
                             parameter_name,
                             ValueToString(value),
                             true,
-                            m_paradataDriver->CreateObject(*pVarT)
+                            paradata_driver.CreateObject(*pVarT)
                         ));
                     }
                 }
@@ -1108,11 +1110,13 @@ Engine::Value CIntDriver::ex_protect(const int program_index)
 
         if( Paradata::Logger::IsOpen() )
         {
-            m_paradataDriver->RegisterAndLogEvent(std::make_unique<Paradata::PropertyEvent>(
+            EngineParadataDriver& paradata_driver = GetParadataDriver();
+
+            paradata_driver.RegisterAndLogEvent(std::make_unique<Paradata::PropertyEvent>(
                 ParameterManager::GetDisplayName(ParameterManager::Parameter::Property_Protected),
                 PropertyValueToString(protect),
                 true,
-                m_paradataDriver->CreateObject(vart)
+                paradata_driver.CreateObject(vart)
             ));
         }
 

@@ -211,12 +211,18 @@ bool CEntryDriver::ConfirmValue(const bool value_is_notappl, VART* const pVarT, 
         FormatText(MGF::GetMessageText(message_number)->c_str(), pVarT->GetName().c_str(), occurrence_text.c_str())
     };
 
-    m_pEngineDriver->GetSystemMessageManager().IncrementMessageCount(message_number);
+    m_engineData->GetSystemMessageManager().IncrementMessageCount(message_number);
 
     std::unique_ptr<Paradata::MessageEvent> message_event;
 
     if( Paradata::Logger::IsOpen() )
-        message_event = m_pIntDriver->m_paradataDriver->CreateMessageEvent(MessageType::Error, message_number, runtime_message.message_text);
+    {
+        message_event = m_pIntDriver->GetParadataDriver().CreateMessageEvent(
+            MessageType::Error,
+            message_number,
+            runtime_message.message_text
+        );
+    }
 
     runtime_message.select_buttons.reset(new RuntimeMessage::SelectButtons
         {
@@ -230,7 +236,7 @@ bool CEntryDriver::ConfirmValue(const bool value_is_notappl, VART* const pVarT, 
     if( message_event != nullptr )
     {
         message_event->SetPostDisplayReturnValue(selected_button_number);
-        m_pIntDriver->m_paradataDriver->RegisterAndLogEvent(std::move(message_event));
+        m_pIntDriver->GetParadataDriver().RegisterAndLogEvent(std::move(message_event));
     }
 
     return ( selected_button_number == 1 );

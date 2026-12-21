@@ -2222,7 +2222,7 @@ void CTabTreeCtrl::OnTvnSelchanging(NMHDR *pNMHDR, LRESULT *pResult)
     UNREFERENCED_PARAMETER(pViewtp);
     CTSourceEditView* pView2 = DYNAMIC_DOWNCAST(CTSourceEditView, pTabDoc->GetNextView(pos));
     if (pView2 != nullptr) {
-        if(AfxGetMainWnd()->SendMessage(UWM::Table::PutSourceCode, 0, reinterpret_cast<LPARAM>(old_table_element_tree_node)))
+        if( WindowsDesktopMessage::Send(UWM::Table::PutSourceCode, false, old_table_element_tree_node) )
             return;
     }
     *pResult = 0;

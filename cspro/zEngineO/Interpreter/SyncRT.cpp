@@ -29,7 +29,7 @@ SyncDriver::SyncDriver(LogicInterpreter& interpreter)
     :   m_interpreter(interpreter),
         m_loginAccessor(std::make_unique<SyncLoginAccessor>()),
         m_syncClient(std::make_unique<SyncClient>(GetDeviceId(), std::make_unique<SyncServiceFactory>(m_loginAccessor))),
-        m_syncListener(std::make_unique<DialogBasedSyncListener>(m_interpreter.GetSharedSystemMessageIssuer_INTERPRETER_DLL_TODO()))
+        m_syncListener(std::make_unique<DialogBasedSyncListener>(interpreter.GetEngineData().GetSharedSystemMessageIssuer()))
 {
     m_syncClient->SetSyncListener(m_syncListener);
 }

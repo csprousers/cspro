@@ -28,7 +28,8 @@ public:
     Executor(std::string root_directory = std::string());
     ~Executor();
 
-    // Creates a new context, sets the default printer, and cancels any any pending cancelation requests.
+    // Resets the runtime state, creating a new context, setting the default printer,
+    // and canceling any pending cancelation requests.
     void Reset();
 
     // Evaluates the script.
@@ -50,7 +51,9 @@ public:
     Bytecode CompileFile(const std::string& file_path, ModuleType module_type = ModuleType::Global);
 
     // Evaluates the bytecode.
-    std::string EvaluateBytecode(const Bytecode& bytecode);
+    // The result is returned as a string, or as a JavaScript::Value.
+    template<typename T = std::string>
+    T EvaluateBytecode(const Bytecode& bytecode);
 
     // Returns or sets the current cancelation flag.
     CancelFlag* GetCancelFlag()                 { return m_cancelFlag; }

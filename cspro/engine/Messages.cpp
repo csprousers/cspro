@@ -4,14 +4,13 @@
 #include "IntDrive.h"
 #include "ParadataDriver.h"
 #include <zEngineO/ApplicationLoader.h>
+#include <zEngineO/Interpreter/InterpreterVariableArgumentsMessageParameterEvaluator.h>
 #include <zPlatformO/PlatformInterface.h>
 #include <zAppO/Application.h>
 #include <zMessageO/Messages.h>
-#include <zMessageO/MessageEvaluator.h>
 #include <zMessageO/MessageManager.h>
 #include <zMessageO/RuntimeMessage.h>
 #include <zMessageO/SystemMessageIssuer.h>
-#include <zMessageO/VariableArgumentsMessageParameterEvaluator.h>
 #include <zListingO/ErrorLister.h>
 #include <zListingO/Lister.h>
 #include <zParadataO/Logger.h>
@@ -19,30 +18,11 @@
 
 namespace
 {
-    class EngineVariableArgumentsMessageParameterEvaluator : public VariableArgumentsMessageParameterEvaluator
-    {
-    public:
-        EngineVariableArgumentsMessageParameterEvaluator(CIntDriver* const interpreter)
-            :   m_interpreter(interpreter)
-        {
-        }
-
-        SharableString GetProc() override
-        {
-            return ( m_interpreter != nullptr ) ? m_interpreter->GetCurrentProcName() :
-                                                  "Unknown";
-        }
-
-    private:
-        CIntDriver* m_interpreter;
-    };
-
-
     class EngineSystemMessageIssuer : public SystemMessageIssuer
     {
     public:
         EngineSystemMessageIssuer(CEngineDriver* const pEngineDriver, Listing::ErrorLister* const compiler_error_lister)
-            :   SystemMessageIssuer(std::make_unique<EngineVariableArgumentsMessageParameterEvaluator>(pEngineDriver->m_pIntDriver.get())),
+            :   SystemMessageIssuer(std::make_unique<InterpreterVariableArgumentsMessageParameterEvaluator>(pEngineDriver->m_pIntDriver.get())),
                 m_pEngineDriver(pEngineDriver),
                 m_callOnSystemMessage(false)
         {
@@ -66,9 +46,9 @@ namespace
                     m_pEngineDriver->GetCompilerErrorLister()->Write(message_text);
                 }
 
-                else if( m_pEngineDriver->GetLister() != nullptr )
+                else if( m_pEngineDriver->m_engineData->lister != nullptr )
                 {
-                    m_pEngineDriver->GetLister()->Write(message_type, message_number, message_text);
+                    m_pEngineDriver->m_engineData->lister->Write(message_type, message_number, message_text);
                 }
             }
 
@@ -80,13 +60,13 @@ namespace
 
                 // create the paradata event if necessary
                 std::unique_ptr<Paradata::MessageEvent> message_event;
-                std::unique_ptr<EngineParadataDriver>& paradata_driver = m_pEngineDriver->m_pIntDriver->m_paradataDriver;
+                EngineParadataDriver& paradata_driver = m_pEngineDriver->m_pIntDriver->GetParadataDriver();
 
                 if( Paradata::Logger::IsOpen() )
-                    message_event = paradata_driver->CreateMessageEvent(message_type, message_number, message_text);
+                    message_event = paradata_driver.CreateMessageEvent(message_type, message_number, message_text);
 
                 // display the message
-                m_pEngineDriver->GetSystemMessageManager().IncrementMessageCount(message_number);
+                m_pEngineDriver->m_engineData->GetSystemMessageManager().IncrementMessageCount(message_number);
 
                 const RuntimeMessage runtime_message { message_number, message_number, message_text };
 
@@ -99,7 +79,7 @@ namespace
                     if( Issamod == ModuleType::Entry )
                         message_event->SetPostDisplayReturnValue(selected_button_number);
 
-                    paradata_driver->RegisterAndLogEvent(std::move(message_event));
+                    paradata_driver.RegisterAndLogEvent(std::move(message_event));
                 }
             }
 
@@ -133,7 +113,7 @@ namespace
 
         void OnAbort(const std::string& message_text) override
         {
-            m_pEngineDriver->CloseListerAndWriteFiles();
+            m_pEngineDriver->StopLister();
 
             // JH 11/29/06 - if we got here we are about to show "implement clean up"
             // or some other such less than informative message so at least show the
@@ -161,7 +141,9 @@ void CEngineDriver::UpdateMessageIssuers(const bool set_on_system_message_define
     // if an OnSystemMessage function is defined, we only need to update that property
     if( set_on_system_message_defined )
     {
-        auto system_message_issuer = std::dynamic_pointer_cast<EngineSystemMessageIssuer, SystemMessageIssuer>(m_systemMessageIssuer);
+        auto system_message_issuer = std::dynamic_pointer_cast<EngineSystemMessageIssuer, SystemMessageIssuer>(
+            m_engineData->system_message_issuer
+        );
 
         if( system_message_issuer != nullptr )
         {
@@ -170,31 +152,27 @@ void CEngineDriver::UpdateMessageIssuers(const bool set_on_system_message_define
         }
     }
 
-    // otherwise setup the system messages issuer
-    m_systemMessageIssuer.reset();
+    // otherwise set up the system message issuer
+    m_engineData->system_message_issuer.reset();
 
     if( m_pApplication->GetApplicationLoader() != nullptr )
-        m_systemMessageIssuer = m_pApplication->GetApplicationLoader()->GetSystemMessageIssuer();
+        m_engineData->system_message_issuer = m_pApplication->GetApplicationLoader()->GetSystemMessageIssuer();
 
-    if( m_systemMessageIssuer == nullptr )
-        m_systemMessageIssuer = std::make_unique<EngineSystemMessageIssuer>(this, m_compilerErrorLister.get());
-
-    // setup the user message evaluator
-    if( m_userMessageManager != nullptr )
-        m_userMessageEvaluator = std::make_unique<MessageEvaluator>(m_userMessageManager->GetSharedMessageFile());
+    if( m_engineData->system_message_issuer == nullptr )
+        m_engineData->system_message_issuer = std::make_unique<EngineSystemMessageIssuer>(this, m_compilerErrorLister.get());
 }
 
 
 int CEngineDriver::HandleErrorMessage(const MessageType message_type, const RuntimeMessage& runtime_message)
 {
-    if( m_lister != nullptr )
-        m_lister->Write(message_type, runtime_message.message_number_for_display, runtime_message.message_text);
+    if( m_engineData->lister != nullptr )
+        m_engineData->lister->Write(message_type, runtime_message.message_number_for_display, runtime_message.message_text);
 
     return 1;
 }
 
 
-int CIntDriver::HandleErrorMessage_INTERPRETER_DLL_TODO(const MessageType message_type, const RuntimeMessage& runtime_message)
+int CIntDriver::HandleErrorMessage(const MessageType message_type, const RuntimeMessage& runtime_message)
 {
     return m_pEngineDriver->HandleErrorMessage(message_type, runtime_message);
 }

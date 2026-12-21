@@ -6,8 +6,6 @@
 #include <zToolsO/VarFuncs.h>
 #include <zAppO/Properties/ApplicationProperties.h>
 #include <zParadataO/Logger.h>
-#include <zDictO/DDClass.h>
-#include <zMessageO/MessageManager.h>
 #include <zBridgeO/NPff.h>
 #include <zCaseO/Case.h>
 #include <zIssaLib/CsDriver.h>
@@ -16,8 +14,8 @@ using namespace Paradata;
 
 
 EngineParadataDriver::EngineParadataDriver(CIntDriver& interpreter)
-    :   m_pIntDriver(&interpreter),
-        m_pEngineArea(m_pIntDriver->m_pEngineArea),
+    :   InterpreterParadataDriver(interpreter),
+        m_pIntDriver(&interpreter),
         m_pEngineDriver(m_pIntDriver->m_pEngineDriver)
 {
 }
@@ -25,21 +23,7 @@ EngineParadataDriver::EngineParadataDriver(CIntDriver& interpreter)
 
 const Logic::SymbolTable& EngineParadataDriver::GetSymbolTable() const
 {
-    return m_pEngineArea->GetSymbolTable();
-}
-
-
-void EngineParadataDriver::ClearCachedObjects()
-{
-    m_cachedSymbolObjects.clear();
-    m_cachedNonSymbolObjects.clear();
-}
-
-
-bool EngineParadataDriver::GetRecordIteratorLoadCases() const
-{
-    const ParadataProperties& paradata_properties = m_pEngineDriver->m_pPifFile->GetApplication()->GetApplicationProperties().GetParadataProperties();
-    return paradata_properties.GetRecordIteratorLoadCases();
+    return m_pIntDriver->GetSymbolTable();
 }
 
 
@@ -169,7 +153,7 @@ std::shared_ptr<Paradata::NamedObject> EngineParadataDriver::GetPrimaryFlowObjec
 {
     if( m_pEngineDriver->UseNewDriver() )
     {
-        return CreateObject(*m_pEngineArea->GetEngineData().flows.front());
+        return CreateObject(*m_pIntDriver->GetEngineData().flows.front());
     }
 
     else
@@ -324,58 +308,6 @@ std::unique_ptr<FieldValidationInfo> EngineParadataDriver::CreateFieldValidation
 }
 
 
-std::unique_ptr<Paradata::MessageEvent> EngineParadataDriver::CreateMessageEvent(const std::variant<MessageType, FunctionCode> message_type_or_function_code,
-                                                                                 int message_number, SharableString message_text)
-{
-    MessageEvent::Source source;
-    MessageType message_type;
-    SharableString unformatted_message_text;
-    std::string message_language;
-
-    if( std::holds_alternative<MessageType>(message_type_or_function_code) )
-    {
-        source = MessageEvent::Source::System;
-        message_type = std::get<MessageType>(message_type_or_function_code);
-    }
-
-    else
-    {
-        const FunctionCode& function_code = std::get<FunctionCode>(message_type_or_function_code);
-        source = ( function_code == FNERRMSG_CODE )  ? Paradata::MessageEvent::Source::Errmsg :
-                 ( function_code == FNWARNING_CODE ) ? Paradata::MessageEvent::Source::Warning :
-                 ( function_code == FNDISPLAY_CODE ) ? Paradata::MessageEvent::Source::Display :
-                                                       Paradata::MessageEvent::Source::Logtext;
-        message_type = MessageType::User;
-    }
-
-    // process unnumbered messages
-    if( message_type == MessageType::User )
-    {
-        const MessageManager& user_message_manager = m_pEngineDriver->GetUserMessageManager();
-        const int message_number_for_display = user_message_manager.GetMessageNumberForDisplay(message_number);
-
-        if( message_number != message_number_for_display )
-        {
-            unformatted_message_text = user_message_manager.GetUnnumberedMessageText(message_number);
-            message_number = message_number_for_display;
-        }
-    }
-
-    // for numbered messages, we need to look up the unformatted text and the language name
-    if( !unformatted_message_text.IsSet() )
-    {
-        const MessageFile& message_file = ( source == MessageEvent::Source::System ) ? m_pEngineDriver->GetSystemMessageManager().GetMessageFile() :
-                                                                                       m_pEngineDriver->GetUserMessageManager().GetMessageFile();
-
-        std::tie(unformatted_message_text, message_language) = message_file.GetMessageTextAndCurrentLanguage(message_number);
-    }
-
-    return std::make_unique<Paradata::MessageEvent>(source, message_type, message_number,
-                                                    std::move(message_text), std::move(unformatted_message_text),
-                                                    CreateObject(NamedObject::Type::Language, message_language));
-}
-
-
 
 // --------------------------------------------------------------------------
 // Other methods
@@ -392,7 +324,7 @@ void EngineParadataDriver::RegisterAndLogEvent(std::shared_ptr<Event> event, con
     if( m_pIntDriver->m_iExSymbol > 0 )
         event->SetProcInformation(CreateObject(NPT_Ref(m_pIntDriver->m_iExSymbol)), m_pIntDriver->m_procType);
 
-    Logger::LogEvent(std::move(event), instance_object);
+    InterpreterParadataDriver::RegisterAndLogEvent(std::move(event), instance_object);
 }
 
 
@@ -455,11 +387,11 @@ void EngineParadataDriver::LogEngineEvent(const ParadataEngineEvent engine_event
     {
         if( m_pEngineDriver->UseNewDriver() )
         {
-            EngineDictionary& input_engine_dictionary = *m_pEngineArea->m_engineData->engine_dictionaries.front();
+            EngineDictionary& input_engine_dictionary = *m_pIntDriver->GetEngineData().engine_dictionaries.front();
             Case& data_case = input_engine_dictionary.GetEngineCase().GetCase();
 
             // if there is no UUID (because it is a new case or a case from a text repository), then create one
-            event = CaseEvent::CreateStartEvent(m_pIntDriver->m_paradataDriver->CreateObject(input_engine_dictionary), data_case.GetOrCreateUuid());
+            event = CaseEvent::CreateStartEvent(CreateObject(input_engine_dictionary), data_case.GetOrCreateUuid());
         }
 
         else
@@ -468,7 +400,7 @@ void EngineParadataDriver::LogEngineEvent(const ParadataEngineEvent engine_event
             Case& data_case = pDicX->GetCase();
 
             // if there is no UUID (because it is a new case or a case from a text repository), then create one
-            event = CaseEvent::CreateStartEvent(m_pIntDriver->m_paradataDriver->CreateObject(*pDicX->GetDicT()), data_case.GetOrCreateUuid());
+            event = CaseEvent::CreateStartEvent(CreateObject(*pDicX->GetDicT()), data_case.GetOrCreateUuid());
         }
 
         Logger::UpdateBackgroundCollectionParameters(application);
@@ -504,7 +436,7 @@ void EngineParadataDriver::LogEngineEvent(const ParadataEngineEvent engine_event
     if( engine_event == ParadataEngineEvent::ApplicationStart )
     {
         if( paradata_properties.GetRecordInitialPropertyValues() )
-            m_pIntDriver->m_paradataDriver->LogProperties();
+            LogProperties();
     }
 
     else if( engine_event == ParadataEngineEvent::ApplicationStop )

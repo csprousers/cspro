@@ -11,9 +11,13 @@
 // platforms.
 // --------------------------------------------------------------------------
 
+#ifndef WIN32
+inline void __debugbreak() { }
+#endif
+
 #define CSLOG_TRACE CSLOG(__FILE__, __LINE__)
 
-#define CSLOG_ASSERT(expression) (void)( ( !!( expression ) ) || ( CSLOG::AssertFail(#expression, __FILE__, __LINE__), 0) )
+#define CSLOG_ASSERT(expression) (void)( ( !!( expression ) ) || !CSLOG::AssertFail(#expression, __FILE__, __LINE__) || ( __debugbreak(), 0 ) )
 
 
 class CSLOG
@@ -29,7 +33,7 @@ public:
     template<typename... Args>
     void operator()(const wchar_t* formatter, Args const&... args);
 
-    CLASS_DECL_ZTOOLSO static void AssertFail(const char* expression, const char* file_path, int line_number);
+    CLASS_DECL_ZTOOLSO static bool AssertFail(const char* expression, const char* file_path, int line_number);
 
 private:
     CLASS_DECL_ZTOOLSO void LogTraceMessage(const char* text) const;

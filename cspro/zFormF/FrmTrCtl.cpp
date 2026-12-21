@@ -154,21 +154,19 @@ void CFormTreeCtrl::OnSelchanging(NMHDR* pNMHDR, LRESULT* pResult)
 
     CFormID* pOldID = (CFormID*) pNMTreeView->itemOld.lParam;
 
-    if(m_bSendMsg && pView){
+    if( m_bSendMsg && pView != nullptr )
+    {
         CFormChildWnd* pFrame = (CFormChildWnd*)pView->GetParentFrame();
 
-        if(pFrame->GetViewMode() != FormViewMode::QuestionText){
-          if (pView && !pView->IsWindowVisible()){
-
-
-            if(pFrame && pFrame->GetSourceView() && pFrame->GetSourceView()->GetLogicCtrl()->IsModified())
-                if(AfxGetMainWnd()->SendMessage(UWM::Form::PutSourceCode, 0, (LPARAM) pOldID) == -1){
-                    *pResult = 1;
-                    return;
-                }
-          }
+        if( pFrame->GetViewMode() != FormViewMode::QuestionText &&
+            !pView->IsWindowVisible() &&
+            WindowsDesktopMessage::Send(UWM::Form::PutSourceCode, false, pOldID) == -1 )
+        {
+            *pResult = 1;
+            return;
         }
     }
+
     *pResult = 0;
 }
 
@@ -269,19 +267,9 @@ void CFormTreeCtrl::OnSelchanged (NMHDR* pNMHDR, LRESULT* pResult)
                 pDoc->UpdateAllViews(nullptr, Hint::CapiEditorUpdateQuestionStyles);
             }
         }
-
-    //} moved 6 lines below----Chirag Problem seen in lot of versions...
-        CFSourceEditView* pView2 = (CFSourceEditView*)pDoc->GetView(FormViewType::Logic);
-        if (pView2 != NULL) {
-            pView2->GetLogicCtrl()->EmptyUndoBuffer();
-        }
     }
 
     SetFocus();
-
-#ifdef _DEBUG
-    //ShowFormName( GetFormDoc() );
-#endif
 
     *pResult = 0;
 }

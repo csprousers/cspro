@@ -42,6 +42,8 @@ public:
 
         QuestionText,
 
+        WorkbenchViewLogic,
+
         CodeLogicSplitNewlines,
         CodeLogicUseVerbatimStringLiterals,
         CodeEscapeJsonForwardSlashes,

@@ -196,7 +196,7 @@ void Controller::RunOperation(CFrameWnd* const frame_wnd, const bool show_log,
         return;
 
     if( m_loggingListBox != nullptr )
-        m_loggingListBox->Clear();
+        m_loggingListBox->Clear(true);
 
     m_workerThread = WorkerThreadData
     {

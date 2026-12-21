@@ -63,6 +63,7 @@ public:
     std::shared_ptr<TextSourceEditable> GetLogicMainCodeFileTextSource();
 
     // DesignerDoc overrides
+    const Application& GetApplication() override { return *m_application; }
     const LogicSettings& GetLogicSettings() override;
     std::shared_ptr<TextSourceEditable> GetMessageTextSource() override;
     ApplicationChildWnd* GetApplicationChildWnd() override { return m_applicationChildWnd; }

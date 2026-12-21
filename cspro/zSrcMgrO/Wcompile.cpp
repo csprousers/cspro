@@ -1,7 +1,8 @@
-﻿#include "StdAfx.h"
+#include "StdAfx.h"
 #include "Wcompile.h"
 #include "SrcCode.h"
 #include <zLogicO/ProcDirectory.h>
+#include <zEngineO/RuntimeDriver.h>
 #include <engine/CompIlad.h>
 #include <engine/Ctab.h>
 
@@ -15,7 +16,7 @@ static char THIS_FILE[]= __FILE__;
 
 CCompIFaz::CCompIFaz(Application* pApplication, CompilerCreator* compiler_creator/* = nullptr*/)
 {
-    m_pEngineDriver = new CEngineDriver(pApplication, false, compiler_creator);
+    m_pEngineDriver = new CEngineDriver(pApplication, nullptr, compiler_creator);
     m_pEngineArea = m_pEngineDriver->m_pEngineArea;
     m_engineData = &m_pEngineArea->GetEngineData();
     m_pEngineCompFunc = m_pEngineDriver->m_pEngineCompFunc.get();

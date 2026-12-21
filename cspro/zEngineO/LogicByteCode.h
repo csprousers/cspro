@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zEngineO/zEngineO.h>
 
@@ -8,7 +8,10 @@ class ZENGINEO_API LogicByteCode
 public:
     LogicByteCode();
 
-    size_t GetSize() const { return m_currentBufferStartOffset + m_nextPositionInCurrentBuffer; }
+    size_t GetSize() const noexcept { return m_currentBufferStartOffset + m_nextPositionInCurrentBuffer; }
+
+    // Clears any bytecode, resetting the buffers to their initial state.
+    void Clear();
 
     int* AdvancePosition(int ints_needed);
 

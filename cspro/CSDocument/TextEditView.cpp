@@ -24,8 +24,9 @@ void TextEditView::OnInitialUpdate()
     logic_ctrl->InitLogicControl(true, true, text_edit_doc.GetLexerLanguage());
 
     // set the text
-    logic_ctrl->SetTextAndSetSavePoint(initial_text);
+    logic_ctrl->SetText(initial_text);
     logic_ctrl->EmptyUndoBuffer();
+    logic_ctrl->SetSavePoint();
 
     // enable word wrap (if previously turned on, or by default)
     logic_ctrl->SetWrapVisualFlags(Scintilla::WrapVisualFlag::Margin);

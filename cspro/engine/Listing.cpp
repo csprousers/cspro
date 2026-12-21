@@ -1,4 +1,4 @@
-﻿#include "StandardSystemIncludes.h"
+#include "StandardSystemIncludes.h"
 #include "Engdrv.h"
 #include "IntDrive.h"
 #include <zEngineO/AllSymbols.h>
@@ -6,36 +6,15 @@
 #include <zMessageO/MessageManager.h>
 #include <zListingO/ErrorLister.h>
 #include <zListingO/HeaderAttribute.h>
-#include <zListingO/ListerWriteFile.h>
-#include <zListingO/TextWriteFile.h>
 
 #ifdef WIN_DESKTOP
 #include "Batdrv.h"
 #endif
 
 
-void CEngineDriver::OpenListerAndWriteFiles()
-{
-    ASSERT(m_lister == nullptr && m_writeFile == nullptr);
-
-    if( !m_pPifFile->GetWriteFName().IsEmpty() )
-        m_writeFile = std::make_unique<Listing::TextWriteFile>(UTF8_TODO::GetUtf8(m_pPifFile->GetWriteFName()));
-
-    StartLister();
-}
-
-
-void CEngineDriver::CloseListerAndWriteFiles()
-{
-    m_writeFile.reset();
-    m_compilerErrorLister.reset();
-    StopLister();
-}
-
-
 void CEngineDriver::StartLister()
 {
-    ASSERT(m_lister == nullptr);
+    ASSERT(m_engineData->lister == nullptr);
 
     bool append = false;
 
@@ -76,18 +55,14 @@ void CEngineDriver::StartLister()
     if( UseNewDriver() )
     {
         const EngineDictionary& input_engine_dictionary = *m_EngineArea.m_engineData->engine_dictionaries.front();
-        m_lister = Listing::Lister::Create(m_processSummary, *m_pPifFile, append, input_engine_dictionary.GetSharedCaseAccess());
+        m_engineData->lister = Listing::Lister::Create(m_processSummary, *m_pPifFile, append, input_engine_dictionary.GetSharedCaseAccess());
     }
 
     else
     {
         const DICT* pMainDicT = DIP(0);
-        m_lister = Listing::Lister::Create(m_processSummary, *m_pPifFile, append, pMainDicT->GetSharedCaseAccess());
+        m_engineData->lister = Listing::Lister::Create(m_processSummary, *m_pPifFile, append, pMainDicT->GetSharedCaseAccess());
     }
-
-    // if no write filename is defined, hookup the write function with the lister
-    if( m_pPifFile->GetWriteFName().IsEmpty() )
-        m_writeFile = std::make_unique<Listing::ListerWriteFile>(m_lister);
 
 
     // initialize the listing by writing out a header of various attributes
@@ -177,7 +152,7 @@ void CEngineDriver::StartLister()
 
     if( cstab )
     {
-        m_lister->SetUpdateProcessSummaryWithMessageNumbers(true);
+        m_engineData->lister->SetUpdateProcessSummaryWithMessageNumbers(true);
         header_attributes.emplace_back("Output", UTF8_TODO::GetUtf8(m_pPifFile->GetTabOutputFName()));
     }
 
@@ -231,18 +206,16 @@ void CEngineDriver::StartLister()
         }
     }
 
-    m_lister->WriteHeader(header_attributes);
+    m_engineData->lister->WriteHeader(header_attributes);
 }
 
 
 void CEngineDriver::StopLister()
 {
-    if( m_lister == nullptr )
-        return;
+    m_compilerErrorLister.reset();
 
-    // if the write file is associated with the lister, close it
-    if( m_pPifFile->GetWriteFName().IsEmpty() )
-        m_writeFile.reset();
+    if( m_engineData->lister == nullptr )
+        return;
 
     // write out the listing summary, which will include message summaries
 
@@ -257,13 +230,13 @@ void CEngineDriver::StopLister()
 
     const std::vector<std::vector<MessageSummary>> message_summary_sets =
     {
-        m_systemMessageManager->GenerateMessageSummaries(MessageSummary::Type::System, denominator_calculator),
-        m_userMessageManager->GenerateMessageSummaries(MessageSummary::Type::UserNumbered, denominator_calculator),
-        m_userMessageManager->GenerateMessageSummaries(MessageSummary::Type::UserUnnumbered, denominator_calculator)
+        m_engineData->GetSystemMessageManager().GenerateMessageSummaries(MessageSummary::Type::System, denominator_calculator),
+        m_engineData->GetUserMessageManager().GenerateMessageSummaries(MessageSummary::Type::UserNumbered, denominator_calculator),
+        m_engineData->GetUserMessageManager().GenerateMessageSummaries(MessageSummary::Type::UserUnnumbered, denominator_calculator)
     };
 
-    m_lister->Finalize(*m_pPifFile, message_summary_sets);
+    m_engineData->lister->Finalize(*m_pPifFile, message_summary_sets);
 
     // close the file
-    m_lister.reset();
+    m_engineData->lister.reset();
 }

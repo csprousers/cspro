@@ -33,6 +33,8 @@ namespace
 
         L"Question Text",
 
+        L"Workbench: View Logic",
+
         L"String Encoder: Split Newlines",
         L"String Encoder: Use Verbatim String Literals",
         L"String Encoder: Escape JSON Forward Slashes",

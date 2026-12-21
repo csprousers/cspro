@@ -143,11 +143,24 @@ int LogicCompiler::CompileStatements(const bool create_new_local_symbol_stack/* 
         previous_statement_program_index = program_index;
     };
 
-#define USE_OLD_ROUTINE
-#ifdef USE_OLD_ROUTINE // the implementation in engine/Instruc.cpp
-    link_statement(instruc_COMPILER_DLL_TODO(allow_multiple_statements));
 
+#define USE_OLD_ROUTINE //  the implementation in engine/Instruc.cpp
+
+    const bool use_old_routine =
+#ifdef USE_OLD_ROUTINE
+        ( GetEngineAppType() != EngineAppType::Script );
 #else
+        false;
+#endif
+
+    TokenCode c = TokenCode::TOKSEMICOLON;
+
+    if( use_old_routine )
+    {
+        link_statement(instruc_COMPILER_DLL_TODO(allow_multiple_statements));
+        goto SHARED_CODE_AFTER_INSTRUC_LOOP;
+    }
+
 #ifdef OLD_ROUTINE_REFERENCE_COMPILER_DLL_TODO
     int iptblock = Prognext;
     bool bIsSkipStatement = false;
@@ -160,9 +173,7 @@ int LogicCompiler::CompileStatements(const bool create_new_local_symbol_stack/* 
     Nodes::Statement* prev_st = NULL;
 #endif
 
-    int c = TOKSEMICOLON;
-
-    while( c == TOKSEMICOLON && Tkn != TOKEOP )
+    while( c == TokenCode::TOKSEMICOLON && Tkn != TokenCode::TOKEOP )
     {
         try
         {
@@ -200,7 +211,7 @@ int LogicCompiler::CompileStatements(const bool create_new_local_symbol_stack/* 
                 // ProcessLineDuringCompilation will process all tokens on the line but not move to the next token, so
                 // we do that here and then pretend a semicolon was read to satisfy the loop condition
                 NextToken();
-                c = TOKSEMICOLON;
+                c = TokenCode::TOKSEMICOLON;
 
                 continue;
             }
@@ -842,22 +853,25 @@ int LogicCompiler::CompileStatements(const bool create_new_local_symbol_stack/* 
             break;
         }
     }
-#endif // !USE_OLD_ROUTINE
+
+
+SHARED_CODE_AFTER_INSTRUC_LOOP:
 
     // terminate the final statement added
-#ifdef USE_OLD_ROUTINE
+    if( use_old_routine )
+    {
     // this may assert while using the Designer due to code not running due to the GENCODE preprocessor definition
-    ASSERT(previous_statement_program_index == -1 ||
-           GetNode<Nodes::Statement>(previous_statement_program_index).next_st == -1 ||
-           GetNode<Nodes::Statement>(previous_statement_program_index).next_st > previous_statement_program_index);
-#else
-    if( previous_statement_program_index != -1 )
+        ASSERT(previous_statement_program_index == -1 ||
+               GetNode<Nodes::Statement>(previous_statement_program_index).next_st == -1 ||
+               GetNode<Nodes::Statement>(previous_statement_program_index).next_st > previous_statement_program_index);
+    }
+
+    else if( previous_statement_program_index != -1 )
     {
         Nodes::Statement& statement_node = GetNode<Nodes::Statement>(previous_statement_program_index);
         ASSERT(statement_node.next_st == -1 || statement_node.next_st == 0);
         statement_node.next_st = -1;
     }
-#endif
 
     if( local_symbol_stack.has_value() )
         first_statement_program_index = WrapNodeAroundScopeChange(*local_symbol_stack, first_statement_program_index);

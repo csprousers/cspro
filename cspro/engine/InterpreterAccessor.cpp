@@ -89,7 +89,7 @@ const PFF& EngineInterpreterAccessor::GetPff()
 
 const MessageFile& EngineInterpreterAccessor::GetUserMessageFile()
 {
-    return m_pEngineDriver->GetUserMessageManager().GetMessageFile();
+    return m_interpreter.GetEngineData().GetUserMessageManager().GetMessageFile();
 }
 
 
@@ -229,7 +229,7 @@ void EngineInterpreterAccessor::RegisterSqlCallbackFunctions(sqlite3* const db)
 
 Paradata::ParadataDriver* EngineInterpreterAccessor::GetParadataDriver()
 {
-    return m_interpreter.m_paradataDriver.get();
+    return &m_interpreter.GetParadataDriver();
 }
 
 

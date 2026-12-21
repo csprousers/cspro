@@ -36,6 +36,7 @@ add_library(${PROJECT_NAME}
     Report.cpp
     ResponseProcessor.cpp
     RunnableSymbol.cpp
+    RuntimeDriver.cpp
     RuntimeEvent.cpp
     SaveArrayFile.cpp
     StringWriter.cpp
@@ -51,6 +52,7 @@ add_library(${PROJECT_NAME}
     WorkVariable.cpp
 
     Compiler/ActionInvokerCC.cpp
+    Compiler/ApplicationCC.cpp
     Compiler/ArgumentSpecificationCompiler.cpp
     Compiler/ArrayCC.cpp
     Compiler/AudioCC.cpp
@@ -120,10 +122,12 @@ add_library(${PROJECT_NAME}
     Interpreter/HashMapRT.cpp
     Interpreter/ImageRT.cpp
     Interpreter/InstructionsRT.cpp
+    Interpreter/InterpreterParadataDriver.cpp
     Interpreter/ItemRT.cpp
     Interpreter/FileRT.cpp
     Interpreter/JavaScriptRT.cpp
     Interpreter/JsonRT.cpp
+    Interpreter/ListingRT.cpp
     Interpreter/ListRT.cpp
     Interpreter/LocalhostRT.cpp
     Interpreter/LogicInterpreter.cpp
@@ -139,6 +143,7 @@ add_library(${PROJECT_NAME}
     Interpreter/QueryRT.cpp
     Interpreter/ReportRT.cpp
     Interpreter/RuntimeRT.cpp
+    Interpreter/ScopeRT.cpp
     Interpreter/StringRT.cpp
     Interpreter/StringWriterRT.cpp
     Interpreter/SwitchRT.cpp

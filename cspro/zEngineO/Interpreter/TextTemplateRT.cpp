@@ -1,7 +1,9 @@
 #include "stdafx.h"
 #include "IncludesRT.h"
+#include "BinarySymbol.h"
 #include "Report.h"
 #include "StringWriter.h"
+#include "Nodes/Strings.h"
 #include "Nodes/TextTemplate.h"
 
 
@@ -100,6 +102,33 @@ SharableString LogicInterpreter::EncodeText(SharableString text, const Symbol& s
     else
     {
         ASSERT(false);
+        return text;
+    }
+}
+
+
+SharableString LogicInterpreter::EvaluateTextFill(const int program_index)
+{
+    const auto& text_fill_node = GetNode<Nodes::TextFill>(program_index);
+
+    if( IsBinary(text_fill_node.data_type) )
+    {
+        const BinarySymbol* const binary_symbol = GetFromSymbolOrEngineItem<BinarySymbol*>(
+            text_fill_node.symbol_index_or_expression,
+            text_fill_node.subscript_compilation
+        );
+
+        return ( binary_symbol != nullptr ) ? LocalhostCreateMappingForBinarySymbol(*binary_symbol) :
+                                              SharableString();
+    }
+
+    else
+    {
+        SharableString text = Evaluate<Engine::Value>(text_fill_node.symbol_index_or_expression).as<SharableString>();
+
+        if( m_usingLogicSettingsV0 )
+            text.MakeTrimRight();
+
         return text;
     }
 }

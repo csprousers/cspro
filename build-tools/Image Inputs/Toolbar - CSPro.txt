@@ -2,6 +2,7 @@ New.png
 Open.png
 Help.png
 Program - DataManager.png
+Feature - Workbench.png
 Program - TextView.png
 Program - TblView.png
 Program - CSFreq.png

@@ -146,7 +146,7 @@ public:
 
 private:
     void CompileExternalCodeLogic(const CodeFile& code_file) override;
-    void CompileExternalCodeJavaScript(const CodeFile& code_file) override;
+    bool CompileExternalCodeJavaScript(const CodeFile& code_file) override;
 
 public:
     int     GetRelationSymbol(int symbol_index);
@@ -159,7 +159,6 @@ public:
 
 private:
     // expresc.cpp
-    int     crelalpha();
 
     // bool CEngineCompFunc::forStackHasElements()
     // returns true if stack has elements, false otherwise
@@ -545,12 +544,7 @@ public:
 
     // BasicTokenCompiler overrides
 protected:
-    const LogicSettings& GetLogicSettings() const override;
     void FormatMessageAndProcessParserMessage(Logic::ParserMessage& parser_message, va_list parg) override;
-
-    // overrides of LogicCompiler methods
-    MessageManager& GetUserMessageManager() override;
-    MessageEvaluator& GetUserMessageEvaluator() override;
 
     // BaseCompiler overrides
 protected:
@@ -606,14 +600,10 @@ public:
     void    useForPrecedence();
     void    stopUsingForPrecedence( int iGroupToUse );
 
-    int& GetLastFoundVariableIndex();
-
 
     // --------------------------------------------------------------------------
     // COMPILER_DLL_TODO...
     // --------------------------------------------------------------------------
-public:
-    int& get_COMPILER_DLL_TODO_Tokstindex() override { return GetLastFoundVariableIndex(); }
 private:
     int& get_COMPILER_DLL_TODO_InCompIdx() override { return m_InCompIdx; }
     std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() override { return m_loneAlphaFunctionCallTester; }
@@ -621,7 +611,6 @@ private:
     int HandleErrors_COMPILER_DLL_TODO(const std::function<int()>& callback_function);
 
     int CompileHas_COMPILER_DLL_TODO(int iVarNode) override;
-    int crelalpha_COMPILER_DLL_TODO() override;
     int varsanal_COMPILER_DLL_TODO(int fmt) override;
     int tvarsanal_COMPILER_DLL_TODO() override;
     int rutfunc_COMPILER_DLL_TODO(Logic::FunctionCompilationType compilation_type) override;
@@ -649,7 +638,5 @@ public:
 
 #define ObjInComp     m_pEngineCompFunc->m_ObjInComp // COMPILER_DLL_TODO, note: for reports and user-defined functions, ObjInComp = SymbolType::Application
 #define LvlInComp     m_pEngineCompFunc->m_LvlInComp
-
-#define Tokstindex    m_pEngineCompFunc->GetLastFoundVariableIndex()
 
 #define InCompIdx     m_pEngineCompFunc->m_InCompIdx

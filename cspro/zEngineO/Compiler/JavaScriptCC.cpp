@@ -1,8 +1,52 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "IncludesCC.h"
 #include "JavaScriptProcessor.h"
 #include "UserFunction.h"
 #include "UserFunctionArgumentChecker.h"
+
+
+bool LogicCompiler::CompileExternalCodeJavaScript(const CodeFile& code_file)
+{
+    ASSERT(code_file.IsJavaScript());
+
+    bool no_errors = true;
+
+    ClearSourceBuffer();
+    SetCompilationUnitName(code_file.GetFilePath());
+
+    auto report_error = [&](const cs::string_sz error_message, Logic::ParserMessage::ExtendedLocation extended_location)
+    {
+        no_errors = false;
+        ReportError(std::move(extended_location), MGF::OpenMessage_32001, error_message.c_str());
+    };
+
+    try
+    {
+        EngineJavaScriptProcessor& javascript_processor = m_engineData->GetJavaScriptProcessor();
+        javascript_processor.CompileCodeFile(code_file);
+    }
+
+    catch( const JavaScript::Exception& exception )
+    {
+        // add the location details when the error occurs in this file
+        if( exception.HasLocationDetails() && SO::EqualsNoCase(code_file.GetFilePath(), exception.GetFilePath()) )
+        {
+            report_error(exception.GetBaseMessage(), Logic::ParserMessage::LineNumberOverride { static_cast<size_t>(exception.GetLineNumber()) });
+        }
+
+        else
+        {
+            report_error(exception.what(), std::monostate());
+        }
+    }
+
+    catch( const CSProException& exception )
+    {
+        report_error(exception.what(), std::monostate());
+    }
+
+    return no_errors;
+}
 
 
 int LogicCompiler::CompileJavaScriptFunctions()
@@ -28,7 +72,7 @@ int LogicCompiler::CompileJavaScriptFunctions()
                 try
                 {
                     EngineJavaScriptProcessor& javascript_processor = m_engineData->GetJavaScriptProcessor();
-                    va_node.arguments[0] = javascript_processor.CompileScript(std::move(script), JavaScript::ModuleType::Global);
+                    va_node.arguments[0] = int32_cast(javascript_processor.CompileScript(std::move(script), JavaScript::ModuleType::Global));
                 }
 
                 catch( const CSProException& exception )

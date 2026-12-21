@@ -519,7 +519,7 @@ void CAplDoc::SaveTabSpecs()
 
             TableElementTreeNode* table_element_tree_node = pTabDoc->GetTabTreeCtrl()->GetTreeNode(hItem);
             if(table_element_tree_node != nullptr && table_element_tree_node->GetTabDoc() == pTabDoc) {
-                AfxGetMainWnd()->SendMessage(UWM::Table::PutSourceCode, 0, reinterpret_cast<LPARAM>(table_element_tree_node));
+                WindowsDesktopMessage::Send(UWM::Table::PutSourceCode, false, table_element_tree_node);
             }
         }
     }
@@ -586,7 +586,7 @@ void CAplDoc::SaveForms()
             CFormID* pFID = (CFormID*)pFormDoc->GetFormTreeCtrl()->GetItemData(hItem);
 
             if(pFID && pFID->GetFormDoc() == pFormDoc) {
-                AfxGetMainWnd()->SendMessage(UWM::Form::PutSourceCode, 0, reinterpret_cast<LPARAM>(pFID));
+                WindowsDesktopMessage::Send(UWM::Form::PutSourceCode, false, pFID);
             }
         }
     }
@@ -647,7 +647,7 @@ void CAplDoc::SaveOrders()
 
             AppTreeNode* app_tree_node = pOrderDoc->GetOrderTreeCtrl()->GetTreeNode(hItem);
             if(app_tree_node != nullptr && app_tree_node->GetDocument() == pOrderDoc) {
-                AfxGetMainWnd()->SendMessage(UWM::Order::PutSourceCode, 0, reinterpret_cast<LPARAM>(app_tree_node));
+                WindowsDesktopMessage::Send(UWM::Order::PutSourceCode, false, app_tree_node);
             }
         }
     }
@@ -1270,6 +1270,12 @@ BOOL CAplDoc::ProcessEDictsOpen()
 bool CAplDoc::IsAppModified()
 {
     if( IsModified() )
+        return true;
+
+    // the current source buffer
+    LogicCtrl* const logic_ctrl = m_applicationChildWnd->GetSourceLogicCtrl();
+
+    if( IsWindow(logic_ctrl->GetSafeHwnd()) && logic_ctrl->GetModify() )
         return true;
 
     // external code files

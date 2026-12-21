@@ -215,7 +215,7 @@ LogicInterpreter::Instruction LogicInterpreter::m_instructions[] =
 
 /* 153 */   OP_ID(exmoveto),         // RHF Dec 09, 2003
 /* 154 */   OP(ex_nop_abort),     // an old implementation of exsavepartial [original: RHF Dec 01, 2003]
-/* 155 */   OP_ID(ex_getoperatorid), // RHF Dec 03, 2003
+/* 155 */   OP(ex_getoperatorid), // RHF Dec 03, 2003
 /* 156 */   OP(ex_for_next),      // RHC Sep 04, 2000
 /* 157 */   OP(ex_for_break),     // RHC Sep 04, 2000
 /* 158 */   OP_ID(ex_setfile),
@@ -312,7 +312,7 @@ LogicInterpreter::Instruction LogicInterpreter::m_instructions[] =
 /* 243 */   OP_ID(ex_getcaselabel),
 /* 244 */   OP_ID(exsetcaselabel),
 /* 245 */   OP_ID(exispartial),
-/* 246 */   OP_ID(exsetoperatorid),
+/* 246 */   OP(ex_setoperatorid),
 /* 247 */   OP_ID(exgetnote),
 /* 248 */   OP_ID(exeditnote),
 /* 249 */   OP_ID(exputnote),
@@ -329,7 +329,7 @@ LogicInterpreter::Instruction LogicInterpreter::m_instructions[] =
 /* 260 */   OP_ID(ex_setproperty),
 /* 261 */   OP(ex_logtext),
 /* 262 */   OP(ex_warning),
-/* 263 */   OP_ID(ex_tr),
+/* 263 */   OP(ex_tr),
 /* 264 */   OP(ex_uuid),
 /* 265 */   OP(ex_paradata),
 /* 266 */   OP(ex_sqlquery),
@@ -340,7 +340,7 @@ LogicInterpreter::Instruction LogicInterpreter::m_instructions[] =
 /* 271 */   OP_ID(exselcase),
 /* 272 */   OP(ex_timestring),
 /* 273 */   OP(ex_string_literal),
-/* 274 */   OP_ID(exsymbolreset),
+/* 274 */   OP(ex_Symbol_reset),
 /* 275 */   OP(ex_decryptstring),
 /* 276 */   OP(ex_dirdelete),
 /* 277 */   OP(ex_Array_var),
@@ -510,7 +510,7 @@ LogicInterpreter::Instruction LogicInterpreter::m_instructions[] =
 /* 441 */   OP(ex_Symbol_getJson_getValueJson), // symbol.getValueJson
 /* 442 */   OP(ex_Symbol_setValueFromJson),
 /* 443 */   OP(ex_Barcode_createQRCode), // Barcode.createQRCode + Image.createQRCode
-/* 444 */   OP_ID(exScopeChange),
+/* 444 */   OP(ex_scope_change),
 /* 445 */   OP_ID(exdictaccess),
 /* 446 */   OP(ex_WorkString_compute),
 /* 447 */   OP(ex_ActionInvoker),

@@ -23,23 +23,15 @@
 #include <zSrcMgrO/DesignerCompiler.h>
 #include <zEngineF/EngineUI.h>
 #include <zExTab/RunTab.h>
+#include <zWorkbench/WorkbenchChildWnd.h>
 
 
 constexpr int DICTTOOLBARPOS = 1;
 constexpr int TABTOOLBARPOS = 2;
 constexpr int FORMTOOLBARPOS = 3;
 constexpr int ORDERTOOLBARPOS = 4;
-constexpr int LANGDBARPOS = 5;
-
-static UINT toolbars[] =
-{
-    IDR_MAINFRAME,
-    IDR_DICT_FRAME,
-    IDR_TABLE_FRAME,
-    IDR_FORM_FRAME,
-    IDR_ORDER_FRAME
-};
-
+constexpr int WORKBENCHTOOLBARPOS = 5;
+constexpr int LANGDBARPOS = 6;
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -118,7 +110,6 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_MESSAGE(UWM::Table::ReconcileLinkObj, ReconcileLinkObj)
     ON_MESSAGE(UWM::Table::DeleteLogic, DeleteTblLogic)
 
-    ON_MESSAGE(ZEDITO_SEL_CHANGE, OnSelChange)
     ON_MESSAGE(UWM::Edit::ShowLogicReference, OnShowLogicReference)
     ON_MESSAGE(UWM::Edit::ShowLogicHelp, OnShowLogicHelp)
     ON_MESSAGE(UWM::Edit::GoToDeclaration, OnGoToDeclaration)
@@ -142,6 +133,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
 
     ON_UPDATE_COMMAND_UI(ID_OPTIONS_APPLICATION_PROPERTIES, OnUpdateIfApplicationIsAvailable)
     ON_COMMAND(ID_OPTIONS_APPLICATION_PROPERTIES, OnOptionsProperties)
+    ON_MESSAGE(UWM::Designer::ShowPropertiesDialog, OnShowPropertiesDialog)
     ON_MESSAGE(UWM::CSPro::SetExternalApplicationProperties, OnSetExternalApplicationProperties)
 
     ON_MESSAGE(UWM::Designer::ShowFileProperties, OnShowFileProperties)
@@ -170,6 +162,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_MESSAGE(UWM::Interface::SelectLanguage, OnSelectLanguage)
     ON_MESSAGE(UWM::Designer::GetCurrentLanguageName, OnGetCurrentLanguageName)
     ON_COMMAND(ID_CHANGE_LANGUAGE, OnChangeDictionaryLanguage)
+
+    ON_MESSAGE(UWM::Designer::CreateCopiesOfOpenDictionaries, OnCreateCopiesOfOpenDictionaries)
 
     // Code Menu
     ON_COMMAND(ID_CODE_STRING_ENCODER, OnStringEncoder)
@@ -201,6 +195,7 @@ CMainFrame::CMainFrame()
         m_bFormToolbar(FALSE),
         m_bOrderToolbar(FALSE),
         m_bTabToolbar(FALSE),
+        m_bWorkbenchToolbar(FALSE),
         m_eProcess(ALL_STUFF),
         m_updateViewsDocument(nullptr),
         m_bRemovingPossibleDuplicateProcs(false)
@@ -339,6 +334,15 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
     m_pWndOrderTBarImages = Load24BitColorToolbarImages(m_pWndOrderTBar.get(), IDR_ORDER_FRAME);
 
+    // Create Workbench tool bar
+    m_pWndWorkbenchTBar = std::make_unique<CToolBar>();
+
+    if( !m_pWndWorkbenchTBar->CreateEx(this, TBSTYLE_FLAT, WS_CHILD | WS_VISIBLE | CBRS_ALIGN_TOP, CRect(), ID_TOOLBAR_WORKBENCH) ||
+        !m_pWndWorkbenchTBar->LoadToolBar(IDR_WORKBENCH_FRAME) )
+    {
+        return -1;      // fail to create
+    }
+
     //Create language bar
     if (!m_wndLangDlgBar.Create(this, IDD_LANGDLGBAR, CBRS_ALIGN_TOP | CBRS_TOOLTIPS | CBRS_FLYBY, IDD_LANGDLGBAR))
     {
@@ -347,21 +351,17 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     }
 
     // Create rebar
+    // Note that the positions of the bars are defined at the top of this file (DICTTOOLBARPOS, etc.).
+    // If you add a bar make sure that you specify the positions corrrectly.
     if( !m_wndReBar.Create(this) ||
         !m_wndReBar.AddBar(m_pWndToolBar.get()) ||
         !m_wndReBar.AddBar(m_pWndDictTBar.get()) ||
         !m_wndReBar.AddBar(m_pWndTabTBar.get()) ||
         !m_wndReBar.AddBar(m_pWndFormTBar.get()) ||
         !m_wndReBar.AddBar(m_pWndOrderTBar.get()) ||
+        !m_wndReBar.AddBar(m_pWndWorkbenchTBar.get()) ||
         !m_wndReBar.AddBar(&m_wndLangDlgBar))
     {
-        /*these ints are positions of the bars defined at the top of this file. if u add a bar make sure that u specify the positions corrrectly
-            const int DICTTOOLBARPOS = 1;
-            const int TABTOOLBARPOS = 2;
-            const int FORMTOOLBARPOS = 3;
-            const int ORDERTOOLBARPOS = 4;
-            const int LANGDBARPOS = 5;
-        */
         TRACE0("Failed to create rebar\n");
         return -1;      // fail to create
     }
@@ -388,11 +388,13 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_pWndTabTBar->SetBarStyle(m_pWndTabTBar->GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY);
     m_pWndFormTBar->SetBarStyle(m_pWndFormTBar->GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY);
     m_pWndOrderTBar->SetBarStyle(m_pWndOrderTBar->GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY);
+    m_pWndWorkbenchTBar->SetBarStyle(m_pWndWorkbenchTBar->GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY);
 
     m_wndReBar.GetReBarCtrl().ShowBand(DICTTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(TABTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(FORMTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(ORDERTOOLBARPOS, FALSE);
+    m_wndReBar.GetReBarCtrl().ShowBand(WORKBENCHTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(LANGDBARPOS, FALSE);
 
     EnableDocking(CBRS_ALIGN_ANY);
@@ -720,20 +722,41 @@ LRESULT CMainFrame::OnGetObjectTransporter(WPARAM /*wParam*/, LPARAM /*lParam*/)
 }
 
 
-LRESULT CMainFrame::ShowToolBar(WPARAM wParam, LPARAM /*lParam*/)
+LRESULT CMainFrame::ShowToolBar(const WPARAM wParam, const LPARAM lParam)
 {
-    FrameType frame_type = static_cast<FrameType>(wParam);
+    m_bDictToolbar = FALSE;
+    m_bFormToolbar = FALSE;
+    m_bOrderToolbar = FALSE;
+    m_bTabToolbar = FALSE;
+    m_bWorkbenchToolbar = FALSE;
 
-    m_bDictToolbar = ( frame_type == FrameType::Dictionary );
-    m_bTabToolbar = ( frame_type == FrameType::Table );
-    m_bFormToolbar = ( frame_type == FrameType::Form );
-    m_bOrderToolbar = ( frame_type == FrameType::Order );
+    if( wParam != 0 )
+    {
+        switch( static_cast<FrameType>(wParam) )
+        {
+            case FrameType::Dictionary: m_bDictToolbar  = TRUE; break;
+            case FrameType::Table:      m_bTabToolbar   = TRUE; break;
+            case FrameType::Form:       m_bFormToolbar  = TRUE; break;
+            case FrameType::Order:      m_bOrderToolbar = TRUE; break;
+            default:                    ASSERT(false);          break;
+        }
+    }
+
+    else
+    {
+        CFrameWnd* const frame_wnd = reinterpret_cast<CFrameWnd*>(lParam);
+        ASSERT(frame_wnd != nullptr);
+
+        if( frame_wnd->IsKindOf(RUNTIME_CLASS(WorkbenchChildWnd)) ) m_bWorkbenchToolbar = TRUE;
+        else                                                        ASSERT(false);
+    }
 
     m_wndReBar.GetReBarCtrl().ShowBand(0, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(DICTTOOLBARPOS, m_bDictToolbar);
     m_wndReBar.GetReBarCtrl().ShowBand(TABTOOLBARPOS, m_bTabToolbar);
     m_wndReBar.GetReBarCtrl().ShowBand(FORMTOOLBARPOS, m_bFormToolbar);
     m_wndReBar.GetReBarCtrl().ShowBand(ORDERTOOLBARPOS, m_bOrderToolbar);
+    m_wndReBar.GetReBarCtrl().ShowBand(WORKBENCHTOOLBARPOS, m_bWorkbenchToolbar);
 
     // the language bar is only shown for dictionaries, forms, and orders
     bool show_language_bar = false;
@@ -764,12 +787,14 @@ LRESULT CMainFrame::HideToolBar(WPARAM /*wParam*/, LPARAM /*lParam*/)
     m_bTabToolbar = FALSE;
     m_bFormToolbar = FALSE;
     m_bOrderToolbar = FALSE;
+    m_bWorkbenchToolbar = FALSE;
 
     m_wndReBar.GetReBarCtrl().ShowBand(0, TRUE);
     m_wndReBar.GetReBarCtrl().ShowBand(DICTTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(TABTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(FORMTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(ORDERTOOLBARPOS, FALSE);
+    m_wndReBar.GetReBarCtrl().ShowBand(WORKBENCHTOOLBARPOS, FALSE);
     m_wndReBar.GetReBarCtrl().ShowBand(LANGDBARPOS, FALSE);
 
     return 0;
@@ -1645,18 +1670,11 @@ void CMainFrame::SetSourceCode(CAplDoc* pAplDoc)
     bool bAppSrcCode = false;
     const int lexer_language = GetLexerLanguageForSourceCode(*pApplication, *pFormID);
 
-    // external code
-    if( nType == eFFT_EXTERNALCODE )
+    // external code and reports
+    if( nType == eFFT_EXTERNALCODE || nType == eFFT_REPORT )
     {
-        ASSERT(pFormID->GetTextSource() != nullptr);
-        source_code = pFormID->GetTextSource()->GetTextAsSharableString();
-    }
-
-    // report
-    else if( nType == eFFT_REPORT )
-    {
-        ASSERT(pFormID->GetTextSource() != nullptr);
-        source_code = pFormID->GetTextSource()->GetTextAsSharableString();
+        TextSource* const text_source = pFormID->GetTextSource();
+        source_code = text_source->GetTextAsSharableString();
     }
 
     // logic from the main file
@@ -1738,18 +1756,27 @@ void CMainFrame::SetSourceCode(CAplDoc* pAplDoc)
         }
     }
 
+    SetSourceCode(*pView, source_code, lexer_language, bAppSrcCode);
+}
+
+
+void CMainFrame::SetSourceCode(LogicView& logic_view, const SharableString& source_code, const int lexer_language, const bool bAppSrcCode)
+{
     ASSERT(source_code.IsSet());
 
-    bool prevModifiedState = pView->GetLogicCtrl()->IsModified(); // 20100708 trying to get rid of superfluous modified statements
-    pView->GetLogicCtrl()->SetText(source_code.GetString());
-    pView->GetLogicCtrl()->SetModified(prevModifiedState);
+    LogicCtrl* const logic_ctrl = logic_view.GetLogicCtrl();
 
-    if( lexer_language != pView->GetLogicCtrl()->GetLexer() )
-        pView->GetLogicCtrl()->InitLogicControl(true, true, lexer_language);
+    logic_ctrl->SetText(source_code.GetString());
+    logic_ctrl->EmptyUndoBuffer();
+    logic_ctrl->SetSavePoint();
+
+    if( lexer_language != logic_ctrl->GetLexer() )
+        logic_ctrl->InitLogicControl(true, true, lexer_language);
 
     // fold procs only when viewing PROC GLOBAL
-    if( Lexers::CanFoldCode(lexer_language) )
-        pView->ProcessCodeFolding(bAppSrcCode);
+    logic_view.ProcessCodeFolding(
+        bAppSrcCode // fold_procs
+    );
 }
 
 
@@ -1776,24 +1803,20 @@ void CMainFrame::SetOSourceCode(CAplDoc* pAplDoc)
 
     COrderChildWnd* const pOrderChildWnd = assert_cast<COrderChildWnd*>(pOrderView->GetParentFrame());
     LogicView* const logic_view = pOrderChildWnd->GetSourceLogicView();
-    LogicCtrl* const logic_ctrl = logic_view->GetLogicCtrl();
+    ASSERT(logic_view != nullptr);
 
     SharableString source_code;
     bool bAppSrcCode = false;
     const int lexer_language = GetLexerLanguageForSourceCode(*pApplication, *app_tree_node);
 
-    // external code
-    if( app_tree_node->GetAppFileType() == AppFileType::Code )
+    // external code and reports
+    if( app_tree_node->GetAppFileType() == AppFileType::Code ||
+        app_tree_node->GetAppFileType() == AppFileType::Report )
     {
-        ASSERT(app_tree_node->GetTextSource() != nullptr);
-        source_code = app_tree_node->GetTextSource()->GetTextAsSharableString();
-    }
+        TextSource* const text_source = app_tree_node->GetTextSource();
+        ASSERT(text_source != nullptr);
 
-    // report
-    else if( app_tree_node->GetAppFileType() == AppFileType::Report )
-    {
-        ASSERT(app_tree_node->GetTextSource() != nullptr);
-        source_code = app_tree_node->GetTextSource()->GetTextAsSharableString();
+        source_code = text_source->GetTextAsSharableString();
     }
 
     // logic from the main file
@@ -1876,23 +1899,7 @@ void CMainFrame::SetOSourceCode(CAplDoc* pAplDoc)
         source_code = UTF8_TODO::GetUtf8(main_source_code);
     }
 
-    ASSERT(source_code.IsSet());
-
-    // 20100316 nothing is changed by just loading or changing what proc is displayed
-    bool modFlag1 = pOrderDoc->IsModified();
-    bool modFlag2 = logic_ctrl->IsModified();
-
-    logic_ctrl->SetText(source_code.GetString());
-
-    pOrderDoc->SetModifiedFlag(modFlag1); // 20100316
-    logic_ctrl->SetModified(modFlag2);
-
-    if( lexer_language != logic_ctrl->GetLexer() )
-        logic_ctrl->InitLogicControl(true, true, lexer_language);
-
-    // fold procs only when viewing PROC GLOBAL
-    if( Lexers::CanFoldCode(lexer_language) )
-        logic_view->ProcessCodeFolding(bAppSrcCode);
+    SetSourceCode(*logic_view, source_code, lexer_language, bAppSrcCode);
 }
 
 
@@ -2153,11 +2160,14 @@ bool CMainFrame::PutSourceCode(CFormID* pFormID, bool bForceCompile)
     CView* pFormView = pFormDoc->GetNextView(pos);
     ASSERT(pFormView);
 
-    CFormChildWnd* pWnd = (CFormChildWnd*)pFormView->GetParentFrame();
-    CFSourceEditView* pView = pWnd->GetSourceView();
+    CFormChildWnd* pFormFrame = (CFormChildWnd*)pFormView->GetParentFrame();
+    ApplicationLogicView* const logic_view = pFormFrame->GetSourceView();
 
-    if( pView == nullptr )
+    if( logic_view == nullptr )
         return bRet;
+
+    LogicCtrl* const logic_ctrl = logic_view->GetLogicCtrl();
+    const bool source_code_changed = logic_ctrl->GetModify();
 
     CSourceCode* pSourceCode = pApplication->GetAppSrcCode();
     pSourceCode->SetOrder(pAplDoc->GetOrder());
@@ -2174,13 +2184,8 @@ bool CMainFrame::PutSourceCode(CFormID* pFormID, bool bForceCompile)
         external_logic_or_report_text_source = pFormID->GetTextSource();
         ASSERT(external_logic_or_report_text_source != nullptr);
 
-        if( pView->GetLogicCtrl()->IsModified() )
-        {
-            std::wstring source_code = UTF8_TODO::GetWide(pView->GetLogicCtrl()->GetText());
-            external_logic_or_report_text_source->SetText(UTF8_TODO::GetUtf8(std::move(source_code)));
-
-            pView->GetLogicCtrl()->SetModified(FALSE);
-        }
+        if( source_code_changed )
+            external_logic_or_report_text_source->SetText(logic_ctrl->GetText());
     }
 
     // logic from the main file...
@@ -2188,60 +2193,58 @@ bool CMainFrame::PutSourceCode(CFormID* pFormID, bool bForceCompile)
     {
         symbol_name = GetSymbolName(pFormID->GetItemPtr(), pFormID);
 
-        pView->GetLogicCtrl()->ClearErrorAndWarningMarkers();
-        pWnd->GetLogicDialogBar().GetCompilerOutputView().ClearLogicErrors();
-
         if( !symbol_name.has_value() )
             return bRet;
 
-        CIMSAString sString = UTF8_TODO::GetCString(pView->GetLogicCtrl()->GetText());
-        CString sLine;
+        bAppSrcCode = symbol_name->IsEmpty();
 
-        // gsf 23-mar-00: make sure GetToken does not strip off leading quote marks
-        arrProcLines.SetSize(0,100); //avoid multiple allocs SAVY 09/27/00
-        while(!(sLine = sString.GetToken(_T("\n"), nullptr, TRUE)).IsEmpty()) {
-            sLine.TrimRight('\r');sLine.TrimLeft('\r');
-            arrProcLines.Add(sLine);
-        }
-        arrProcLines.FreeExtra(); //Free Extra SAVY 09/27/00
-
-        if(symbol_name->IsEmpty()) {
-            bAppSrcCode = true;
-            pSourceCode->PutProc(arrProcLines);
-        }
-        else
+        if( source_code_changed )
         {
-            // 20120613 to stop the problem where duplicate procs got added when the name of the proc was changed while editing a proc (rather than editing globally)
-            // in these cases, we'll move to the global logic view instead of staying in the changed proc; the error also occurred when two procs were added to the same
-            // local (not global) proc section
-
-            if( !m_bRemovingPossibleDuplicateProcs && !pSourceCode->IsOnlyThisProcPresent(arrProcLines,*symbol_name) ) // 20120613
-            {
-                CFormTreeCtrl * pFTC = pFormDoc->GetFormTreeCtrl();
-                CFormNodeID* pRootID = pFTC->GetFormNode(pFormDoc);
-
-                m_bRemovingPossibleDuplicateProcs = true;
-                pFTC->SelectItem(pRootID->GetHItem());
-                m_bRemovingPossibleDuplicateProcs = false;
-
-                CFormNodeID* pRootIDForRecompilation = (CFormNodeID*)pFTC->GetItemData(pFTC->GetSelectedItem());
-
-                AfxGetMainWnd()->PostMessage(UWM::Form::PutSourceCode, bForceCompile, reinterpret_cast<LPARAM>(pRootIDForRecompilation));
-                return FALSE;
-            }
-
-            pSourceCode->PutProc(arrProcLines,*symbol_name,CSourceCode_AllEvents); //Get all events for now
-        }
-
-        if(pView->GetLogicCtrl()->IsModified()) {
             pSourceCode->SetModifiedFlag(true);
-            pView->GetLogicCtrl()->SetModified(FALSE);
+
+            CIMSAString sString = UTF8_TODO::GetCString(logic_ctrl->GetText());
+            CString sLine;
+
+            // gsf 23-mar-00: make sure GetToken does not strip off leading quote marks
+            arrProcLines.SetSize(0,100); //avoid multiple allocs SAVY 09/27/00
+            while(!(sLine = sString.GetToken(_T("\n"), nullptr, TRUE)).IsEmpty()) {
+                sLine.TrimRight('\r');sLine.TrimLeft('\r');
+                arrProcLines.Add(sLine);
+            }
+            arrProcLines.FreeExtra(); //Free Extra SAVY 09/27/00
+
+            if(bAppSrcCode) {
+                pSourceCode->PutProc(arrProcLines);
+            }
+            else
+            {
+                // 20120613 to stop the problem where duplicate procs got added when the name of the proc was changed while editing a proc (rather than editing globally)
+                // in these cases, we'll move to the global logic view instead of staying in the changed proc; the error also occurred when two procs were added to the same
+                // local (not global) proc section
+
+                if( !m_bRemovingPossibleDuplicateProcs && !pSourceCode->IsOnlyThisProcPresent(arrProcLines,*symbol_name) ) // 20120613
+                {
+                    CFormTreeCtrl * pFTC = pFormDoc->GetFormTreeCtrl();
+                    CFormNodeID* pRootID = pFTC->GetFormNode(pFormDoc);
+
+                    m_bRemovingPossibleDuplicateProcs = true;
+                    pFTC->SelectItem(pRootID->GetHItem());
+                    m_bRemovingPossibleDuplicateProcs = false;
+
+                    CFormNodeID* pRootIDForRecompilation = (CFormNodeID*)pFTC->GetItemData(pFTC->GetSelectedItem());
+
+                    WindowsDesktopMessage::Post(UWM::Form::PutSourceCode, bForceCompile, pRootIDForRecompilation);
+                    return FALSE;
+                }
+
+                pSourceCode->PutProc(arrProcLines,*symbol_name,CSourceCode_AllEvents); //Get all events for now
+            }
         }
     }
 
 
-    pView->GetLogicCtrl()->ClearErrorAndWarningMarkers();
-    pWnd->GetLogicDialogBar().GetCompilerOutputView().ClearLogicErrors();
+    logic_ctrl->ClearErrorAndWarningMarkers();
+    pFormFrame->GetLogicDialogBar().GetCompilerOutputView().ClearLogicErrors();
 
     if( !bForceCompile )
         return bRet;
@@ -2278,8 +2281,11 @@ bool CMainFrame::PutSourceCode(CFormID* pFormID, bool bForceCompile)
             ASSERT(false);
         }
 
-        if( !ProcessParserMessages(pAplDoc, pSourceCode, *pView, pWnd->GetLogicDialogBar(), external_logic_or_report_text_source) )
+        if( !ProcessParserMessages(pAplDoc, pSourceCode, *logic_view, pFormFrame->GetLogicDialogBar(),
+                                   external_logic_or_report_text_source) )
+        {
             return false;
+        }
 
         return bRet;
     }
@@ -2378,6 +2384,9 @@ bool CMainFrame::PutOSourceCode(AppTreeNode* app_tree_node, bool bForceCompile)
     ApplicationLogicView* const logic_view = GetFirstView<ApplicationLogicView>(pOrderDoc);
     ASSERT(logic_view != nullptr);
 
+    LogicCtrl* const logic_ctrl = logic_view->GetLogicCtrl();
+    const bool source_code_changed = logic_ctrl->GetModify();
+
     COrderChildWnd* const pOrderChildWnd = assert_cast<COrderChildWnd*>(logic_view->GetParentFrame());
 
     CSourceCode* pSourceCode = pApplication->GetAppSrcCode();
@@ -2395,14 +2404,8 @@ bool CMainFrame::PutOSourceCode(AppTreeNode* app_tree_node, bool bForceCompile)
         external_logic_or_report_text_source = app_tree_node->GetTextSource();
         ASSERT(external_logic_or_report_text_source != nullptr);
 
-        if( logic_view->GetLogicCtrl()->IsModified() )
-        {
-            external_logic_or_report_text_source->SetText(
-                logic_view->GetLogicCtrl()->GetText()
-            );
-
-            logic_view->GetLogicCtrl()->SetModified(FALSE);
-        }
+        if( source_code_changed )
+            external_logic_or_report_text_source->SetText(logic_ctrl->GetText());
     }
 
     // logic from the main file...
@@ -2413,52 +2416,53 @@ bool CMainFrame::PutOSourceCode(AppTreeNode* app_tree_node, bool bForceCompile)
         if( !symbol_name.has_value() )
             return bRet;
 
-        CIMSAString sString = UTF8_TODO::GetCString(logic_view->GetLogicCtrl()->GetText());
-        CString sLine;
+        bAppSrcCode = symbol_name->IsEmpty();
 
-        // gsf 23-mar-00: make sure GetToken does not strip off leading quote marks
-        arrProcLines.SetSize(0,100); //AVOID multi allocs SAVY 09/27/00
-        while(!(sLine = sString.GetToken(_T("\n"), nullptr, TRUE)).IsEmpty()) {
-            sLine.TrimRight('\r');sLine.TrimLeft('\r');
-            arrProcLines.Add(sLine);
-        }
-        arrProcLines.FreeExtra(); //Freeextra SAVY 09/27/00
-        if(symbol_name->IsEmpty()) {
-            bAppSrcCode = true;
-            pSourceCode->PutProc(arrProcLines);
-        }
-        else
+        if( source_code_changed )
         {
-            // 20120613 to stop the problem where duplicate procs got added when the name of the proc was changed while editing a proc (rather than editing globally)
-            // in these cases, we'll move to the global logic view instead of staying in the changed proc; the error also occurred when two procs were added to the same
-            // local (not global) proc section
-
-            if( !m_bRemovingPossibleDuplicateProcs && !pSourceCode->IsOnlyThisProcPresent(arrProcLines,*symbol_name) ) // 20120613
-            {
-                COrderTreeCtrl* pOTC = pOrderDoc->GetOrderTreeCtrl();
-                const FormOrderAppTreeNode* const form_order_app_tree_node = pOTC->GetFormOrderAppTreeNode(*pOrderDoc);
-
-                m_bRemovingPossibleDuplicateProcs = true;
-                pOTC->SelectItem(form_order_app_tree_node->GetHItem());
-                m_bRemovingPossibleDuplicateProcs = false;
-
-                AppTreeNode* app_tree_node_for_recompilation = pOTC->GetTreeNode(pOTC->GetSelectedItem());
-
-                AfxGetMainWnd()->PostMessage(UWM::Order::PutSourceCode, bForceCompile, reinterpret_cast<LPARAM>(app_tree_node_for_recompilation));
-                return FALSE;
-            }
-
-            pSourceCode->PutProc(arrProcLines,*symbol_name,CSourceCode_AllEvents); //Get all events for now
-        }
-
-        if(logic_view->GetLogicCtrl()->IsModified()) {
             pSourceCode->SetModifiedFlag(true);
-            logic_view->GetLogicCtrl()->SetModified(FALSE);
+
+            CIMSAString sString = UTF8_TODO::GetCString(logic_ctrl->GetText());
+            CString sLine;
+
+            // gsf 23-mar-00: make sure GetToken does not strip off leading quote marks
+            arrProcLines.SetSize(0,100); //AVOID multi allocs SAVY 09/27/00
+            while(!(sLine = sString.GetToken(_T("\n"), nullptr, TRUE)).IsEmpty()) {
+                sLine.TrimRight('\r');sLine.TrimLeft('\r');
+                arrProcLines.Add(sLine);
+            }
+            arrProcLines.FreeExtra(); //Freeextra SAVY 09/27/00
+            if(bAppSrcCode) {
+                pSourceCode->PutProc(arrProcLines);
+            }
+            else
+            {
+                // 20120613 to stop the problem where duplicate procs got added when the name of the proc was changed while editing a proc (rather than editing globally)
+                // in these cases, we'll move to the global logic view instead of staying in the changed proc; the error also occurred when two procs were added to the same
+                // local (not global) proc section
+
+                if( !m_bRemovingPossibleDuplicateProcs && !pSourceCode->IsOnlyThisProcPresent(arrProcLines,*symbol_name) ) // 20120613
+                {
+                    COrderTreeCtrl* pOTC = pOrderDoc->GetOrderTreeCtrl();
+                    const FormOrderAppTreeNode* const form_order_app_tree_node = pOTC->GetFormOrderAppTreeNode(*pOrderDoc);
+
+                    m_bRemovingPossibleDuplicateProcs = true;
+                    pOTC->SelectItem(form_order_app_tree_node->GetHItem());
+                    m_bRemovingPossibleDuplicateProcs = false;
+
+                    AppTreeNode* app_tree_node_for_recompilation = pOTC->GetTreeNode(pOTC->GetSelectedItem());
+
+                    WindowsDesktopMessage::Post(UWM::Order::PutSourceCode, bForceCompile, app_tree_node_for_recompilation);
+                    return FALSE;
+                }
+
+                pSourceCode->PutProc(arrProcLines,*symbol_name,CSourceCode_AllEvents); //Get all events for now
+            }
         }
     }
 
 
-    logic_view->GetLogicCtrl()->ClearErrorAndWarningMarkers();
+    logic_ctrl->ClearErrorAndWarningMarkers();
     pOrderChildWnd->GetLogicDialogBar().GetCompilerOutputView().ClearLogicErrors();
 
     if( !bForceCompile )
@@ -2728,83 +2732,6 @@ LRESULT CMainFrame::OnIMSASetFocus (WPARAM /*wParam*/, LPARAM /*lParam*/) {
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////////////////
-//
-//      LRESULT CMainFrame::OnSelChange(WPARAM wParam, LPARAM lParam)
-//
-/////////////////////////////////////////////////////////////////////////////////
-LRESULT CMainFrame::OnSelChange(WPARAM wParam, LPARAM /*lParam*/)
-{
-    CWnd* pWnd = (CWnd*)wParam;
-    if(!pWnd)
-        return 0;
-
-    BOOL bProcess = pWnd->IsKindOf(RUNTIME_CLASS(CFSourceEditView)) || pWnd->IsKindOf(RUNTIME_CLASS(COSourceEditView));
-
-    if(!bProcess)
-        return 0;
-
-
-    auto mark_modified = [](auto pID, CAplDoc* pAplDoc)
-    {
-        if( pID->GetTextSource() != nullptr )
-        {
-            assert_cast<TextSourceEditable*>(pID->GetTextSource())->SetModified();
-        }
-
-        else
-        {
-            CSourceCode* pSourceCode = pAplDoc->GetAppObject().GetAppSrcCode();
-            if(pSourceCode)
-                pSourceCode->SetModifiedFlag(true);
-        }
-    };
-
-
-    if(pWnd->IsKindOf(RUNTIME_CLASS(CFSourceEditView))){
-        CFSourceEditView* pView = (CFSourceEditView*)wParam;
-        CFormDoc* pFormDoc = nullptr;
-
-        if(pView->GetDocument()->IsKindOf(RUNTIME_CLASS(CFormDoc))) {
-            pFormDoc = (CFormDoc*)pView->GetDocument();
-        }
-
-        if(pFormDoc) {
-            CAplDoc* pAplDoc = ProcessFOForSrcCode(*pFormDoc);
-            if(pAplDoc) {
-                CFormID* pID = GetNodeIdForSourceCode<CFormID>();
-                if(!pID || pID->GetFormDoc() != pFormDoc )
-                    return 0;
-
-                if(pView->GetLogicCtrl()->IsModified())
-                    mark_modified(pID, pAplDoc);
-            }
-        }
-    }
-
-    else if(pWnd->IsKindOf(RUNTIME_CLASS(COSourceEditView))){
-        COSourceEditView* pView = (COSourceEditView*)wParam;
-        COrderDoc* pOrderDoc = nullptr;
-
-        if(pView->GetDocument()->IsKindOf(RUNTIME_CLASS(COrderDoc))) {
-            pOrderDoc = (COrderDoc*)pView->GetDocument();
-        }
-
-        if(pOrderDoc) {
-            CAplDoc* pAplDoc = ProcessFOForSrcCode(*pOrderDoc);
-            if(pAplDoc) {
-                AppTreeNode* app_tree_node = GetNodeIdForSourceCode<AppTreeNode>();
-                if(app_tree_node == nullptr || app_tree_node->GetOrderDocument() != pOrderDoc )
-                    return 0;
-
-                if(pView->GetLogicCtrl()->IsModified())
-                    mark_modified(app_tree_node, pAplDoc);
-            }
-        }
-    }
-
-    return 0;
-}
 
 /////////////////////////////////////////////////////////////////////////////////
 //
@@ -2995,71 +2922,40 @@ LRESULT CMainFrame::OnUpdateSymbolTblFlag(WPARAM wParam, LPARAM /*lParam*/)
 
 /////////////////////////////////////////////////////////////////////////////
 //
-//                             CMainFrame::DictMenu
+//                             CMainFrame::CreateSharedMenu
 //
 /////////////////////////////////////////////////////////////////////////////
 
-HMENU CMainFrame::DictMenu()
+HMENU CMainFrame::CreateSharedMenu(const UINT frame_id)
 {
-    m_DictMenu.LoadMenu(IDR_DICT_FRAME);
-    m_DictMenu.LoadToolbars(toolbars, 5);
+    constexpr UINT toolbar_ids[] =
+    {
+        IDR_MAINFRAME,
+        IDR_DICT_FRAME,
+        IDR_TABLE_FRAME,
+        IDR_FORM_FRAME,
+        IDR_ORDER_FRAME,
+        IDR_WORKBENCH_FRAME,
+    };
 
-    return(m_DictMenu.Detach());
+    ASSERT(std::find(std::cbegin(toolbar_ids), std::cend(toolbar_ids), frame_id) != std::cend(toolbar_ids));
+
+    BCMenu& menu = *m_sharedMenus.emplace_back(std::make_unique<BCMenu>());
+
+    menu.LoadMenu(frame_id);
+    menu.LoadToolbars(toolbar_ids, _countof(toolbar_ids));
+
+    return menu.Detach();
 }
 
 
 /////////////////////////////////////////////////////////////////////////////
 //
-//                             CMainFrame::TableMenu
+//                             CMainFrame::CreateDefaultMenu
 //
 /////////////////////////////////////////////////////////////////////////////
 
-HMENU CMainFrame::TableMenu()
-{
-    m_TableMenu.LoadMenu(IDR_TABLE_FRAME);
-    m_TableMenu.LoadToolbars(toolbars, 5);
-
-    return(m_TableMenu.Detach());
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-//
-//                             CMainFrame::FormMenu
-//
-/////////////////////////////////////////////////////////////////////////////
-
-HMENU CMainFrame::FormMenu()
-{
-    m_FormMenu.LoadMenu(IDR_FORM_FRAME);
-    m_FormMenu.LoadToolbars(toolbars, 5);
-
-    return(m_FormMenu.Detach());
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-//
-//                             CMainFrame::OrderMenu
-//
-/////////////////////////////////////////////////////////////////////////////
-
-HMENU CMainFrame::OrderMenu()
-{
-    m_OrderMenu.LoadMenu(IDR_ORDER_FRAME);
-    m_OrderMenu.LoadToolbars(toolbars, 5);
-
-    return(m_OrderMenu.Detach());
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-//
-//                             CMainFrame::DefaultMenu
-//
-/////////////////////////////////////////////////////////////////////////////
-
-HMENU CMainFrame::DefaultMenu()
+HMENU CMainFrame::CreateDefaultMenu()
 {
     m_DefaultMenu.LoadMenu(IDR_MAINFRAME);
     m_DefaultMenu.LoadToolbar(IDR_MAINFRAME);
@@ -4216,6 +4112,8 @@ bool CMainFrame::PutTabSourceCode(const TableElementTreeNode& table_element_tree
     if( pView == nullptr )
         return true;
 
+    LogicCtrl* const logic_ctrl = pView->GetLogicCtrl();
+
     bool bAppSrcCode;
     CObject* pBase;
     int iLevelNum;
@@ -4232,14 +4130,18 @@ bool CMainFrame::PutTabSourceCode(const TableElementTreeNode& table_element_tree
 
         if(sSymbolName.IsEmpty() && !bAppSrcCode)
             return true;
+
         CSourceCode* pSourceCode = pApplication->GetAppSrcCode();
         pSourceCode->SetOrder(pAplDoc->GetOrder());
-        CStringArray arrProcLines;
 
-        CIMSAString sString = UTF8_TODO::GetCString(pView->GetLogicCtrl()->GetText());
+        if( logic_ctrl->GetModify() )
+            pSourceCode->SetModifiedFlag(true);
+
+        CIMSAString sString = UTF8_TODO::GetCString(logic_ctrl->GetText());
         CString sLine;
 
         // gsf 23-mar-00: make sure GetToken does not strip off leading quote marks
+        CStringArray arrProcLines;
         arrProcLines.SetSize(0,100); //avoid multiple allocs SAVY 09/27/00
         while(!(sLine = sString.GetToken(_T("\n"), nullptr, TRUE)).IsEmpty()) {
             sLine.TrimRight('\r');sLine.TrimLeft('\r');
@@ -4254,14 +4156,10 @@ bool CMainFrame::PutTabSourceCode(const TableElementTreeNode& table_element_tree
             pSourceCode->PutProc(arrProcLines,sSymbolName,CSourceCode_AllEvents); //Get all events for now
         }
 
-        if(true){ //Tabsource can get modified from the interface as well without the edit control mod//(pView->GetLogicCtrl()->IsModified()) {
-            pSourceCode->SetModifiedFlag(true);
-            pView->GetLogicCtrl()->SetModified(FALSE);
-        }
 
         //arrProcLines.RemoveAll(); SAVY 09/27/00 Optimize;
         //pSourceCode->GetProc(arrProcLines,sSymbolName); SAVY 09/27/00 Optimize
-        pView->GetLogicCtrl()->ClearErrorAndWarningMarkers();
+        logic_ctrl->ClearErrorAndWarningMarkers();
         pWnd->GetLogicDialogBar().GetCompilerOutputView().ClearLogicErrors();
 
         if(!bForceCompile)
@@ -4578,13 +4476,10 @@ void CMainFrame::SetTblSourceCode(CAplDoc* pAplDoc)
             sWindowText += sText;
         }
 
-        // 20100316 nothing is changed by just loading or changing what proc is displayed
-        bool modFlag1 = pTabDoc->IsModified();
-        bool modFlag2 = pView->GetLogicCtrl()->IsModified();
-        pView->GetLogicCtrl()->SetText(UTF8_TODO::GetUtf8(sWindowText));
-
-        pTabDoc->SetModifiedFlag(modFlag1); // 20100316
-        pView->GetLogicCtrl()->SetModified(modFlag2);
+        LogicCtrl* const logic_ctrl = pView->GetLogicCtrl();
+        logic_ctrl->SetText(UTF8_TODO::GetUtf8(sWindowText));
+        logic_ctrl->EmptyUndoBuffer();
+        logic_ctrl->SetSavePoint();
     }
 }
 
@@ -5199,7 +5094,7 @@ void CMainFrame::OnOptionsProperties()
     CAplDoc* pAplDoc = ProcessFOForSrcCode(*pDoc);
     Application& application = pAplDoc->GetAppObject();
 
-    PropertiesDlg properties_dlg(application);
+    PropertiesDlg properties_dlg(application, nullptr);
 
     if( properties_dlg.DoModal() != IDOK )
         return;
@@ -5250,7 +5145,7 @@ void CMainFrame::OnOptionsProperties()
 
         // refresh the Scintilla lexers in case the logic version changed
 
-        // update the logic
+        // update the logic ... TODO: refactor ApplicationLogicView subclasses to instead respond to Hint::LogicSettingsChanged
         assert_cast<ApplicationChildWnd*>(pWnd)->GetSourceLogicCtrl()->PostMessage(UWM::Edit::RefreshLexer);
 
         // update the messages
@@ -5259,6 +5154,31 @@ void CMainFrame::OnOptionsProperties()
 
     // reset any cached objects (e.g., if the logic version changed, the user message files need to be processed again)
     DesignerApplicationLoader::ResetCachedObjects();
+}
+
+
+LRESULT CMainFrame::OnShowPropertiesDialog(const WPARAM wParam, LPARAM /*lParam*/)
+{
+    PropertiesDlgRunner& properties_dlg_runner = *reinterpret_cast<PropertiesDlgRunner*>(wParam);
+    const Application& reference_application = properties_dlg_runner.GetReferenceApplication();
+
+    PropertiesDlg properties_dlg(reference_application, &properties_dlg_runner);
+
+    if( properties_dlg.DoModal() != IDOK )
+        return 0;
+
+    Application modified_application = reference_application;
+    modified_application.SetApplicationProperties(properties_dlg.ReleaseApplicationProperties());
+
+    // some properties are not part of the ApplicationProperties object
+    modified_application.SetLogicSettings(properties_dlg.GetLogicSettings());
+
+    properties_dlg_runner.SetApplication(std::move(modified_application));
+
+    // reset any cached objects (e.g., if the logic version changed, the user message files need to be processed again)
+    DesignerApplicationLoader::ResetCachedObjects();
+
+    return 1;
 }
 
 
@@ -5660,25 +5580,20 @@ LRESULT CMainFrame::OnGoToLogicError(WPARAM wParam, LPARAM lParam)
     {
         bool open_in_cscode = true;
 
-        CAplDoc* pAplDoc = ProcessFOForSrcCode(*pDoc);
+        const std::vector<AppMessageFile>& app_message_files = designer_doc->GetApplication().GetMessageFiles();
 
-        if( pAplDoc != nullptr )
+        if( !app_message_files.empty() &&
+            SO::EqualsNoCase(app_message_files.front().GetFilePath(), logic_error_location.parser_message.compilation_unit_name) )
         {
-            const std::vector<AppMessageFile>& app_message_files = pAplDoc->GetAppObject().GetMessageFiles();
+            LogicDialogBar& logic_dialog_bar = application_child_wnd->GetLogicDialogBar();
+            LogicCtrl* const message_edit_logic_ctrl = logic_dialog_bar.SelectMessageEditTab();
+            ASSERT(message_edit_logic_ctrl != nullptr);
+            ASSERT(logic_error_location.parser_message.line_number > 0);
 
-            if( !app_message_files.empty() &&
-                SO::EqualsNoCase(app_message_files.front().GetFilePath(), logic_error_location.parser_message.compilation_unit_name) )
-            {
-                LogicDialogBar& logic_dialog_bar = application_child_wnd->GetLogicDialogBar();
-                LogicCtrl* const message_edit_logic_ctrl = logic_dialog_bar.SelectMessageEditTab();
-                ASSERT(message_edit_logic_ctrl != nullptr);
-                ASSERT(logic_error_location.parser_message.line_number > 0);
+            message_edit_logic_ctrl->SetFocus();
+            message_edit_logic_ctrl->GotoLine(logic_error_location.parser_message.line_number - 1);
 
-                message_edit_logic_ctrl->SetFocus();
-                message_edit_logic_ctrl->GotoLine(logic_error_location.parser_message.line_number - 1);
-
-                open_in_cscode = false;
-            }
+            open_in_cscode = false;
         }
 
         if( open_in_cscode )
@@ -5686,7 +5601,15 @@ LRESULT CMainFrame::OnGoToLogicError(WPARAM wParam, LPARAM lParam)
     }
 
 
-    // if in an external code file or report, select the file and then go to that line number
+    // see if the frame can process the line number
+    else if( application_child_wnd->SendMessage(UWM::Designer::GoToLogicViewLine,
+                                                reinterpret_cast<WPARAM>(&logic_error_location.parser_message.compilation_unit_name),
+                                                logic_error_location.parser_message.line_number) == 1 )
+    {
+        // handled by the message
+    }
+
+    // otherwise (if in an external code file or report), select the file and then go to that line number
     else
     {
         // go to the line number, which is 1-based
@@ -5732,6 +5655,32 @@ LRESULT CMainFrame::OnGetLexerLanguage(const WPARAM /*wParam*/, const LPARAM lPa
     {
         ASSERT(pWnd->GetActiveDocument()->IsKindOf(RUNTIME_CLASS(CTabulateDoc)));
         lexer_language = Lexers::GetLexer_Logic(pAplDoc->GetAppObject());
+    }
+
+    return 1;
+}
+
+
+LRESULT CMainFrame::OnCreateCopiesOfOpenDictionaries(const WPARAM wParam, LPARAM /*lParam*/)
+{
+    const auto dictionaries = reinterpret_cast<std::vector<std::shared_ptr<CDataDict>>*>(wParam);
+    ASSERT(dictionaries != nullptr && dictionaries->empty());
+
+    CDDTreeCtrl& dict_tree = m_SizeDlgBar.m_DictTree;
+    HTREEITEM hItem = dict_tree.GetRootItem();
+
+    while( hItem != nullptr )
+    {
+        DictTreeNode* const dict_tree_node = dict_tree.GetTreeNode(hItem);
+        ASSERT(dict_tree_node != nullptr && dict_tree_node->GetDDDoc() != nullptr);
+
+        const std::shared_ptr<const CDataDict> dictionary = dict_tree_node->GetDDDoc()->GetSharedDictionary();
+        ASSERT(dictionary != nullptr);
+
+        // add a copy of the dictionary
+        dictionaries->emplace_back(std::make_unique<CDataDict>(*dictionary));
+
+        hItem = dict_tree.GetNextSiblingItem(hItem);
     }
 
     return 1;

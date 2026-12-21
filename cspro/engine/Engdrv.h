@@ -42,9 +42,7 @@ class CompilerCreator;
 class CWnd;
 class ExecutionStackEntry;
 class InterpreterAccessor;
-namespace Listing { class ErrorLister; class WriteFile; }
-class LogicByteCode;
-class MessageManager;
+namespace Listing { class ErrorLister; }
 class Pre74_CaseLevel;
 class Pre74_CaseRecord;
 struct RuntimeMessage;
@@ -60,11 +58,11 @@ public:
     std::unique_ptr<CIntDriver> m_pIntDriver;
 public:
     CEngineArea     m_EngineArea;
+    EngineData*     m_engineData; // non-null, owned by CEngineArea
     CSettings       m_EngineSettings;
     std::unique_ptr<CEngineCompFunc> m_pEngineCompFunc;
 
     CEngineArea*     m_pEngineArea;
-    EngineData*      m_engineData;
     CSettings*       m_pEngineSettings;
     CEngineArea*     getEngineAreaPtr() const { ASSERT(m_pEngineArea != 0); return m_pEngineArea; }
     EngineData&      GetEngineData()          { return *m_engineData; }
@@ -98,44 +96,22 @@ public:
     CString         m_TmpCtabTmp;
 
     // message managers
-private:
-    std::shared_ptr<MessageManager> m_systemMessageManager;
-    std::shared_ptr<SystemMessageIssuer> m_systemMessageIssuer;
-
-    std::shared_ptr<MessageManager> m_userMessageManager;
-    std::unique_ptr<MessageEvaluator> m_userMessageEvaluator;
-
     void UpdateMessageIssuers(bool set_on_system_message_defined = false);
-
-public:
     void BuildMessageManagers();
-
-    MessageManager& GetSystemMessageManager()                           { return *m_systemMessageManager; }
-    SystemMessageIssuer& GetSystemMessageIssuer()                       { return *m_systemMessageIssuer; }
-    std::shared_ptr<SystemMessageIssuer> GetSharedSystemMessageIssuer() { return m_systemMessageIssuer; }
-
-    MessageManager& GetUserMessageManager()     { return *m_userMessageManager; }
-    MessageEvaluator& GetUserMessageEvaluator() { return *m_userMessageEvaluator; }
 
     virtual int HandleErrorMessage(MessageType message_type, const RuntimeMessage& runtime_message);
 
     // listing and write files
 private:
     std::shared_ptr<ProcessSummary> m_processSummary;
-    std::shared_ptr<Listing::Lister> m_lister;
     std::unique_ptr<Listing::ErrorLister> m_compilerErrorLister;
-    std::unique_ptr<Listing::WriteFile> m_writeFile;
 
 public:
     const std::shared_ptr<ProcessSummary>& GetProcessSummary() const { return m_processSummary; }
     std::shared_ptr<ProcessSummary> GetProcessSummary()              { return m_processSummary; }
 
-    Listing::Lister* GetLister()                   { return m_lister.get(); }
     Listing::ErrorLister* GetCompilerErrorLister() { return m_compilerErrorLister.get(); }
-    Listing::WriteFile* GetWriteFile()             { return m_writeFile.get(); }
 
-    void OpenListerAndWriteFiles();
-    void CloseListerAndWriteFiles();
     void StartLister();
     void StopLister();
 
@@ -171,8 +147,9 @@ public:
 
     // construction/destruction
 public:
-    CEngineDriver(Application* pApplication, bool bDoInterpreter, CompilerCreator* compiler_creator = nullptr);
-    CEngineDriver(CNPifFile* pPifFile);
+    CEngineDriver(Application* pApplication, std::unique_ptr<RuntimeDriver> runtime_driver_for_interpreter,
+                  CompilerCreator* compiler_creator = nullptr);
+    CEngineDriver(CNPifFile* pPifFile, std::unique_ptr<RuntimeDriver> runtime_driver_for_interpreter);
     virtual ~CEngineDriver();
 
     // marked as virtual to make it accessible outside of the engine library

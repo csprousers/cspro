@@ -30,11 +30,14 @@ public:
     LogicCtrl* GetLogicCtrl() noexcept { return m_logicCtrl; }
 
     // Adds an object to the editable text source that manages the modification flag
-    // and keeps the text source's buffer in sync.
+    // and keeps the text source's buffer in sync. If text_source is nullptr,
+    // any modifier in use is synced one final time and then removed.
     void RegisterTextSourceModifier(std::shared_ptr<TextSourceEditable> text_source);
 
     // Processes the code folding setting (set via the Code menu).
-    // If fold_procs is set, the fold.procs property will be sent to the lexer.
+    // The margin used by cold folding will be shown or hidden based on
+    // whether the lexer supports code folding. If so, and fold_procs is
+    // set, the fold.procs property will be sent to the lexer.
     void ProcessCodeFolding(std::optional<bool> fold_procs = std::nullopt);
 
 protected:
@@ -53,7 +56,7 @@ protected:
     virtual std::unique_ptr<CMenu> GetContextMenu();
 
     // Updates the margin width based on the line count.
-    void UpdateMarginWidth(bool force_margin_width_update = false);
+    void UpdateLineNumberMarginWidth(bool force_margin_width_update = false);
 
 protected:
     DECLARE_MESSAGE_MAP()
@@ -64,10 +67,11 @@ protected:
     void OnActivateView(BOOL bActivate, CView* pActivateView, CView* pDeactiveView) override;
 
     void OnContextMenu(CWnd* pWnd, CPoint point);
+    LRESULT OnHandleContextMenu(WPARAM wParam, LPARAM lParam);
 
     BOOL PreTranslateMessage(MSG* pMsg) override;
 
-    LRESULT OnFindReplaceCmd(WPARAM, LPARAM lParam);
+    LRESULT OnFindReplaceCmd(WPARAM wParam, LPARAM lParam);
 
     void OnPasteStringLiteral();
     void OnUpdatePasteStringLiteral(CCmdUI* pCmdUI);

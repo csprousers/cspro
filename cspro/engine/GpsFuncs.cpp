@@ -708,7 +708,7 @@ double CIntDriver::exgps(int iExpr)
         }
 
         gps_event->SetPostExecutionValues(dRetVal, std::move(gps_reading_instance));
-        m_paradataDriver->RegisterAndLogEvent(std::move(gps_event));
+        GetParadataDriver().RegisterAndLogEvent(std::move(gps_event));
     }
 
 

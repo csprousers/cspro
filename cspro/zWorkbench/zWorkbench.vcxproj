@@ -1,0 +1,133 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\properties\project-configurations.props" />
+  <Import Project="..\properties\project-globals.props" />
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{30D618BE-5A1C-45B5-A9F9-B4C86F743E21}</ProjectGuid>
+    <Keyword>MFCProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseOfMfc>Dynamic</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\properties\project-settings.props" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>ZWORKBENCH_EXPORTS;_AFXEXT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="RuntimeResultsLister.cpp" />
+    <ClCompile Include="RuntimeResultsSystemMessageIssuer.cpp" />
+    <ClCompile Include="StdAfx.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="WorkbenchApplicationLoader.cpp" />
+    <ClCompile Include="WorkbenchChildWnd.cpp" />
+    <ClCompile Include="WorkbenchData.cpp" />
+    <ClCompile Include="WorkbenchDoc.cpp" />
+    <ClCompile Include="WorkbenchEngine.cpp" />
+    <ClCompile Include="WorkbenchEngineAccessor.cpp" />
+    <ClCompile Include="WorkbenchExecutor.cpp" />
+    <ClCompile Include="WorkbenchLogicCompiler.cpp" />
+    <ClCompile Include="WorkbenchLogicInterpreter.cpp" />
+    <ClCompile Include="WorkbenchLogicView.cpp" />
+    <ClCompile Include="WorkbenchProperties.cpp" />
+    <ClCompile Include="WorkbenchPropertiesDlg.cpp" />
+    <ClCompile Include="WorkbenchRuntimeDriver.cpp" />
+    <ClCompile Include="zWorkbench.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="MessageSourcePrefixes.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="RuntimeResultsJavaScriptPrinter.h" />
+    <ClInclude Include="RuntimeResultsLister.h" />
+    <ClInclude Include="RuntimeResultsSystemMessageIssuer.h" />
+    <ClInclude Include="RuntimeResultsWriteFile.h" />
+    <ClInclude Include="StdAfx.h" />
+    <ClInclude Include="UWM.h" />
+    <ClInclude Include="WorkbenchApplicationLoader.h" />
+    <ClInclude Include="WorkbenchChildWnd.h" />
+    <ClInclude Include="WorkbenchData.h" />
+    <ClInclude Include="WorkbenchDoc.h" />
+    <ClInclude Include="WorkbenchEngine.h" />
+    <ClInclude Include="WorkbenchEngineAccessor.h" />
+    <ClInclude Include="WorkbenchExecutor.h" />
+    <ClInclude Include="WorkbenchLogicCompiler.h" />
+    <ClInclude Include="WorkbenchLogicInterpreter.h" />
+    <ClInclude Include="WorkbenchLogicView.h" />
+    <ClInclude Include="WorkbenchParadataDriver.h" />
+    <ClInclude Include="WorkbenchProperties.h" />
+    <ClInclude Include="WorkbenchPropertiesDlg.h" />
+    <ClInclude Include="WorkbenchRuntimeDriver.h" />
+    <ClInclude Include="zWorkbench.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="zWorkbench.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\frame.ico" />
+    <Image Include="res\toolbar.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\zAppO\zAppO.vcxproj">
+      <Project>{a417c381-2afd-4889-ae6b-a15e8436da45}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zDesignerF\zDesignerF.vcxproj">
+      <Project>{5a7c4b2c-3c72-4c23-994f-bc647ab0a882}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zDictO\zDictO.vcxproj">
+      <Project>{b33d6166-52a8-453e-837e-e23b233149e9}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zEditO\zEditO.vcxproj">
+      <Project>{adef6fc1-00ee-4f3a-84dd-43ee2f108bb0}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zEngineF\zEngineF.vcxproj">
+      <Project>{04b22cef-8246-4596-84a2-13faf5019122}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zEngineO\zEngineO.vcxproj">
+      <Project>{45dadbf6-072a-4a5f-94b3-39fb607807f2}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zJson\zJson.vcxproj">
+      <Project>{44a4fe38-ca5a-487c-a227-4be1ebd4874d}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zListingO\zListingO.vcxproj">
+      <Project>{15f84c2e-c943-4448-856d-641ac229e3c2}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zLogicO\zLogicO.vcxproj">
+      <Project>{bc0d77b3-18ef-4554-a94f-650af6f7c87c}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zMessageO\zMessageO.vcxproj">
+      <Project>{4b7117ac-94a3-429e-bc5e-a59fbb34051e}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zToolsO\zToolsO.vcxproj">
+      <Project>{fb0e28ec-927d-41d0-996c-01c21a7a346b}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zUtilF\zUtilF.vcxproj">
+      <Project>{40427473-971c-41ee-adeb-23795522e112}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zUtilO\zUtilO.vcxproj">
+      <Project>{9b29cb57-8263-4e12-8908-cc9641fdf0dc}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\zUToolO\zUToolO.vcxproj">
+      <Project>{28f15179-5b3d-4a06-a076-2774611ca534}</Project>
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

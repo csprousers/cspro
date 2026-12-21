@@ -9,7 +9,6 @@
 #include <zMessageO/MessageEvaluator.h>
 #include <zMessageO/MessageManager.h>
 #include <zMessageO/RuntimeMessage.h>
-#include <zListingO/WriteFile.h>
 
 
 namespace MessagesRT
@@ -198,8 +197,8 @@ SharableString LogicInterpreter::EvaluateUserMessage(const int message_node_inde
                                                      int* const out_message_number/* = nullptr*/)
 {
     const auto& message_node = GetNode<Nodes::Message>(message_node_index);
-    MessageManager& user_message_manager = GetUserMessageManager_INTERPRETER_DLL_TODO();
-    MessageEvaluator& user_message_evaluator = GetUserMessageEvaluator_INTERPRETER_DLL_TODO();
+    MessageManager& user_message_manager = m_engineData->GetUserMessageManager();
+    MessageEvaluator& user_message_evaluator = m_engineData->GetUserMessageEvaluator();
 
     // get the message number
     int message_number;
@@ -307,35 +306,45 @@ Engine::Value LogicInterpreter::ex_display(const int program_index)
 }
 
 
-Engine::Value LogicInterpreter::ex_write(const int program_index)
-{
-    Listing::WriteFile* const write_file = GetWriteFile_INTERPRETER_DLL_TODO();
-
-    if( write_file == nullptr )
-        return Engine::Value::Bool(false);
-
-    write_file->WriteLine(EvaluateUserMessage(program_index, FunctionCode::FNWRITE_CODE));
-
-    return Engine::Value::Bool(true);
-}
-
-
 Engine::Value LogicInterpreter::ex_maketext(const int program_index)
 {
     return EvaluateUserMessage(program_index, FunctionCode::FNMAKETEXT_CODE);
 }
 
 
+Engine::Value LogicInterpreter::ex_tr(const int program_index)
+{
+    const auto& va_node = GetNode<Nodes::VariableArguments>(program_index);
+    const MessageFile& user_message_file = m_engineData->GetUserMessageManager().GetMessageFile();
+
+    if( static_cast<DataType>(va_node.arguments[0]) == DataType::String )
+    {
+        const SharableString text = Evaluate<SharableString>(va_node.arguments[1]);
+        return user_message_file.GetTranslation(text);
+    }
+
+    else
+    {
+        ASSERT(static_cast<DataType>(va_node.arguments[0]) == DataType::Numeric);
+
+        const int message_number = Evaluate<int>(va_node.arguments[1]);
+        return user_message_file.GetMessageText(message_number);
+    }
+}
+
+
 Engine::Value LogicInterpreter::ex_logtext(const int program_index)
 {
-    if( !Paradata::Logger::IsOpen() )
+    if( !Paradata::Logger::IsOpen() && !m_runtimeDriver.LogTextIfParadataLogIsNotOpen() )
         return Engine::Value::Bool(false);
 
     int message_number;
     SharableString message_text = EvaluateUserMessage(program_index, FunctionCode::FNLOGTEXT_CODE, &message_number);
 
-    GetParadataDriver_INTERPRETER_DLL_TODO().RegisterAndLogEvent(
-        GetParadataDriver_INTERPRETER_DLL_TODO().CreateMessageEvent(
+    InterpreterParadataDriver& paradata_driver = GetParadataDriver();
+
+    paradata_driver.RegisterAndLogEvent(
+        paradata_driver.CreateMessageEvent(
             FunctionCode::FNLOGTEXT_CODE, message_number, std::move(message_text)
         )
     );
@@ -410,7 +419,7 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
            message_node.function_code == FunctionCode::FNERRMSG_CODE ||
            message_node.function_code == FunctionCode::FNWARNING_CODE);
 
-    MessageManager& user_message_manager = GetUserMessageManager_INTERPRETER_DLL_TODO();
+    MessageManager& user_message_manager = m_engineData->GetUserMessageManager();
 
     // evaluate the message
     RuntimeMessage runtime_message;
@@ -440,8 +449,8 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
         // modify the default display type
         display_type = extended_message_node->display_type;
 
-        // process any select options for the display function, or for errmsg/warning in entry
-        if( !is_errmsg_warning || engine_app_type == EngineAppType::Entry )
+        // process any select options for the display function, or for errmsg / warning when running entry / script applications
+        if( !is_errmsg_warning || engine_app_type == EngineAppType::Entry || engine_app_type == EngineAppType::Script )
         {
             const Nodes::List& select_button_texts_list_node = GetListNode(extended_message_node->select_button_texts_list);
 
@@ -505,7 +514,7 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
 
         if( Paradata::Logger::IsOpen() )
         {
-            message_event = GetParadataDriver_INTERPRETER_DLL_TODO().CreateMessageEvent(
+            message_event = GetParadataDriver().CreateMessageEvent(
                 message_node.function_code, runtime_message.message_number, runtime_message.message_text
             );
 
@@ -519,7 +528,7 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
 
         // display the message
         const int selected_button_number = is_errmsg_warning
-            ? HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType::User, runtime_message)
+            ? HandleErrorMessage(MessageType::User, runtime_message)
             : DisplayUserMessage(MessageType::User, runtime_message);
 
         ASSERT(selected_button_number > 0);
@@ -530,7 +539,7 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
             if( engine_app_type == EngineAppType::Entry )
                 message_event->SetPostDisplayReturnValue(selected_button_number);
 
-            GetParadataDriver_INTERPRETER_DLL_TODO().RegisterAndLogEvent(std::move(message_event));
+            GetParadataDriver().RegisterAndLogEvent(std::move(message_event));
         }
 
         if( operator_selection_event != nullptr )
@@ -541,7 +550,7 @@ Engine::Value LogicInterpreter::DisplayUserMessage(const int message_node_index)
                 true // set_display_duration
             );
 
-            GetParadataDriver_INTERPRETER_DLL_TODO().RegisterAndLogEvent(std::move(operator_selection_event));
+            GetParadataDriver().RegisterAndLogEvent(std::move(operator_selection_event));
         }
 
         // if not in a select statement, we are done, with the return value meaning success
@@ -645,5 +654,4 @@ int LogicInterpreter::DisplayUserMessage(const MessageType message_type, const R
                 return errmsg_dlg.GetSelectedButtonIndex();
         }
     }
-
 }

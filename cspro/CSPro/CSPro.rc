@@ -144,6 +144,7 @@ BEGIN
     SEPARATOR
     BUTTON      ID_HELP_FINDER
     BUTTON      ID_TOOLS_DATAMANAGER
+    BUTTON      ID_TOOLS_WORKBENCH
     BUTTON      ID_TOOLS_TEXTVIEW
     BUTTON      ID_TOOLS_TABLEVIEW
     BUTTON      ID_TOOLS_FREQ
@@ -190,6 +191,8 @@ BEGIN
     POPUP "&Tools"
     BEGIN
         MENUITEM "&Data Manager",               ID_TOOLS_DATAMANAGER
+        MENUITEM "Logic &Workbench",            ID_TOOLS_WORKBENCH
+        MENUITEM SEPARATOR
         MENUITEM "&Text Viewer",                ID_TOOLS_TEXTVIEW
         MENUITEM "Ta&ble Viewer",               ID_TOOLS_TABLEVIEW
         MENUITEM SEPARATOR

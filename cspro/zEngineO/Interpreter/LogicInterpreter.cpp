@@ -1,10 +1,12 @@
 #include "stdafx.h"
 #include "IncludesRT.h"
 #include "LogicInterpreter.h"
+#include "LoopStack.h"
 #include "SyncDriver.h"
 #include "Userbar.h"
 #include "Nodes/TextTemplate.h"
 #include <zHtml/VirtualFileMapping.h>
+#include <zListingO/WriteFile.h>
 #include <zEngineF/TraceHandler.h>
 #include <zAction/Caller.h>
 
@@ -15,15 +17,14 @@ LogicInterpreter::LogicInterpreter(cs::non_null_shared_or_raw_ptr<EngineData> en
         m_logicByteCode(engine_data->logic_byte_code),
         m_currentEncodeType(EncodeType::Html),
         m_engineData(std::move(engine_data)),
+        m_runtimeDriver(( m_engineData->runtime_driver != nullptr ) ? *m_engineData->runtime_driver : throw ProgrammingErrorException()),
         m_applicationInterface(std::move(application_interface)),
         m_usingLogicSettingsV0(true)
 {
 }
 
 
-LogicInterpreter::~LogicInterpreter()
-{
-}
+LogicInterpreter::~LogicInterpreter() = default;
 
 
 

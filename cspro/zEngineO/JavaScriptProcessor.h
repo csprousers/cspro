@@ -16,6 +16,9 @@ public:
     // Returns the JavaScript executor.
     JavaScript::Executor& GetExecutor() { return *m_executor; }
 
+    // Clears any compiled bytecode and resets the JavaScript executor to its initial state.
+    void Reset();
+
     // Compiles the script and stores the bytecode for later evaluation using the bytecode index.
     size_t CompileScript(SharableString script, JavaScript::ModuleType module_type);
 
@@ -26,7 +29,9 @@ public:
     std::string EvaluateBytecode(size_t bytecode_index);
 
     // Evaluates the bytecode marked for evaluation during application startup.
-    void EvaluateApplicationStartupBytecode();
+    // Based on evaluate_with_full_runtime_access, the evaluator state is set to
+    // either ExecutorEvaluationState::PrinterOnly or ExecutorEvaluationState::FullRuntimeAccess.
+    JavaScript::Value EvaluateApplicationStartupBytecode(bool evaluate_with_full_runtime_access);
 
     // Evaluates the script for the JS.eval logic function.
     std::string EvaluateScript(const std::string& script, bool& exception_is_from_compilation);
@@ -87,7 +92,8 @@ private:
                          bool evaluate_at_application_startup);
 
     struct BytecodeData;
-    std::string EvaluateBytecode(const BytecodeData& bytecode_data);
+    template<typename T = std::string>
+    T EvaluateBytecode(const BytecodeData& bytecode_data);
 
     // Adds a module loader helper that returns bytecode from the compiled application rather than from the disk.
     class CompiledApplicationModuleLoaderHelper;

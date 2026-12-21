@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zUtilF/LoggingListBox.h>
 
@@ -6,7 +6,7 @@
 class OutputWnd : public CDockablePane
 {
 public:
-    void Clear() { m_loggingListBox.Clear(); }
+    void Clear() { m_loggingListBox.Clear(false); }
 
     template<typename... Args>
     void AddText(Args&&... args) { m_loggingListBox.AddText(std::forward<Args>(args)...); }

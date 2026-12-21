@@ -239,6 +239,8 @@ void CQSFEView::OnDestroy()
 
     for( QuestionTextEditor* const editor : m_editors )
         editor->Destroy();
+
+    __super::OnDestroy();
 }
 
 

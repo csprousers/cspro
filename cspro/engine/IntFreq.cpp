@@ -883,7 +883,8 @@ std::shared_ptr<FrequencyPrinter> FrequencyDriver::GetDefaultFrequencyPrinter()
         return m_frequencyPrinter;
 
     // if a frequency printer is needed and has not been created based on a file, try to write to the listing file
-    std::optional<std::tuple<Listing::ListingType, void*>> features = m_pEngineDriver->GetLister()->GetFrequencyPrinterFeatures();
+    ASSERT(m_engineData->lister != nullptr);
+    std::optional<std::tuple<Listing::ListingType, void*>> features = m_engineData->lister->GetFrequencyPrinterFeatures();
 
     if( features.has_value() )
     {

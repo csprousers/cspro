@@ -56,6 +56,9 @@
     <ClCompile Include="Compiler\ActionInvokerCC.cpp">
       <Filter>Source Files\Compiler</Filter>
     </ClCompile>
+    <ClCompile Include="Compiler\ApplicationCC.cpp">
+      <Filter>Source Files\Compiler</Filter>
+    </ClCompile>
     <ClCompile Include="Compiler\ArgumentSpecificationCompiler.cpp">
       <Filter>Source Files\Compiler</Filter>
     </ClCompile>
@@ -308,6 +311,9 @@
     <ClCompile Include="Interpreter\InstructionsRT.cpp">
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>
+    <ClCompile Include="Interpreter\InterpreterParadataDriver.cpp">
+      <Filter>Source Files\Interpreter</Filter>
+    </ClCompile>
     <ClCompile Include="Interpreter\ItemRT.cpp">
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>
@@ -315,6 +321,9 @@
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>
     <ClCompile Include="Interpreter\JsonRT.cpp">
+      <Filter>Source Files\Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="Interpreter\ListingRT.cpp">
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>
     <ClCompile Include="Interpreter\ListRT.cpp">
@@ -360,6 +369,9 @@
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>
     <ClCompile Include="Interpreter\RuntimeRT.cpp">
+      <Filter>Source Files\Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="Interpreter\ScopeRT.cpp">
       <Filter>Source Files\Interpreter</Filter>
     </ClCompile>
     <ClCompile Include="Interpreter\StringRT.cpp">
@@ -456,6 +468,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="RunnableSymbol.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="RuntimeDriver.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="RuntimeEvent.cpp">
@@ -640,6 +655,15 @@
     <ClInclude Include="Interpreter\IncludesRT.h">
       <Filter>Header Files\Interpreter</Filter>
     </ClInclude>
+    <ClInclude Include="Interpreter\InterpreterLoopStack.h">
+      <Filter>Header Files\Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="Interpreter\InterpreterParadataDriver.h">
+      <Filter>Header Files\Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="Interpreter\InterpreterVariableArgumentsMessageParameterEvaluator.h">
+      <Filter>Header Files\Interpreter</Filter>
+    </ClInclude>
     <ClInclude Include="Interpreter\LogicInterpreter.h">
       <Filter>Header Files\Interpreter</Filter>
     </ClInclude>
@@ -791,6 +815,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="RunnableSymbol.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="RuntimeDriver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="RuntimeEvent.h">

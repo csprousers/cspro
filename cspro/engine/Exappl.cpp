@@ -10,6 +10,7 @@
 #include "Exappl.h"
 #include <zEngineO/ApplicationLoader.h>
 #include <zEngineO/Block.h>
+#include <zEngineO/RuntimeDriver.h>
 #include <zEngineO/Userbar.h>
 #include <zPlatformO/PlatformInterface.h>
 #include <zUtilO/AppLoader.h>
@@ -17,7 +18,6 @@
 #include <zMessageO/MessageEvaluator.h>
 #include <zBridgeO/NPff.h>
 #include <zListingO/ErrorLister.h>
-#include <zListingO/WriteFile.h>
 
 
 // temporary...
@@ -32,8 +32,11 @@
 //
 //////////////////////////////////////////////////////////////////////////////
 
-CEngineDriver::CEngineDriver(Application* pApplication, bool bDoInterpreter, CompilerCreator* compiler_creator/* = nullptr*/)
+CEngineDriver::CEngineDriver(Application* pApplication, std::unique_ptr<RuntimeDriver> runtime_driver_for_interpreter,
+                             CompilerCreator* compiler_creator/* = nullptr*/)
     :   m_pApplication(pApplication),
+        m_engineData(&m_EngineArea.GetEngineData()),
+        m_pEngineArea(&m_EngineArea),
         m_processSummary(std::make_shared<ProcessSummary>())
 {
     ASSERT(m_pApplication != nullptr);
@@ -43,9 +46,6 @@ CEngineDriver::CEngineDriver(Application* pApplication, bool bDoInterpreter, Com
     //SAVY 10/15/03 for tab special values
     m_bTabProcessSpecial = false;
     m_pEngineDriver   = this;
-
-    m_pEngineArea = &m_EngineArea;
-    m_engineData = &m_pEngineArea->GetEngineData();
 
 #ifdef WIN_DESKTOP
     m_pEngineCompFunc = ( compiler_creator != nullptr ) ? compiler_creator->CreateCompiler(this) :
@@ -57,8 +57,14 @@ CEngineDriver::CEngineDriver(Application* pApplication, bool bDoInterpreter, Com
     ASSERT( m_pEngineArea != 0 );
     m_pEngineArea->SetEngineDriver( this );
 
-    if( bDoInterpreter )
+    // optionally set up the interpreter
+    if( runtime_driver_for_interpreter != nullptr )
+    {
+        ASSERT(m_engineData->runtime_driver == nullptr);
+        m_engineData->runtime_driver = std::move(runtime_driver_for_interpreter);
+
         m_pIntDriver = std::make_unique<CIntDriver>(*this);
+    }
 
     // process options & flags
     m_Issamod       = ModuleType::Designer;
@@ -94,8 +100,8 @@ CEngineDriver::CEngineDriver(Application* pApplication, bool bDoInterpreter, Com
 }
 
 
-CEngineDriver::CEngineDriver(CNPifFile* pPifFile)
-    :   CEngineDriver(pPifFile->GetApplication(), true)
+CEngineDriver::CEngineDriver(CNPifFile* pPifFile, std::unique_ptr<RuntimeDriver> runtime_driver_for_interpreter)
+    :   CEngineDriver(pPifFile->GetApplication(), std::move(runtime_driver_for_interpreter))
 {
     SetPifFile(pPifFile);
 }
@@ -116,11 +122,11 @@ void CEngineDriver::BuildMessageManagers()
     {
         try
         {
-            if( m_systemMessageManager == nullptr )
-                m_systemMessageManager = m_pApplication->GetApplicationLoader()->GetSystemMessages();
+            if( m_engineData->system_message_manager == nullptr )
+                m_engineData->system_message_manager = m_pApplication->GetApplicationLoader()->GetSystemMessages();
 
-            if( m_userMessageManager == nullptr )
-                m_userMessageManager = m_pApplication->GetApplicationLoader()->GetUserMessages();
+            if( m_engineData->user_message_manager == nullptr )
+                m_engineData->user_message_manager = m_pApplication->GetApplicationLoader()->GetUserMessages();
 
             UpdateMessageIssuers();
         }

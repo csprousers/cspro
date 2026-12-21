@@ -625,12 +625,12 @@ Language=EN
 
 /* --- new/adapted messages for IMSA ------------------------ */
 10050  Cannot install the Application - errors detected when installing Dictionaries and Flows
-10051  Cannot install Flow '%s' - the Application already has a Flow of same name
-10055  Cannot install Dictionary '%s' of Flow '%s' - the Application already has a Dictionary of same name
-10057  Cannot install %s Dictionary '%s' - the Application already has another member of same name
+10051  Cannot install Flow '%s' - the Application already has a Flow of the same name
+10055  Cannot install Dictionary '%s' of Flow '%s' - the Application already has a Dictionary of the same name
+10057  Cannot install %s Dictionary '%s' - the Application already has another member of the same name
 10058  An application requires at least one logic file
 10059  Cannot install %s Dictionary '%s' - the Application doesn't support this kind of dictionary %s
-10060  Cannot install Report '%s' - the Application already has another member of same name
+10060  Cannot install Report '%s' - the Application already has another member of the same name
 
 10081  Check Flow %s: the expected number of levels (%d) does not match the maximum level found (%d)
 10082  The number of levels in Primary Flow (%d) is invalid

@@ -8,8 +8,8 @@ int LogicCompiler::CompileExpression(const DataType data_type)
     if( data_type == DataType::Numeric )
     {
         // this hack is to ensure that functions that return strings are not evaluated as numeric expressions;
-        // providing a string should have resulted in an error in crelalpha, but is_lone_function_call would
-        // stay true in uses like:
+        // providing a string should have resulted in an error in CompileStringRelation (formerly crelalpha),
+        // but is_lone_function_call would stay true in uses like:
         //     ValueSet vs; vs.remove("asdf");
         // this prevented the 693 message from being issued;
         // TODO: all uses of m_loneAlphaFunctionCallTester are hacks and need to be revisited

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zEngineO/zEngineO.h>
 #include <zEngineO/AllSymbolDeclarations.h>
@@ -11,7 +11,13 @@
 class Application;
 class CommonStore;
 class EngineJavaScriptProcessor;
+namespace Listing { class Lister; }
+class MessageEvaluator;
+class MessageManager;
 class PFF;
+class SystemMessageFormatter;
+class SystemMessageIssuer;
+class RuntimeDriver;
 
 
 struct ZENGINEO_API EngineData
@@ -20,49 +26,79 @@ struct ZENGINEO_API EngineData
     // data
     // --------------------------------------------------------------------------
 
-    // a way to access engine methods and objects not currently in zEngineO
+    // A way to access engine methods and objects not currently in zEngineO.
+    // This object is non-null (passed in via the the constructor).
     std::shared_ptr<EngineAccessor> engine_accessor;
 
-    // engine settings
+    // Application-specific functionality used by the interpreter.
+    // LogicInterpreter cannot be instantiated without this being non-null.
+    std::shared_ptr<RuntimeDriver> runtime_driver;
+
+    // Engine settings.
     EngineSettings engine_settings;
 
-    // the CommonStore
+    // The CommonStore.
+    // Access using GetCommonStore.
     std::shared_ptr<CommonStore> common_store;
 
-    // the application controlling this engine data (if applicable)
+    // The application controlling this engine data (if applicable).
     Application* application;
 
-    // the PFF controlling this application (if applicable)
+    // The PFF controlling this application (if applicable).
     cs::shared_or_raw_ptr<PFF> pff;
 
-    // runtime events processor
+    // The message formatter for system messages.
+    // Access using GetSystemMessageFormatter.
+    std::shared_ptr<SystemMessageFormatter> system_message_formatter;
+
+    // The message issuer for system messages.
+    // Access using GetSystemMessageIssuer or GetSharedSystemMessageIssuer.
+    std::shared_ptr<SystemMessageIssuer> system_message_issuer;
+
+    // The message manager for system messages.
+    // Access using GetSystemMessageManager.
+    std::shared_ptr<MessageManager> system_message_manager;
+
+    // The message manager for user messages.
+    // Access using GetUserMessageManager.
+    std::shared_ptr<MessageManager> user_message_manager;
+
+    // The message evaluator for user messages.
+    // Access using GetUserMessageEvaluator.
+    std::unique_ptr<MessageEvaluator> user_message_evaluator;
+
+    // The current lister (if applicable).
+    std::shared_ptr<Listing::Lister> lister;
+
+    // Runtime events processor.
     RuntimeEventsProcessor runtime_events_processor;
 
-    // logic bytecode
+    // Logic bytecode.
     LogicByteCode logic_byte_code;
 
     // JavaScript processor
+    // Access using GetJavaScriptProcessor.
     std::unique_ptr<EngineJavaScriptProcessor> javascript_processor;
 
-    // the version of logic that created the .pen file
+    // The version of logic that created the .pen file.
     int compiled_logic_version;
 
-    // numeric constants + string literals
+    // Numeric constants + string literals.
     std::vector<double> numeric_constants;
     std::vector<SharableString> string_literals;
 
-    // frequencies + imputations
+    // Frequencies + imputations.
     std::vector<std::shared_ptr<Frequency>> frequencies;
     std::vector<std::shared_ptr<Imputation>> imputations;
 
-    // evaluated symbol references (that will be destructed prior to the symbol table
-    // so that any symbols holding references to themselves will be properly destructed)
+    // Evaluated symbol references. These will be destructed prior to the symbol table
+    // so that any symbols holding references to themselves will be properly destructed.
     std::vector<std::shared_ptr<std::unique_ptr<SymbolReference<std::shared_ptr<Symbol>>>>> evaluated_symbol_references;
 
-    // the symbol table (which stores all symbols as shared pointers)
+    // The symbol table. All symbols are stored as shared pointers.
     Logic::SymbolTable symbol_table;
 
-    // tables with copies of some symbols:
+    // Tables with copies of some symbols:
     std::vector<LogicArray*> arrays;                    // arrays
     std::vector<EngineDictionary*> engine_dictionaries; // dictionaries
     std::vector<LogicFile*> files_global_visibility;    // files (with global visibility)
@@ -70,14 +106,14 @@ struct ZENGINEO_API EngineData
     std::vector<FLOW*> flows_pre80;                     // flows
     std::vector<ValueSet*> value_sets_not_dynamic;      // value sets (dictionary-based)
 
-    // container tables with copies of some symbols:
+    // Container tables with copies of some symbols:
     std::vector<CTAB*> crosstabs;           // crosstabs
     std::vector<DICT*> dictionaries_pre80;  // dictionaries
     std::vector<GROUPT*> groups;            // groups
     std::vector<SECT*> sections;            // sections
     std::vector<VART*> variables;           // variables
 
-    // non-table storage of other symbols:
+    // Non-table storage of other symbols:
     std::shared_ptr<StringWriter> question_text_string_writer;
 
 
@@ -94,8 +130,33 @@ struct ZENGINEO_API EngineData
     // Clears all numeric constants, string literals, frequencies, imputations, evaluated symbol references, and symbols.
     void Clear();
 
+    // Calls Clear and additionally resets any objects with values that may have changed during runtime.
+    void ClearForRuntimeReuse();
+
     // Returns the CommonStore, opening it if necessary. Null is returned on error.
     const std::shared_ptr<CommonStore>& GetCommonStore();
+
+    // Returns the system message formatter, instantiating it if necessary.
+    SystemMessageFormatter& GetSystemMessageFormatter();
+
+    // Returns the system message issuer.
+    // This should have been set by the application controlling this engine data,
+    // but if not, an instance of ExceptionThrowingSystemMessageIssuer is returned.
+    SystemMessageIssuer& GetSystemMessageIssuer();
+    std::shared_ptr<SystemMessageIssuer> GetSharedSystemMessageIssuer();
+
+    // Returns the system message manager.
+    // This should have been set by the application controlling this engine data,
+    // but if not, an instance is created and returned.
+    MessageManager& GetSystemMessageManager();
+
+    // Returns the user message manager.
+    // This should have been set by the application controlling this engine data,
+    // but if not, an instance is created and returned.
+    MessageManager& GetUserMessageManager();
+
+    // Returns the message evaluator for user messages, instantiating it if necessary.
+    MessageEvaluator& GetUserMessageEvaluator();
 
     // Returns the engine's JavaScript processor, instantiating it if necessary.
     EngineJavaScriptProcessor& GetJavaScriptProcessor();

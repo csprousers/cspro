@@ -29,6 +29,30 @@ namespace QueryRT
 }
 
 
+
+// --------------------------------------------------------------------------
+// Paradata: paradata driver
+// --------------------------------------------------------------------------
+
+InterpreterParadataDriver& LogicInterpreter::GetParadataDriver()
+{
+    if( m_paradataDriver == nullptr )
+    {
+        ASSERT(false);
+        m_paradataDriver = CreateParadataDriver();
+    }
+
+    return *m_paradataDriver;
+}
+
+
+std::unique_ptr<InterpreterParadataDriver> LogicInterpreter::CreateParadataDriver()
+{
+    return std::make_unique<InterpreterParadataDriver>(*this);
+}
+
+
+
 // --------------------------------------------------------------------------
 // Paradata: paradata concatenator
 // --------------------------------------------------------------------------
@@ -121,7 +145,7 @@ Engine::Value LogicInterpreter::ex_paradata(const int program_index)
         {
             Paradata::Logger::Stop();
 
-            ClearParadataCachedObjects_INTERPRETER_DLL_TODO();
+            GetParadataDriver().ClearCachedObjects();
 
             if( !Paradata::Logger::IsOpen() )
                 return Engine::Value::Bool(true);

@@ -89,8 +89,10 @@ void CEngineDriver::InitializeData()
 
 
     // create a default case construction reporter
-    const auto default_case_construction_reporter = std::make_shared<EngineCaseConstructionReporter>(m_pEngineDriver->GetSharedSystemMessageIssuer(),
-                                                                                                     nullptr);
+    const auto default_case_construction_reporter = std::make_shared<EngineCaseConstructionReporter>(
+        m_engineData->GetSharedSystemMessageIssuer(),
+        nullptr // process_summary
+    );
 
     // initialize the case accesses
     for( CaseAccess* const case_access : case_accesses )
@@ -117,13 +119,16 @@ void CEngineDriver::InitializeData()
         {
             std::function<void(const Case&)> update_case_callback = [&](const Case& data_case)
             {
-                m_pEngineDriver->GetLister()->SetMessageSource(data_case);
+                ASSERT(m_engineData->lister != nullptr);
+                m_engineData->lister->SetMessageSource(data_case);
             };
 
             // we will only use a process summary for the batch input file so that record counts for external dictionaries don't get added in
-            case_construction_reporter_override = std::make_unique<EngineCaseConstructionReporter>(m_pEngineDriver->GetSharedSystemMessageIssuer(),
-                                                                                                   m_pEngineDriver->GetProcessSummary(),
-                                                                                                   std::move(update_case_callback));
+            case_construction_reporter_override = std::make_unique<EngineCaseConstructionReporter>(
+                m_engineData->GetSharedSystemMessageIssuer(),
+                m_pEngineDriver->GetProcessSummary(),
+                std::move(update_case_callback)
+            );
         }
 
         std::function<void(EngineDataRepository&)> reset_override;
@@ -139,9 +144,11 @@ void CEngineDriver::InitializeData()
                 };
         }
 
-        engine_dictionary->InitializeRuntime(m_pEngineDriver->GetSharedSystemMessageIssuer(),
-                                             std::move(case_construction_reporter_override),
-                                             std::move(reset_override));
+        engine_dictionary->InitializeRuntime(
+            m_engineData->GetSharedSystemMessageIssuer(),
+            std::move(case_construction_reporter_override),
+            std::move(reset_override)
+        );
     }
 }
 
@@ -197,9 +204,13 @@ void CEngineDriver::OpenRepository(EngineDataRepository& engine_data_repository,
     // wrap the repository if using paradata
     if( Paradata::Logger::IsOpen() )
     {
-        data_repository = std::make_shared<ParadataWrapperRepository>(std::move(data_repository),
-                                                                      m_pIntDriver->m_paradataDriver.get(),
-                                                                      m_pIntDriver->m_paradataDriver->CreateObject(engine_dictionary));
+        EngineParadataDriver& paradata_driver = m_pIntDriver->GetParadataDriver();
+
+        data_repository = std::make_unique<ParadataWrapperRepository>(
+            std::move(data_repository),
+            &paradata_driver,
+            paradata_driver.CreateObject(engine_dictionary)
+        );
     }
 
     // see if the cases should be cached
@@ -220,7 +231,9 @@ void CEngineDriver::OpenRepository(EngineDataRepository& engine_data_repository,
     if( access_type == DataRepositoryAccess::BatchInput )
     {
         engine_data_repository.CreateCaseIterator(EngineDataRepository::CaseIteratorStyle::FromBoundary);
-        m_lister->UpdateCaseSourceDetails(connection_string, engine_dictionary.GetDictionary());
+
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->UpdateCaseSourceDetails(connection_string, engine_dictionary.GetDictionary());
     }
 
     if( engine_data_repository.GetUsesSync() && !engine_data_repository.GetHasDynamicFileManagement() )
@@ -280,9 +293,13 @@ void CEngineDriver::OpenRepository(DICX* pDicX, const ConnectionString& connecti
     // wrap the repository if using paradata
     if( Paradata::Logger::IsOpen() )
     {
-        data_repository = std::make_unique<ParadataWrapperRepository>(std::move(data_repository),
-                                                                      m_pIntDriver->m_paradataDriver.get(),
-                                                                      m_pIntDriver->m_paradataDriver->CreateObject(*pDicT));
+        EngineParadataDriver& paradata_driver = m_pIntDriver->GetParadataDriver();
+
+        data_repository = std::make_unique<ParadataWrapperRepository>(
+            std::move(data_repository),
+            &paradata_driver,
+            paradata_driver.CreateObject(*pDicT)
+        );
     }
 
     // see if the cases should be cached
@@ -302,7 +319,9 @@ void CEngineDriver::OpenRepository(DICX* pDicX, const ConnectionString& connecti
     if( access_type == DataRepositoryAccess::BatchInput )
     {
         pDicX->CreateCaseIterator(DICX::CaseIteratorStyle::FromBoundary);
-        m_lister->UpdateCaseSourceDetails(connection_string, *pDicT->GetDataDict());
+
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->UpdateCaseSourceDetails(connection_string, *pDicT->GetDataDict());
     }
 
     if( pDicT->GetUsesSync() && !pDicT->GetHasDynamicFileManagement() )
@@ -340,9 +359,13 @@ bool CEngineDriver::OpenBatchOutputRepositories(const std::vector<ConnectionStri
 
                 if( Paradata::Logger::IsOpen() )
                 {
-                    data_repository = std::make_unique<ParadataWrapperRepository>(std::move(data_repository),
-                                                                                  m_pIntDriver->m_paradataDriver.get(),
-                                                                                  m_pIntDriver->m_paradataDriver->CreateObject(input_engine_dictionary));
+                    EngineParadataDriver& paradata_driver = m_pIntDriver->GetParadataDriver();
+
+                    data_repository = std::make_unique<ParadataWrapperRepository>(
+                        std::move(data_repository),
+                        &paradata_driver,
+                        paradata_driver.CreateObject(input_engine_dictionary)
+                    );
                 }
 
                 data_repository->Open(output_connection_string, setoutput_mode ? DataRepositoryOpenFlag::OpenOrCreate :
@@ -360,9 +383,13 @@ bool CEngineDriver::OpenBatchOutputRepositories(const std::vector<ConnectionStri
 
                 if( Paradata::Logger::IsOpen() )
                 {
-                    data_repository = std::make_unique<ParadataWrapperRepository>(std::move(data_repository),
-                                                                                  m_pIntDriver->m_paradataDriver.get(),
-                                                                                  m_pIntDriver->m_paradataDriver->CreateObject(*DIP(0)));
+                    EngineParadataDriver& paradata_driver = m_pIntDriver->GetParadataDriver();
+
+                    data_repository = std::make_unique<ParadataWrapperRepository>(
+                        std::move(data_repository),
+                        &paradata_driver,
+                        paradata_driver.CreateObject(*DIP(0))
+                    );
                 }
 
                 data_repository->Open(output_connection_string, setoutput_mode ? DataRepositoryOpenFlag::OpenOrCreate :

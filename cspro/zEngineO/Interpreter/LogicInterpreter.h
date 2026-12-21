@@ -8,7 +8,7 @@
 #include <zToolsO/Tools.h>
 #include <zUtilO/DataTypes.h>
 #include <zUtilO/Viewers.h>
-#include <zMessageO/MessageType.h>
+#include <zMessageO/SystemMessageIssuer.h>
 #include <zLogicO/TokenCode.h>
 
 class ApplicationInterface;
@@ -19,20 +19,17 @@ class CSettings;
 enum class EncodeType : int;
 enum class EngineAppType;
 class EngineDictionaryModifier;
-class EngineParadataDriver;
 class FrequencyDriver;
 enum FunctionCode : int;
 struct InterpreterExecuteResult;
+class InterpreterParadataDriver;
 class JsonReaderInterface;
 class LoopStack;
-class MessageEvaluator;
-class MessageManager;
 class PortableColor;
 struct RuntimeMessage;
 struct sqlite3;
 class SyncClient;
 class SyncDriver;
-class SystemMessageIssuer;
 class TraceHandler;
 class Userbar;
 class UserFunctionArgumentEvaluator;
@@ -40,9 +37,10 @@ class VirtualFileMappingHandler;
 namespace ActionInvoker { class Caller; class Runtime; }
 namespace JavaScript { class Value; }
 namespace Listing { class WriteFile; }
-namespace Nodes { struct ItemSubscript; struct List; struct SymbolComputeWithSubscript;
-                  struct SymbolVariableArgumentsWithSubscript; struct SymbolValue; }
-namespace Paradata { class FieldInfo; class ParadataDriver; }
+namespace Nodes { struct ItemSubscript; struct List; struct ScopeChange;
+                  struct SymbolComputeWithSubscript; struct SymbolVariableArgumentsWithSubscript;
+                  struct SymbolValue; }
+namespace Paradata { class FieldInfo; }
 namespace SpecialFunction { enum class Code : int; }
 
 
@@ -65,10 +63,19 @@ public:
 public:
     EngineAppType GetEngineAppType() const noexcept;
 
+    // Starts the interpreter's runtime engine.
+    void StartRuntime();
+
+    // Stops the interpreter's runtime engine.
+    void StopRuntime();
+
     virtual std::string GetCurrentProcName() const = 0; // INTERPRETER_DLL_TODO remove as virtual
 
 public: // INTERPRETER_DLL_TODO reevaluate if these should be public, and also don't use Hungarian notation
     CancelFlag m_bStopProc;
+
+protected:
+    virtual void OnStartRuntime() { } // INTERPRETER_DLL_TODO temporary used by CIntDriver to initialize variables
 
 
     // --------------------------------------------------------------------------
@@ -114,6 +121,7 @@ public:
 
     virtual Engine::Value ExecuteInstructions(int program_index) = 0; // INTERPRETER_DLL_TODO remove as virtual
 
+protected:
     Engine::Value ex_functionCall(int program_index);
 
     Engine::Value ex_nop_ignore(int program_index);
@@ -156,6 +164,21 @@ public:
 
 
     // --------------------------------------------------------------------------
+    // scope-related routines
+    // (ScopeRT.cpp)
+    // --------------------------------------------------------------------------
+protected:
+    Engine::Value ex_scope_change(int program_index);
+
+    // Runs the callback function on each of the current scope change nodes.
+    // The function should return true to continue processing.
+    void IterateOverScopeChangeNodes(const std::function<bool(const Nodes::ScopeChange&)>& callback_function);
+
+private:
+    std::vector<const Nodes::ScopeChange*> m_scopeChangeNodeIndices;
+
+
+    // --------------------------------------------------------------------------
     // message routines
     // (MessagesRT.cpp)
     // --------------------------------------------------------------------------
@@ -168,20 +191,23 @@ public:
     template<typename... Args>
     std::string GetFormattedMessage(int message_number, Args const&... args);
 
+    // Displays an error message using the "errmsg" HTML dialog.
+    int DisplayUserMessage(MessageType message_type, const RuntimeMessage& runtime_message);
+
+    // Handles an errmsg or warning function call.
+    // Subclasses may display the message, or write it to a listing file.
+    virtual int HandleErrorMessage(MessageType message_type, const RuntimeMessage& runtime_message) = 0;
+
+protected:
     Engine::Value ex_errmsg(int program_index);
     Engine::Value ex_display(int program_index);
-    Engine::Value ex_write(int program_index);
     Engine::Value ex_maketext(int program_index);
+    Engine::Value ex_tr(int program_index);
     Engine::Value ex_logtext(int program_index);
     Engine::Value ex_warning(int program_index);
     Engine::Value ex_variablevalue(int program_index);
 
-    int DisplayUserMessage(MessageType message_type, const RuntimeMessage& runtime_message);
-
 private:
-    virtual void IssueMessageWorker(MessageType message_type, int message_number, ...) = 0; // INTERPRETER_DLL_TODO remove as virtual
-    virtual std::string GetFormattedMessageWorker(int message_number, ...) = 0; // INTERPRETER_DLL_TODO remove as virtual
-
     SharableString EvaluateUserMessage(int message_node_index, FunctionCode function_code, int* out_message_number = nullptr);
     Engine::Value DisplayUserMessage(int message_node_index);
 
@@ -214,12 +240,18 @@ private:
     // (ControlFlowRT.cpp)
     // --------------------------------------------------------------------------
 public:
+    LoopStack& GetLoopStack();
+
+protected:
     Engine::Value ex_if(int program_index);
     Engine::Value ex_while(int program_index);
     Engine::Value ex_do(int program_index);
     Engine::Value ex_for_next(int program_index);
     Engine::Value ex_for_break(int program_index);
     Engine::Value ex_exit(int program_index);
+
+private:
+    std::unique_ptr<LoopStack> m_loopStack;
 
 
     // --------------------------------------------------------------------------
@@ -228,7 +260,7 @@ public:
     // math functions
     // (MathRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_numeric_constant(int program_index);
 
     Engine::Value ex_WorkVariable_evaluate(int program_index);
@@ -291,6 +323,7 @@ public:
     SharableString ApplyV0Escapes(SharableString text, V0_EscapeType v0_escape_type = V0_EscapeType::NewlinesToSlashN);
     std::string ApplyV0Escapes(std::string text, V0_EscapeType v0_escape_type = V0_EscapeType::NewlinesToSlashN);
 
+protected:
     Engine::Value ex_WorkString_evaluate(int program_index);
     Engine::Value ex_WorkString_compute(int program_index);
 
@@ -327,10 +360,7 @@ private:
     // Action Invoker functions
     // (ActionInvokerRT.cpp)
     // --------------------------------------------------------------------------
-public:
-    // Sets the Action Invoker runtime.
-    void SetActionInvokerRuntime(std::shared_ptr<ActionInvoker::Runtime> runtime);
-
+protected:
     Engine::Value ex_ActionInvoker(int program_index);
 
 private:
@@ -342,7 +372,7 @@ private:
     // Array object functions
     // (ArrayRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_Array_var(int program_index);
     Engine::Value ex_Array_compute(int program_index);
     Engine::Value ex_Array_clear(int program_index);
@@ -359,7 +389,7 @@ protected: // INTERPRETER_DLL_TODO change to private
     // Audio object functions
     // (AudioRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_Audio_compute(int program_index);
     Engine::Value ex_Audio_clear(int program_index);
     Engine::Value ex_Audio_concat(int program_index);
@@ -376,7 +406,7 @@ public:
     // Barcode namespace functions
     // (BarcodeRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_Barcode_read(int program_index);
     Engine::Value ex_Barcode_createQRCode(int program_index);
 
@@ -385,7 +415,7 @@ public:
     // compression and hash functions
     // (CompressionRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_compress(int program_index);
     Engine::Value ex_decompress(int program_index);
     Engine::Value ex_hash(int program_index);
@@ -395,7 +425,7 @@ public:
     // date functions
     // (DateRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_timestamp(int program_index);
     Engine::Value ex_timestring(int program_index);
     Engine::Value ex_sysdate(int program_index);
@@ -415,7 +445,7 @@ public:
     // Document object functions
     // (DocumentRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_Document_compute(int program_index);
     Engine::Value ex_Document_clear(int program_index);
     Engine::Value ex_Document_load(int program_index);
@@ -428,7 +458,7 @@ public:
     // File object functions
     // (FileRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_File_open(LogicFile& logic_file, bool create, bool append, int file_path_expression);
     Engine::Value ex_File_close(LogicFile& logic_file);
     Engine::Value ex_File_read(int program_index);
@@ -439,7 +469,7 @@ public:
     // Geometry object functions
     // (GeometryRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_Geometry_compute(int program_index);
     Engine::Value ex_Geometry_clear(int program_index);
     Engine::Value ex_Geometry_load(int program_index);
@@ -458,7 +488,7 @@ private:
     // HashMap object functions
     // (HashMapRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_HashMap_var(int program_index);
     Engine::Value ex_HashMap_compute(int program_index);
     Engine::Value ex_HashMap_clear(int program_index);
@@ -478,7 +508,7 @@ private:
     // Image object functions
     // (ImageRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_Image_compute(int program_index);
     Engine::Value ex_Image_clear(int program_index);
     Engine::Value ex_Image_getExif(int program_index);
@@ -537,7 +567,7 @@ private:
     // JS (JavaScript) namespace functions
     // (JavaScriptRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_JavaScript_eval(int program_index);
     Engine::Value ex_JavaScript_invoke(int program_index);
     Engine::Value ex_JavaScript_hasValue(int program_index);
@@ -547,9 +577,11 @@ public:
     Engine::Value ex_JavaScript_setValue(int program_index);
     Engine::Value ex_JavaScript_UserFunctionCall(int program_index);
 
-private:
     Engine::Value ExecuteWithJavaScriptProcessor(const std::function<Engine::Value(EngineJavaScriptProcessor&)>& callback_function);
 
+    virtual Engine::Value EvaluateJavaScriptAtRuntimeStart();
+
+private:
     std::optional<JavaScript::Value> ConvertValueToJavaScript(EngineJavaScriptProcessor& javascript_processor,
                                                               int symbol_type_or_index, int expression_or_symbol_subscript_compilation);
     bool ConvertValueFromJavaScript(EngineJavaScriptProcessor& javascript_processor, const JavaScript::Value& js_value,
@@ -565,6 +597,8 @@ public:
     JsonReaderInterface* GetEngineJsonReaderInterface();
     std::string GetSymbolJson(const Symbol& symbol, Symbol::SymbolJsonOutput symbol_json_output, const JsonNode* serialization_options_node);
     void SetSymbolValueFromJson(Symbol& symbol, const JsonNode& json_node);
+
+protected:
     Engine::Value ex_Symbol_getJson_getValueJson(int program_index);
     Engine::Value ex_Symbol_setValueFromJson(int program_index);
 
@@ -576,7 +610,7 @@ private:
     // List object functions
     // (ListRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_List_var(int program_index);
     Engine::Value ex_List_compute(int program_index);
     Engine::Value ex_List_add(int program_index);
@@ -594,6 +628,32 @@ public:
 private:
     // Returns the one-based index, or std::nullopt if the index is invalid.
     std::optional<size_t> EvaluateListIndex(int listvar_node_expression, LogicList** out_logic_list, bool for_assignment);
+
+
+    // --------------------------------------------------------------------------
+    // listing file functionality
+    // (ListingRT.cpp)
+    // --------------------------------------------------------------------------
+protected:
+    // Opens the listing file (when used).
+    // The system message issuer must be non-null following this method.
+    virtual void OpenListingFile();
+
+    // Closes the listing file.
+    virtual void CloseListingFile();
+
+    // Opens the write file (when used).
+    // The base implementation opens a text file based on a file path specified in the PFF.
+    // If not specified, and if a listing file is open, an instance of Listing::ListerWriteFile is created.
+    virtual std::unique_ptr<Listing::WriteFile> OpenWriteFile();
+
+    // Closes the write file.
+    void CloseWriteFile() noexcept;
+
+    Engine::Value ex_write(int program_index);
+
+private:
+    std::unique_ptr<Listing::WriteFile> m_writeFile;
 
 
     // --------------------------------------------------------------------------
@@ -626,7 +686,7 @@ public:
     // Map object functions
     // (MapRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_Map_show(int program_index);
     Engine::Value ex_Map_hide(int program_index);
     Engine::Value ex_Map_addMarker(int program_index);
@@ -662,7 +722,7 @@ private:
     // movement routines
     // (MovementRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_inadvance(int program_index);
 
 
@@ -670,7 +730,7 @@ public:
     // network functions
     // (NetworkRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_connection(int program_index);
 
 
@@ -680,7 +740,7 @@ public:
     // (PathRT.cpp)
     // --------------------------------------------------------------------------
 public:
-    const std::string& GetCurrentApplicationFilePath();
+    virtual const std::string& GetCurrentApplicationFilePath();
     const std::string& GetCurrentWorkingDirectory();
 
     std::string GetAbsolutePath(std::string path);
@@ -691,6 +751,7 @@ public:
     void MakeAbsolutePath(ConnectionString& connection_string);
     ConnectionString EvaluateConnectionString(int program_index);
 
+protected:
     Engine::Value ex_pathname(int program_index);
     Engine::Value ex_Path_concat(int program_index);
     Engine::Value ex_Path_getDirectoryName(int program_index);
@@ -723,7 +784,7 @@ private:
     // Pff object functions
     // (Pff RT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_Pff_compute(int program_index);
     Engine::Value ex_Pff_load(int program_index);
     Engine::Value ex_Pff_save(int program_index);
@@ -736,8 +797,11 @@ public:
     // property functions
     // (PropertiesRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_diagnostics(int program_index);
+
+    Engine::Value ex_getoperatorid(int program_index);
+    Engine::Value ex_setoperatorid(int program_index);
 
 
     // --------------------------------------------------------------------------
@@ -745,14 +809,22 @@ public:
     // (QueryRT.cpp)
     // --------------------------------------------------------------------------
 public:
-    Engine::Value ex_paradata(int program_index);
-    Engine::Value ex_sqlquery(int program_index);
-    Engine::Value ex_sqlquery(int program_index, const std::function<double(sqlite3*, const std::string&)>* setreportdata_callback);
+    InterpreterParadataDriver& GetParadataDriver();
 
     void RegisterSqlCallbackFunctions(sqlite3* db);
     void ProcessSqlCallbackFunction(UserFunction& user_function, void* void_context, int iArgC, void* void_ppArgV);
 
+protected:
+    Engine::Value ex_paradata(int program_index);
+    Engine::Value ex_sqlquery(int program_index);
+    Engine::Value ex_sqlquery(int program_index, const std::function<double(sqlite3*, const std::string&)>* setreportdata_callback);
+
 private:
+    virtual std::unique_ptr<InterpreterParadataDriver> CreateParadataDriver();
+
+private:
+    std::unique_ptr<InterpreterParadataDriver> m_paradataDriver;
+
     std::vector<std::unique_ptr<std::tuple<LogicInterpreter&, UserFunction&>>> m_sqlCallbackFunctions;
 
 
@@ -760,7 +832,7 @@ private:
     // Report object functions
     // (ReportRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_Report_view(int program_index);
     Engine::Value ex_Report_save(int program_index);
 
@@ -773,7 +845,7 @@ private:
     // StringWriter object functions
     // (StringWriterRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_StringWriter_clear(int program_index);
     Engine::Value ex_StringWriter_toString(int program_index);
 
@@ -782,7 +854,7 @@ public:
     // "Switch" functions
     // (SwitchRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_recode(int program_index);
     Engine::Value ex_when(int program_index);
 
@@ -800,7 +872,10 @@ private:
     // Symbol functions
     // (SymbolRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
+    Engine::Value ResetSymbol(Symbol& symbol, int initialize_value = -1);
+
+    Engine::Value ex_Symbol_reset(int program_index);
     Engine::Value ex_Symbol_getLabel(int program_index);
     Engine::Value ex_Symbol_getName(int program_index);
 
@@ -812,6 +887,7 @@ public:
 public:
     SyncClient& GetSyncClient();
 
+protected:
     Engine::Value ex_syncconnect(int program_index);
     Engine::Value ex_syncdisconnect(int program_index);
     Engine::Value ex_syncdata(int program_index);
@@ -836,7 +912,7 @@ private:
     // SystemApp object functions
     // (SystemAppRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_SystemApp_clear(int program_index);
     Engine::Value ex_SystemApp_setArgument(int program_index);
     Engine::Value ex_SystemApp_getResult(int program_index);
@@ -847,7 +923,7 @@ public:
     // system functions
     // (SystemRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_getusername(int program_index);
     Engine::Value ex_getos(int program_index);
     Engine::Value ex_getdeviceid(int program_index);
@@ -861,12 +937,14 @@ public:
     // Text Template functions
     // (TextTemplateRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_TextTemplate_write_writeEncoded_writeEncodedLine_writeLine(int program_index);
 
 protected: // INTERPRETER_DLL_TODO change to private
     SharableString EncodeText(SharableString text, EncodeType encode_type);
     SharableString EncodeText(SharableString text, const Symbol& symbol);
+
+    SharableString EvaluateTextFill(int program_index);
 
     // If the symbol is a StringWriter, the underlying type (e.g., a Report) is returned.
     // The returned text builder is null if the text template is inaccessible.
@@ -880,6 +958,7 @@ protected: // INTERPRETER_DLL_TODO change to private
 public:
     Userbar* GetUserbar() noexcept { return m_userbar.get(); }
 
+protected:
     Engine::Value ex_userbar(int program_index);
 
 private:
@@ -891,14 +970,21 @@ private:
     // (UserFunctionRT.cpp)
     // --------------------------------------------------------------------------
 public:
+    bool HasSpecialFunction(SpecialFunction::Code special_function);
+    UserFunction* GetSpecialFunction(SpecialFunction::Code special_function);
+
+protected:
     Engine::Value ex_UserFunction_compute(int program_index);
+
+private:
+    std::vector<UserFunction*> m_specialFunctions;
 
 
     // --------------------------------------------------------------------------
     // "User Interface" functions
     // (UserInterfaceRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_view(int program_index);
     Engine::Value ex_prompt(int program_index);
     Engine::Value ex_accept(int program_index);
@@ -906,7 +992,6 @@ public:
     Engine::Value ex_setfont(int program_index);
     Engine::Value ex_getorientation_setorientation(int program_index);
 
-protected:
     std::optional<CSize> EvaluateSize(int width_program_index, int height_program_index);
     std::unique_ptr<ViewerOptions> EvaluateViewerOptions(int viewer_options_node_program_index);
 
@@ -919,6 +1004,7 @@ public:
     // Executes the callback only if a trace handler is in use.
     void DoWithTraceHandler(const std::function<void(TraceHandler&)>& callback_function);
 
+protected:
     Engine::Value ex_trace(int program_index);
 
 protected:
@@ -929,7 +1015,7 @@ protected:
     // ValueSet object and value set-related functions
     // (ValueSetRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_minvalue_maxvalue(int program_index);
     Engine::Value ex_invalueset(int program_index);
     Engine::Value ex_getimage(int program_index);
@@ -953,7 +1039,7 @@ public:
     // "Variable" functions
     // (VariableRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     template<typename T> bool AssignValueToSymbol(const Nodes::SymbolValue& symbol_value_node, T value);
     template<typename T> T EvaluateSymbolValue(const Nodes::SymbolValue& symbol_value_node);
     template<typename T> Engine::Value ModifySymbolValue(const Nodes::SymbolValue& symbol_value_node, const std::function<void(T&)>& modify_value_function);
@@ -963,7 +1049,7 @@ public:
     // Video object functions
     // (VideoRT.cpp)
     // --------------------------------------------------------------------------
-public:
+protected:
     Engine::Value ex_Video_compute(int program_index);
     Engine::Value ex_Video_clear(int program_index);
     Engine::Value ex_Video_length(int program_index);
@@ -981,6 +1067,7 @@ public:
 
 protected:
     cs::non_null_shared_or_raw_ptr<EngineData> m_engineData;
+    RuntimeDriver& m_runtimeDriver;
     cs::non_null_shared_or_raw_ptr<ApplicationInterface> m_applicationInterface;
     bool m_usingLogicSettingsV0;
 
@@ -991,11 +1078,9 @@ protected:
 private:
     virtual Engine::Value evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) = 0;
     virtual double evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) = 0;
-    virtual SharableString EvaluateTextFill(int program_index) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual InterpreterExecuteResult Report_Evaluate_INTERPRETER_DLL_TODO(Report& report) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual Engine::Value RunSoonToBeRemovedFeature(std::string_view feature_sv, int program_index, void* tag) = 0;
 public:
-    virtual bool HasSpecialFunction(SpecialFunction::Code special_function) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual Engine::Value ExecSpecialFunction(int symbol_index, SpecialFunction::Code special_function, std::vector<std::variant<double, SharableString>> arguments) = 0; // INTERPRETER_DLL_TODO remove as virtual
 private:
     virtual int Get_m_iExSymbol_INTERPRETER_DLL_TODO() = 0;
@@ -1006,7 +1091,6 @@ private:
     virtual int SelectDlgHelper_pre77(int iFunCode, const CString& csHeading, const std::vector<std::vector<CString>*>* paData,
                                       const std::vector<CString>* paColumnTitles, std::vector<bool>* pbaSelections,
                                       const std::vector<PortableColor>* row_text_colors) = 0;
-    virtual EngineParadataDriver& GetEngineParadataDriver_INTERPRETER_DLL_TODO() = 0;
     virtual Engine::Value CallUserFunction(UserFunction& user_function, UserFunctionArgumentEvaluator& argument_evaluator) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual void ExecuteCallbackUserFunction(int field_symbol_index, UserFunctionArgumentEvaluator& argument_evaluator) = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual std::unique_ptr<UserFunctionArgumentEvaluator> EvaluateArgumentsForCallbackUserFunction(int program_index, FunctionCode function_code) = 0; // INTERPRETER_DLL_TODO remove as virtual
@@ -1032,19 +1116,9 @@ private:
                                                        const std::vector<SymbolType>* allowable_symbol_types) const = 0; // INTERPRETER_DLL_TODO refactor
     virtual bool GetRequestIssued_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?
     virtual void Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) = 0; // INTERPRETER_DLL_TODO refactor
-    virtual Paradata::ParadataDriver& GetParadataDriver_INTERPRETER_DLL_TODO() = 0;// INTERPRETER_DLL_TODO is this needed?
-    virtual void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO refactor
     virtual const CSettings* GetSettings_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?
-    virtual Listing::WriteFile* GetWriteFile_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO is this needed?
-    virtual MessageEvaluator& GetUserMessageEvaluator_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO is this needed?
-    virtual MessageManager& GetUserMessageManager_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO is this needed?
-public:
-    virtual std::shared_ptr<SystemMessageIssuer> GetSharedSystemMessageIssuer_INTERPRETER_DLL_TODO() = 0; // INTERPRETER_DLL_TODO is this needed?
-private:
-    virtual int HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType message_type, const RuntimeMessage& runtime_message) = 0; // INTERPRETER_DLL_TODO refactor
     virtual bool InAdvance_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO refactor
 public:
-    virtual LoopStack& GetLoopStack() = 0; // INTERPRETER_DLL_TODO remove as virtual
     virtual bool Get_m_bStopExec_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?
 private:
     virtual void SetStopCode_INTERPRETER_DLL_TODO() const = 0; // INTERPRETER_DLL_TODO is this needed?
@@ -1170,22 +1244,14 @@ T LogicInterpreter::EvaluateOptionalOrConstruct(const int program_index)
 template<typename... Args>
 void LogicInterpreter::IssueMessage(const MessageType message_type, const int message_number, Args const&... args)
 {
-#ifdef _DEBUG
-    ValidateFormatTextArgumentTypes<char>(args...);
-#endif
-
-    IssueMessageWorker(message_type, message_number, args...);
+    m_engineData->GetSystemMessageIssuer().Issue(message_type, message_number, args...);
 }
 
 
 template<typename... Args>
 std::string LogicInterpreter::GetFormattedMessage(const int message_number, Args const&... args)
 {
-#ifdef _DEBUG
-    ValidateFormatTextArgumentTypes<char>(args...);
-#endif
-
-    return GetFormattedMessageWorker(message_number, args...);
+    return m_engineData->GetSystemMessageFormatter().GetFormattedMessage(message_number, args...);
 }
 
 

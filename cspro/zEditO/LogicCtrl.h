@@ -12,9 +12,10 @@ class CLASS_DECL_ZEDITO LogicCtrl : public CSProScintillaCtrl
 {
     DECLARE_DYNCREATE(LogicCtrl)
 
+    friend class LogicView;
+
 public:
     LogicCtrl();
-    virtual ~LogicCtrl();
 
     void BaseInitControl(int lexer_language);
 
@@ -26,11 +27,6 @@ public:
     // clears any existing styles (otherwise, when switching lexers, there can be a hangover of old styles),
     // and colorizes the entire document
     void ColorizeEntireDocument();
-
-    bool IsModified() { return ( m_modified || GetModify() ); }
-    virtual void SetModified(bool modified = true);
-
-    void SetTextAndSetSavePoint(cs::string_sz text);
 
     std::string ReturnWordAtCursorPos(Sci_Position pos);
     std::vector<std::string> ReturnWordsAtCursorWithDotNotation(std::optional<Sci_Position> pos = std::nullopt);
@@ -76,11 +72,27 @@ public:
 protected:
     DECLARE_MESSAGE_MAP()
 
+    void OnUpdateNeedSel(CCmdUI* pCmdUI);
+
+    void OnEditCopy();
+
+    void OnEditCut();
+    void OnUpdateEditCut(CCmdUI* pCmdUI);
+
+    void OnEditPaste();
+    void OnUpdateEditPaste(CCmdUI* pCmdUI);
+
+    void OnEditClear();
+    void OnUpdateEditClear(CCmdUI* pCmdUI);
+
+    void OnEditSelectAll();
+    void OnUpdateEditSelectAll(CCmdUI* pCmdUI);
+
     void OnEditFind();
     void OnEditReplace();
     void OnEditRepeat();
     LRESULT OnFindReplaceCmd(WPARAM, LPARAM lParam);
-    void OnUpdateNeedSel(CCmdUI* pCmdUI);
+
     void OnContextMenu(CWnd* pWnd, CPoint point);
 
     void OnChar(UINT nChar, UINT nRepCnt, UINT nFlags);
@@ -98,19 +110,17 @@ private:
     void Copy(Sci_Position start_pos, Sci_Position end_pos, std::string_view text_sv);
     void CopyForCSProUsers(bool for_forum);
 
-    void UpdatePopupMenu(CCmdTarget* pTarget, CMenu *pMenu);
-
     void DuplicateLineOrSelection();
-    void DeleteLine();
 
 private:
+    bool m_baseControlInitialized;
+    bool m_showingLineNumbers;
     std::optional<UINT> m_contextMenuId;
-    bool            m_modified;
-    BOOL            m_bFirstSearch;                     //Is this the first search
-    BOOL            m_bChangeFindRange;                 //Should search start again from beginning
-    Sci_Position    m_lInitialSearchPos;                //Initial search position
-    bool            m_autoCompleteActive;
-    bool            m_replacedCEdit;
+    BOOL m_bFirstSearch;              // Is this the first search
+    BOOL m_bChangeFindRange;          // Should search start again from beginning
+    Sci_Position m_lInitialSearchPos; // Initial search position
+    bool m_autoCompleteActive;
+    bool m_replacedCEdit;
 
     const std::map<std::string, const char*, cs::case_insensitive_less>* m_logicTooltips;
 
@@ -123,5 +133,5 @@ public:
 
 public:
     void ClearErrorAndWarningMarkers();
-    void AddErrorOrWarningMarker(bool error, int line_number);
+    void AddErrorOrWarningMarker(bool error, int line_number_base0);
 };

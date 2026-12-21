@@ -43,6 +43,7 @@ END
 STRINGTABLE
 BEGIN
     ID_TOOLS_DATAMANAGER    "View and manage CSPro data sources\nData Manager"
+    ID_TOOLS_WORKBENCH      "Open the Logic Workbench\nLogic Workbench"
     ID_TOOLS_TEXTVIEW       "View text files\nText Viewer"
     ID_TOOLS_TABLEVIEW      "View CSPro tables\nTable Viewer"
     ID_TOOLS_FREQ           "Produce frequency tables for data items\nFrequencies"

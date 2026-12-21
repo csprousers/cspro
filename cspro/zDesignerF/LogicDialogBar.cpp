@@ -2,6 +2,7 @@
 #include "LogicDialogBar.h"
 #include "CompilerOutputView.h"
 #include "MessageEditView.h"
+#include "RuntimeResultsView.h"
 #include <zUtilO/WindowFocusMgr.h>
 #include <afxtabctrl.h>
 
@@ -13,6 +14,7 @@
 namespace
 {
     constexpr const wchar_t* CompilerOutputTabText = L"Compiler Output";
+    constexpr const wchar_t* RuntimeResultsTabText = L"Runtime Results";
     constexpr const wchar_t* MessagesTabText       = L"Messages";
 
     constexpr size_t CompilerOutputTabIndex = 0;
@@ -33,6 +35,7 @@ LogicDialogBar::LogicDialogBar()
         m_tabCtrl(std::make_unique<CMFCTabCtrl>()),
         m_doc(nullptr),
         m_compilerOutputView(nullptr),
+        m_runtimeResultsTabIndex(-1),
         m_messageEditView(nullptr),
         m_messageEditTabIndex(-1)
 {
@@ -44,12 +47,16 @@ LogicDialogBar::~LogicDialogBar()
 }
 
 
-bool LogicDialogBar::CreateAndDock(CFrameWnd* const frame_wnd, CDocument* const doc)
+bool LogicDialogBar::CreateAndDock(CFrameWnd* const frame_wnd, CDocument* const doc,
+                                   const bool use_runtime_results)
 {
     ASSERT(doc != nullptr);
     m_doc = doc;
 
-    if( !Create(frame_wnd, IDD_LOGIC_BAR, CBRS_BOTTOM, static_cast<UINT>(-1)) )
+    if( use_runtime_results )
+        m_runtimeResultsView.emplace(nullptr);
+
+    if( !Create(frame_wnd, IDD_LOGIC_BAR, CBRS_BOTTOM, IDC_LOGIC_BAR) )
         return false;
 
     // dock the window on the bottom
@@ -113,6 +120,15 @@ int LogicDialogBar::OnCreate(LPCREATESTRUCT lpCreateStruct)
             return -1;
     }
 
+    // potentially create the runtime results window
+    if( m_runtimeResultsView.has_value() )
+    {
+        m_runtimeResultsTabIndex = tab_index;
+
+        if( !create_tabbed_window(*m_runtimeResultsView, RuntimeResultsTabText, IDC_RUNTIME_RESULTS_TAB) )
+            return -1;
+    }
+
     // create the messages window
     {
         m_messageEditTabIndex = tab_index;
@@ -152,6 +168,21 @@ CompilerOutputView& LogicDialogBar::GetCompilerOutputView() noexcept
 void LogicDialogBar::SelectCompilerOutputTab()
 {
     m_tabCtrl->SetActiveTab(CompilerOutputTabIndex);
+}
+
+
+RuntimeResultsView* LogicDialogBar::GetRuntimeResultsView() noexcept
+{
+    return m_runtimeResultsView.has_value()
+        ? *m_runtimeResultsView
+        : nullptr;
+}
+
+
+void LogicDialogBar::SelectRuntimeResultsTab()
+{
+    ASSERT(m_runtimeResultsTabIndex != -1);
+    m_tabCtrl->SetActiveTab(m_runtimeResultsTabIndex);
 }
 
 

@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Lister.h"
 #include "CsvLister.h"
 #include "DataFileLister.h"
@@ -107,6 +107,7 @@ std::unique_ptr<Listing::Lister> Listing::Lister::Create(std::shared_ptr<Process
 
 Listing::Lister::Lister(std::shared_ptr<ProcessSummary> process_summary)
     :   m_processSummary(std::move(process_summary)),
+        m_writeMessagesBySource(true),
         m_currentCaseToBeProcessed(nullptr),
         m_currentCasePositionInRepository(std::numeric_limits<double>::lowest()),
         m_updateProcessSummaryWithMessageNumbers(false)
@@ -206,7 +207,14 @@ void Listing::Lister::Write(const MessageType message_type, const int message_nu
     }
 
     // cache the message
-    m_messages.messages.emplace_back(Message { m_currentCaseLevelKey, MessageDetails { message_type, message_number }, std::move(message_text) });
+    m_messages.messages.emplace_back(Message {
+        .level_key = m_currentCaseLevelKey,
+        .details = MessageDetails { message_type, message_number },
+        .text = std::move(message_text)
+    });
+
+    if( !m_writeMessagesBySource )
+        WriteAndResetCachedMessages();
 }
 
 

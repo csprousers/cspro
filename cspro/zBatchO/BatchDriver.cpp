@@ -1,11 +1,12 @@
-﻿#include "StdAfx.h"
+#include "StdAfx.h"
 #include "BatchDriver.h"
 #include <zEngineO/EngineDictionary.h>
+#include <engine/BatchRuntimeDriver.h>
 #include <engine/Engine.h>
 
 
 BatchDriver::BatchDriver(CNPifFile& pff)
-    :   CEngineDriver(&pff),
+    :   CEngineDriver(&pff, std::make_unique<BatchRuntimeDriver>()),
         m_processSummaryReporter(nullptr),
         m_engineCase(nullptr)
 {
@@ -46,7 +47,7 @@ void BatchDriver::Run()
     if( InitializeRun() )
     {
         // start the session and run the application preproc
-        m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStart);
+        m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::SessionStart);
 
         ExecuteApplicationProc(ProcType::PreProc);
 
@@ -56,7 +57,7 @@ void BatchDriver::Run()
 
         ExecuteApplicationProc(ProcType::PostProc);
 
-        m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStop);
+        m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::SessionStop);
     }
 
     FinalizeRun();
@@ -71,9 +72,10 @@ bool BatchDriver::InitializeRun()
 
     try
     {
-        OpenListerAndWriteFiles();
+        StartLister();
 
-        m_pEngineDriver->GetLister()->SetMessageSource(SO::Concatenate(m_lpszExecutorLabel, " INITIALIZATION"));
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->SetMessageSource(SO::Concatenate(m_lpszExecutorLabel, " INITIALIZATION"));
 
         m_pIntDriver->StartApplication();
 
@@ -129,7 +131,7 @@ void BatchDriver::FinalizeRun()
 
     m_pIntDriver->StopApplication();
 
-    m_pEngineDriver->CloseListerAndWriteFiles();
+    m_pEngineDriver->StopLister();
 
     // reset the flow
     // FLOW_TODO m_pEngineDriver->ResetFlowInProcess();
@@ -162,7 +164,9 @@ void BatchDriver::ExecuteApplicationProc(const ProcType proc_type)
 
     std::string proc_info = FormatText("LEVEL 0 %s", proc_type_text);
     m_processSummaryReporter->SetSource(proc_info);
-    m_pEngineDriver->GetLister()->SetMessageSource(std::move(proc_info));
+
+    ASSERT(m_engineData->lister != nullptr);
+    m_engineData->lister->SetMessageSource(std::move(proc_info));
 
     m_pIntDriver->ExecuteProcLevel(0, proc_type);
 }
@@ -238,11 +242,11 @@ void BatchDriver::RunBatchOnInput(const ConnectionString& input_connection_strin
         // iterate over each case
         while( input_engine_data_repository.StepCaseIterator(*m_engineCase) )
         {
-            m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStart);
+            m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::CaseStart);
 
             RunBatchOnCase();
 
-            m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStop);
+            m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::CaseStop);
 
             if( m_pIntDriver->m_bStopProc )
                 break;

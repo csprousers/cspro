@@ -22,6 +22,7 @@ public:
 private:
     CCSProDoc* m_pSessionDoc; //One and only One Session Object
     CDocTemplate* m_pAplTemplate;
+    CMultiDocTemplate* m_workbenchTemplate;
 
     CStringArray m_arrRFLStrings;
     CWindowFocusMgr* m_pWindowFocusMgr;
@@ -102,6 +103,8 @@ protected:
     afx_msg void OnFileSave();
 
     afx_msg void OnManageCredentials();
+
+    afx_msg void OnOpenWorkbench();
 
     // Save As
 private:

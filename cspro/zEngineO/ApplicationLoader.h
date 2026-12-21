@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zUtilO/ApplicationLoadException.h>
 
@@ -13,7 +13,7 @@ class SystemMessageIssuer;
 class ApplicationLoader
 {
 public:
-    virtual ~ApplicationLoader() { }
+    virtual ~ApplicationLoader() = default;
 
     // Returns a non-null pointer to the application.
     virtual Application* GetApplication() = 0;

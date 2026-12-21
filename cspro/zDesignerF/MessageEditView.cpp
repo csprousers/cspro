@@ -59,8 +59,9 @@ void MessageEditView::OnDesignerDocLoaded()
     m_logicCtrl->ToggleLexer(lexer_language);
 
     // set the message text
-    m_logicCtrl->SetTextAndSetSavePoint(text_source->GetText());
+    m_logicCtrl->SetText(text_source->GetText());
     m_logicCtrl->EmptyUndoBuffer();
+    m_logicCtrl->SetSavePoint();
 }
 
 

@@ -1,9 +1,13 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "EngineData.h"
 #include "AllSymbols.h"
 #include "JavaScriptProcessor.h"
 #include <engine/Ctab.h>
 #include <zUtilO/CommonStore.h>
+#include <zMessageO/ExceptionThrowingSystemMessageIssuer.h>
+#include <zMessageO/MessageEvaluator.h>
+#include <zMessageO/MessageManager.h>
+#include <zMessageO/SystemMessageFormatter.h>
 
 
 EngineData::EngineData(std::shared_ptr<EngineAccessor> engine_accessor_)
@@ -32,7 +36,7 @@ int EngineData::AddSymbol(std::shared_ptr<Symbol> symbol, const Logic::SymbolTab
     // some symbols are also stored in container-based tables
     auto add_symbol_to_container = [&](auto& objects, auto* object)
     {
-        object->SetContainerIndex(objects.size());
+        object->SetContainerIndex(int32_cast(objects.size()));
         objects.emplace_back(object);
     };
 
@@ -155,6 +159,27 @@ void EngineData::Clear()
 }
 
 
+void EngineData::ClearForRuntimeReuse()
+{
+    Clear();
+
+    runtime_driver.reset();
+
+    system_message_manager.reset();
+    user_message_manager.reset();
+    user_message_evaluator.reset();
+
+    lister.reset();
+
+    ASSERT(!runtime_events_processor.HasEvents());
+
+    logic_byte_code.Clear();
+
+    if( javascript_processor != nullptr )
+        javascript_processor->Reset();
+}
+
+
 const std::shared_ptr<CommonStore>& EngineData::GetCommonStore()
 {
     if( common_store == nullptr )
@@ -172,6 +197,71 @@ const std::shared_ptr<CommonStore>& EngineData::GetCommonStore()
     }
 
     return common_store;
+}
+
+
+SystemMessageFormatter& EngineData::GetSystemMessageFormatter()
+{
+    if( system_message_formatter == nullptr )
+        system_message_formatter = std::make_unique<SystemMessageFormatter>();
+
+    return *system_message_formatter;
+}
+
+
+SystemMessageIssuer& EngineData::GetSystemMessageIssuer()
+{
+    if( system_message_issuer == nullptr )
+    {
+        ASSERT(false);
+        system_message_issuer = std::make_unique<ExceptionThrowingSystemMessageIssuer>();
+    }
+
+    return *system_message_issuer;
+}
+
+
+std::shared_ptr<SystemMessageIssuer> EngineData::GetSharedSystemMessageIssuer()
+{
+    GetSystemMessageIssuer();
+    return system_message_issuer;
+}
+
+
+MessageManager& EngineData::GetSystemMessageManager()
+{
+    if( system_message_manager == nullptr )
+    {
+        ASSERT(false);
+        system_message_manager = std::make_unique<MessageManager>();
+    }
+
+    return *system_message_manager;
+}
+
+
+MessageManager& EngineData::GetUserMessageManager()
+{
+    if( user_message_manager == nullptr )
+    {
+        ASSERT(false);
+        user_message_manager = std::make_unique<MessageManager>();
+    }
+
+    return *user_message_manager;
+}
+
+
+MessageEvaluator& EngineData::GetUserMessageEvaluator()
+{
+    if( user_message_evaluator == nullptr )
+    {
+        user_message_evaluator = std::make_unique<MessageEvaluator>(
+            GetUserMessageManager().GetSharedMessageFile()
+        );
+    }
+
+    return *user_message_evaluator;
 }
 
 

@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "ApplicationBuilder.h"
 #include "ApplicationLoader.h"
 #include <zToolsO/CaseInsensitiveComparer.h>
@@ -56,9 +56,13 @@ void ApplicationBuilder::Build(const std::optional<EngineAppType>& required_appl
     if( required_application_type.has_value() && required_application_type != m_application->GetEngineAppType() )
         throw ApplicationLoadException("This program can only load %s applications.", ToString(*required_application_type));
 
-    // for now this is only used by entry and batch applications
-    if( m_application->GetEngineAppType() != EngineAppType::Batch && m_application->GetEngineAppType() != EngineAppType::Entry )
+    // for now this is only used by entry, batch, and script applications
+    if( m_application->GetEngineAppType() != EngineAppType::Batch &&
+        m_application->GetEngineAppType() != EngineAppType::Entry &&
+        m_application->GetEngineAppType() != EngineAppType::Script )
+    {
         throw ProgrammingErrorException();
+    }
 
     LoadExternalDictionaries();
 
@@ -116,8 +120,11 @@ void ApplicationBuilder::LoadExternalDictionaries()
 
 void ApplicationBuilder::LoadFormFiles()
 {
-    if( m_application->GetFormFilePaths().empty() )
+    if( m_application->GetFormFilePaths().empty() &&
+        m_application->GetEngineAppType() != EngineAppType::Script )
+    {
         throw ApplicationLoadException("An application must have at least one form.");
+    }
 
     DictionaryType dictionary_type = DictionaryType::Input;
 
@@ -149,6 +156,7 @@ void ApplicationBuilder::LoadFormFiles()
 void BuildApplication(std::shared_ptr<ApplicationLoader> application_loader,
                       std::optional<EngineAppType> required_application_type/* = std::nullopt*/)
 {
+    // WB_TODO should the process dialog be shown while compiling from the Designer?
     ProgressDlgSharing share_progress_dialog;
 
     ApplicationBuilder application_builder(std::move(application_loader));

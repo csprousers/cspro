@@ -16,21 +16,6 @@ public:
     using LogicCompiler::LogicCompiler;
 
 protected:
-    const LogicSettings& GetLogicSettings() const override
-    {
-        if( m_engineData->application == nullptr )
-            throw CreateCompilationException();
-
-        return m_engineData->application->GetLogicSettings();
-    }
-
-    void ProcessSymbol() override
-    {
-        // COMPILER_DLL_TODO LogicCompiler::ProcessSymbol's implementation sets Tokstindex,
-        // which is currently only in CEngineCompFunc, so only use the base version
-        BaseCompiler::ProcessSymbol();
-    }
-
     virtual CSProException CreateCompilationException(const char* const missing_method = nullptr) const
     {
         return CSProException("There was an error compiling the logic. CSPro currently supports the dynamic compilation "
@@ -43,16 +28,13 @@ private:
 #pragma warning(disable:4100)
 
 #define NOT_IMPLEMENTED_COMPILER_DLL_TODO(func) override final { throw CreateCompilationException(#func); }
+#define NOT_IMPLEMENTED_COMPILER_DLL_TODO_ALLOW_OVERRIDE_BY_WORKBENCH(func) override { throw CreateCompilationException(#func); }
 
     void CompileExternalCodeLogic(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO(CompileExternalCodeLogic)
-    void CompileExternalCodeJavaScript(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO(CompileExternalCodeJavaScript)
-    MessageManager& GetUserMessageManager() NOT_IMPLEMENTED_COMPILER_DLL_TODO(GetUserMessageManager)
-    MessageEvaluator& GetUserMessageEvaluator() NOT_IMPLEMENTED_COMPILER_DLL_TODO(GetUserMessageEvaluator)
-    int& get_COMPILER_DLL_TODO_Tokstindex() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_Tokstindex)
+    bool CompileExternalCodeJavaScript(const CodeFile& code_file) NOT_IMPLEMENTED_COMPILER_DLL_TODO_ALLOW_OVERRIDE_BY_WORKBENCH(CompileExternalCodeJavaScript)
     int& get_COMPILER_DLL_TODO_InCompIdx() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_InCompIdx)
-    std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() NOT_IMPLEMENTED_COMPILER_DLL_TODO(get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester)
+    std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() NOT_IMPLEMENTED_COMPILER_DLL_TODO_ALLOW_OVERRIDE_BY_WORKBENCH(get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester)
     int CompileHas_COMPILER_DLL_TODO(int iVarNode) NOT_IMPLEMENTED_COMPILER_DLL_TODO(CompileHas_COMPILER_DLL_TODO)
-    int crelalpha_COMPILER_DLL_TODO() NOT_IMPLEMENTED_COMPILER_DLL_TODO(crelalpha_COMPILER_DLL_TODO)
     int varsanal_COMPILER_DLL_TODO(int fmt) NOT_IMPLEMENTED_COMPILER_DLL_TODO(varsanal_COMPILER_DLL_TODO)
     int tvarsanal_COMPILER_DLL_TODO() NOT_IMPLEMENTED_COMPILER_DLL_TODO(tvarsanal_COMPILER_DLL_TODO)
     int rutfunc_COMPILER_DLL_TODO(Logic::FunctionCompilationType compilation_type) NOT_IMPLEMENTED_COMPILER_DLL_TODO(rutfunc_COMPILER_DLL_TODO)

@@ -1,8 +1,9 @@
-﻿#pragma once
+#pragma once
+
 
 enum class FrameType
 {
-    Dictionary,
+    Dictionary = 1,
     Form,
     Order,
     Table

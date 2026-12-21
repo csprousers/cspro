@@ -3,13 +3,12 @@
 #include "AllSymbols.h"
 #include "EngineAccessor.h"
 #include "EngineCaseConstructionReporter.h"
+#include "RuntimeDriver.h"
 #include "UserFunctionArgumentChecker.h"
 #include "UserFunctionArgumentEvaluator.h"
 #include "Interpreter/LogicInterpreter.h"
 #include <engine/InterpreterAccessor.h>
 #include <zToolsO/ObjectTransporter.h>
-#include <zMessageO/SystemMessageIssuer.h>
-#include <zListingO/Lister.h>
 #include <zLogicO/ActionInvoker.h>
 #include <zJavaScript/Executor.h>
 
@@ -31,8 +30,14 @@ EngineJavaScriptProcessor::EngineJavaScriptProcessor(EngineData& engine_data)
 }
 
 
-EngineJavaScriptProcessor::~EngineJavaScriptProcessor()
+EngineJavaScriptProcessor::~EngineJavaScriptProcessor() = default;
+
+
+void EngineJavaScriptProcessor::Reset()
 {
+    m_executor->Reset();
+    m_executorEvaluationState = ExecutorEvaluationState::None;
+    m_bytecodeData.clear();
 }
 
 
@@ -75,10 +80,11 @@ void EngineJavaScriptProcessor::CompileCodeFile(const CodeFile& code_file)
 }
 
 
-std::string EngineJavaScriptProcessor::EvaluateBytecode(const BytecodeData& bytecode_data)
+template<typename T/* = std::string*/>
+T EngineJavaScriptProcessor::EvaluateBytecode(const BytecodeData& bytecode_data)
 {
     ASSERT(m_executorEvaluationState != ExecutorEvaluationState::None);
-    return m_executor->EvaluateBytecode(bytecode_data.bytecode);
+    return m_executor->EvaluateBytecode<T>(bytecode_data.bytecode);
 }
 
 
@@ -93,19 +99,23 @@ std::string EngineJavaScriptProcessor::EvaluateBytecode(const size_t bytecode_in
 }
 
 
-void EngineJavaScriptProcessor::EvaluateApplicationStartupBytecode()
+JavaScript::Value EngineJavaScriptProcessor::EvaluateApplicationStartupBytecode(const bool evaluate_with_full_runtime_access)
 {
-    EnsureExecutorEvaluationState(ExecutorEvaluationState::PrinterOnly);
+    EnsureExecutorEvaluationState(
+        evaluate_with_full_runtime_access ? ExecutorEvaluationState::FullRuntimeAccess: ExecutorEvaluationState::PrinterOnly
+    );
 
     auto module_loading_errors = std::make_shared<std::vector<std::tuple<std::string, std::string>>>();
     m_executor->SetModuleLoaderErrorTracker(module_loading_errors);
+
+    JavaScript::Value result;
 
     try
     {
         for( const BytecodeData& bytecode_data : m_bytecodeData )
         {
             if( bytecode_data.evaluate_at_application_startup )
-                EvaluateBytecode(bytecode_data);
+                result = EvaluateBytecode<JavaScript::Value>(bytecode_data);
         }
     }
 
@@ -125,6 +135,8 @@ void EngineJavaScriptProcessor::EvaluateApplicationStartupBytecode()
 
         throw CSProException(message);
     }
+
+    return result;
 }
 
 
@@ -452,8 +464,8 @@ void EngineJavaScriptProcessor::AddCompiledApplicationModuleLoaderHelper()
 class EngineJavaScriptProcessor::Printer : public JavaScript::Printer
 {
 public:
-    Printer(EngineAccessor& engine_accessor)
-        :   m_engineAccessor(engine_accessor)
+    Printer(EngineData& engine_data)
+        :   m_engineData(engine_data)
     {
     }
 
@@ -470,18 +482,18 @@ private:
 
     void OnPrintOrConsoleLog(const int message_number, const SharableString& text) const
     {
-        Listing::Lister* const lister = m_engineAccessor.ea_GetLister();
+        if( m_engineData.lister == nullptr )
+            return;
 
-        if( lister != nullptr )
-        {
-            lister->Write(MessageType::Warning,
-                          message_number,
-                          m_engineAccessor.ea_GetSharedSystemMessageIssuer()->GetFormattedMessage(message_number, text.GetString().c_str()));
-        }
+        m_engineData.lister->Write(
+            MessageType::Warning,
+            message_number,
+            m_engineData.GetSystemMessageFormatter().GetFormattedMessage(message_number, text.GetString().c_str())
+        );
     }
 
 private:
-    EngineAccessor& m_engineAccessor;
+    EngineData& m_engineData;
 };
 
 
@@ -500,7 +512,14 @@ void EngineJavaScriptProcessor::EnsureExecutorEvaluationState(const ExecutorEval
     ASSERT(state >= ExecutorEvaluationState::PrinterOnly);
 
     if( m_executorEvaluationState < ExecutorEvaluationState::PrinterOnly )
-        m_executor->SetPrinter(std::make_unique<Printer>(*m_engineData.engine_accessor));
+    {
+        ASSERT(m_engineData.runtime_driver != nullptr);
+        std::unique_ptr<JavaScript::Printer> printer = m_engineData.runtime_driver->CreateJavaScriptPrinter();
+
+        m_executor->SetPrinter(
+            ( printer == nullptr ) ? std::make_unique<Printer>(m_engineData) : std::move(printer)
+        );
+    }
 
     if( state == ExecutorEvaluationState::FullRuntimeAccess )
     {
@@ -514,8 +533,8 @@ void EngineJavaScriptProcessor::EnsureExecutorEvaluationState(const ExecutorEval
                     ActionInvoker::GetFunctions(),
                     ActionInvoker::GetNamespaceNames(),
                     std::make_unique<EngineCaseConstructionReporter>(
-                        m_engineData.engine_accessor->ea_GetSharedSystemMessageIssuer(),
-                        nullptr
+                        m_engineData.GetSharedSystemMessageIssuer(),
+                        nullptr // process_summary
                     ),
                     javascript_properties.GetActionInvokerObjectNameOverride()
                );
@@ -583,10 +602,7 @@ auto EngineJavaScriptProcessor::ArgumentEvaluator::ConvertValueWorker(const size
 
     catch( const CSProException& exception )
     {
-        const std::shared_ptr<SystemMessageIssuer> system_message_issuer =
-            m_javascriptProcessor.m_engineData.engine_accessor->ea_GetSharedSystemMessageIssuer();
-
-        throw CSProException(system_message_issuer->GetFormattedMessage(
+        throw CSProException(m_javascriptProcessor.m_engineData.GetSystemMessageFormatter().GetFormattedMessage(
             MGF::JavaScript_value_conversion_error_100467,
             ToDisplayString(m_userFunction.GetParameterSymbol(parameter_number).GetType()),
             exception.what()

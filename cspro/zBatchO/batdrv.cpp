@@ -26,9 +26,10 @@ bool CBatchDriverBase::RunInit() {
 
     try
     {
-        OpenListerAndWriteFiles();
+        StartLister();
+        ASSERT(m_engineData->lister != nullptr);
 
-        m_pEngineDriver->GetLister()->SetMessageSource("LEVEL 0 PREPROC");
+        m_engineData->lister->SetMessageSource("LEVEL 0 PREPROC");
 
         m_pIntDriver->StartApplication();
     }
@@ -78,8 +79,7 @@ bool CBatchDriverBase::RunInit() {
     }
 
     else if( bCsCalc ) {
-        CString csCurrentBreakKey = _T("[") + ((CCalcDriver*)this)->GetCurrentBreakKey() + _T("]");
-        m_pEngineDriver->GetLister()->SetMessageSource(UTF8_TODO::GetUtf8(csCurrentBreakKey));
+        m_engineData->lister->SetMessageSource("[" + UTF8_TODO::GetUtf8(((CCalcDriver*)this)->GetCurrentBreakKey()) + "]");
     }
 
     return true;
@@ -92,7 +92,7 @@ void CBatchDriver::RunDriver()
     size_t cases_until_progress_update = process_update_frequency;
     size_t last_percent_read = SIZE_MAX;
 
-    m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStart);
+    m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::SessionStart);
 
     DICX* pDicX = DIX(0);
 
@@ -152,7 +152,7 @@ void CBatchDriver::RunDriver()
 
             while( continue_processing && pDicX->StepCaseIterator() )
             {
-                m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStart);
+                m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::CaseStart);
 
                 bool bWriteCase = false;
 
@@ -220,7 +220,7 @@ void CBatchDriver::RunDriver()
                     process_summary_reporter->SetKey(pDicX->GetCase().GetKey());
                 }
 
-                m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::CaseStop);
+                m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::CaseStop);
             }
 
             if( m_pIntDriver->m_bStopProc )
@@ -239,7 +239,7 @@ void CBatchDriver::RunDriver()
         issaerror(MessageType::Error, 10105, exception.what());
     }
 
-    m_pIntDriver->m_paradataDriver->LogEngineEvent(ParadataEngineEvent::SessionStop);
+    m_pIntDriver->GetParadataDriver().LogEngineEvent(ParadataEngineEvent::SessionStop);
 }
 
 
@@ -266,7 +266,8 @@ void CBatchDriverBase::RunEnd() {
 
     // completing other tasks
     if( bCsBatch || bCsTab ) {
-        m_pEngineDriver->GetLister()->SetMessageSource("LEVEL 0 POSTPROC");
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->SetMessageSource("LEVEL 0 POSTPROC");
 
         if( Breaknvars > 0 && *m_Tbd.GetCurrId() ) {
             //Save tables with break
@@ -295,7 +296,7 @@ void CBatchDriverBase::RunEnd() {
 
     m_pIntDriver->StopApplication();
 
-    m_pEngineDriver->CloseListerAndWriteFiles();
+    m_pEngineDriver->StopLister();
 }
 
 
@@ -643,11 +644,13 @@ bool CBatchDriver::BatchProcessCaseLevel(Case* pCasetainer, Pre74_CaseLevel* pIn
     if( m_pIntDriver->m_bStopProc )
         return false;
 
+    ASSERT(m_engineData->lister != nullptr);
+
     DICT* pDicT = DIP(0);
     DICX* pDicX = DIX(0);
 
     CString level_key = ( pInputLevel->GetLevelNum() > 1 ) ? pInputLevel->GetKey().Mid(pDicT->qlen[0]) : CString();
-    m_pEngineDriver->GetLister()->SetMessageSource(pDicX->GetCase(), UTF8_TODO::GetUtf8(level_key));
+    m_engineData->lister->SetMessageSource(pDicX->GetCase(), UTF8_TODO::GetUtf8(level_key));
 
     ParseCaseLevel(pCasetainer, pInputLevel, &case_level, pDicT);
 
@@ -808,7 +811,7 @@ bool CBatchDriver::BatchProcessCaseLevel(Case* pCasetainer, Pre74_CaseLevel* pIn
             }
 
             // restore the message source to this case level's
-            m_pEngineDriver->GetLister()->SetMessageSource(pDicX->GetCase(), UTF8_TODO::GetUtf8(level_key));
+            m_engineData->lister->SetMessageSource(pDicX->GetCase(), UTF8_TODO::GetUtf8(level_key));
         }
     }
 

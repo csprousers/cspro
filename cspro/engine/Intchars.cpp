@@ -8,13 +8,9 @@
 #include "Interpreter.h"
 #include "Engine.h"
 #include "Ctab.h"
-#include "ScopeChangeNodeIterator.h"
 #include <zEngineO/AllSymbols.h>
 #include <zEngineO/PffExecutor.h>
 #include <zEngineO/Nodes/Strings.h>
-#include <zEngineO/Nodes/UserInterface.h>
-#include <zEngineO/Nodes/Various.h>
-#include <zToolsO/Tools.h>
 #include <zUtilO/TransactionManager.h>
 #include <zDictO/DDClass.h>
 #include <zDictO/ValueProcessor.h>
@@ -23,7 +19,6 @@
 #include <zBridgeO/NPff.h>
 #include <zIssaLib/CsDriver.h>
 #include <zParadataO/Logger.h>
-#include <zEngineF/EngineUI.h>
 
 
 //----------------------------------------------------------------------
@@ -618,34 +613,6 @@ Engine::Value CIntDriver::exeditnote(const int program_index)
 }
 
 
-Engine::Value CIntDriver::ex_getoperatorid(const int program_index)
-{
-    if( Issamod == ModuleType::Entry )
-        return UTF8_TODO::GetUtf8(assert_cast<CEntryDriver*>(m_pEngineDriver)->GetOperatorId());
-
-    return Engine::Value::Undefined<SharableString>();
-}
-
-
-double CIntDriver::exsetoperatorid(int iExpr)
-{
-    if( Issamod != ModuleType::Entry )
-        return 0;
-
-    const FNN_NODE* pFun = (FNN_NODE*)PPT(iExpr);
-    CString operator_id = EvalAlphaExprCS(pFun->fn_expr[0]);
-
-    // the maximum length of an operator ID is 32 characters
-    constexpr int MaximumOperatorIdLength = 32;
-    if( operator_id.GetLength() > MaximumOperatorIdLength )
-        operator_id.Truncate(MaximumOperatorIdLength);
-
-    assert_cast<CEntryDriver*>(m_pEngineDriver)->SetOperatorId(operator_id);
-
-    return 1;
-}
-
-
 //----------------------------------------------------------------------
 //  ExExecSystem: execute EXECSYSTEM function
 //----------------------------------------------------------------------
@@ -889,7 +856,7 @@ Engine::Value CIntDriver::ExExecCommonAfterExecute(const FunctionCode source, co
     {
         const bool wait = ( ( flags & EXECSYSTEM_WAIT ) != 0 );
         external_application_event->SetPostExecutionValues(success, wait);
-        m_paradataDriver->RegisterAndLogEvent(std::move(external_application_event));
+        GetParadataDriver().RegisterAndLogEvent(std::move(external_application_event));
     }
 
     return Engine::Value::Bool(success);
@@ -947,31 +914,4 @@ double CIntDriver::exsetcaselabel(int iExpr)
     }
 
     return 1;
-}
-
-
-SharableString CIntDriver::EvaluateTextFill(const int program_index)
-{
-    const auto& text_fill_node = GetNode<Nodes::TextFill>(program_index);
-
-    if( IsBinary(text_fill_node.data_type) )
-    {
-        const BinarySymbol* const binary_symbol = GetFromSymbolOrEngineItem<BinarySymbol*>(
-            text_fill_node.symbol_index_or_expression,
-            text_fill_node.subscript_compilation
-        );
-
-        return ( binary_symbol != nullptr ) ? LocalhostCreateMappingForBinarySymbol(*binary_symbol) :
-                                              SharableString();
-    }
-
-    else
-    {
-        SharableString text = Evaluate<Engine::Value>(text_fill_node.symbol_index_or_expression).as<SharableString>();
-
-        if( m_usingLogicSettingsV0 )
-            text.MakeTrimRight();
-
-        return text;
-    }
 }

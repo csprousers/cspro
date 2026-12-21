@@ -1889,6 +1889,8 @@ bool CMainFrame::OnLogicReference(LogicCtrl* const logic_ctrl, const bool activa
 
     LogicReferenceWorker logic_reference_worker(this);
 
+    // WB_TODO need to get logic reference window, autocomplete, etc. working;
+    // we should not proceed if editing JavaScript
     if( !logic_reference_worker.IsValid() )
         return false;
 

@@ -85,6 +85,7 @@ add_library(${PROJECT_NAME}
     ${ZENTRYO_DIR}/CoreEntryPageField.cpp
     ${ZENTRYO_DIR}/DeploymentPackageDownloader.cpp
     ${ZENTRYO_DIR}/EntDrv.cpp
+    ${ZENTRYO_DIR}/EntryRuntimeDriver.cpp
     ${ZENTRYO_DIR}/LevelNodeProcessing.cpp
     ${ZENTRYO_DIR}/RunAple.cpp
     ${ZENTRYO_DIR}/WEXEntry.cpp

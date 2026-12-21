@@ -87,18 +87,12 @@ bool CEngineCompFunc::CompExpIsValidVar( bool bCheckLevel )
 }
 
 
-const LogicSettings& CEngineCompFunc::GetLogicSettings() const
-{
-    return m_pEngineDriver->GetApplication()->GetLogicSettings();
-}
-
-
 void CEngineCompFunc::FormatMessageAndProcessParserMessage(Logic::ParserMessage& parser_message, va_list parg)
 {
     if( ShouldSuppressErrorReporting() )
         return;
 
-    m_pEngineDriver->GetSystemMessageIssuer().IssueVA(parser_message, parg);
+    m_engineData->GetSystemMessageIssuer().IssueVA(parser_message, parg);
 
     // set the fail message text
     if( parser_message.type == Logic::ParserError::Type::Error && m_pEngineSettings->m_failMessage.empty() )
@@ -135,18 +129,6 @@ Logic::ParserMessage CEngineCompFunc::CreateParserMessageFromIssaError(const Mes
     }
 
     return parser_message;
-}
-
-
-MessageManager& CEngineCompFunc::GetUserMessageManager()
-{
-    return m_pEngineDriver->GetUserMessageManager();
-}
-
-
-MessageEvaluator& CEngineCompFunc::GetUserMessageEvaluator()
-{
-    return m_pEngineDriver->GetUserMessageEvaluator();
 }
 
 
@@ -389,13 +371,6 @@ void CEngineCompFunc::stopUsingForPrecedence( int iGroupToUse )
 }
 
 
-int& CEngineCompFunc::GetLastFoundVariableIndex()
-{
-    static int xx = -1; // LOGIC_TODO
-    return xx;
-}
-
-
 
 // --------------------------------------------------------------------------
 // COMPILER_DLL_TODO...
@@ -417,11 +392,6 @@ int CEngineCompFunc::HandleErrors_COMPILER_DLL_TODO(const std::function<int()>& 
 int CEngineCompFunc::CompileHas_COMPILER_DLL_TODO(int iVarNode)
 {
     return HandleErrors_COMPILER_DLL_TODO([&]() { return CompileHas(iVarNode); } );
-}
-
-int CEngineCompFunc::crelalpha_COMPILER_DLL_TODO()
-{
-    return HandleErrors_COMPILER_DLL_TODO([&]() { return crelalpha(); } );
 }
 
 int CEngineCompFunc::varsanal_COMPILER_DLL_TODO(int fmt)

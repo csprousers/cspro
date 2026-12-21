@@ -8,6 +8,7 @@ class CWindowFocusSwitcher;
 class CompilerOutputView;
 class LogicCtrl;
 class MessageEditView;
+class RuntimeResultsView;
 
 
 // --------------------------------------------------------------------------
@@ -16,6 +17,7 @@ class MessageEditView;
 // This container hosts windows as tabs, including:
 //
 // - compiler output  |  CompilerOutputView
+// - runtime results  |  RuntimeResultsView (optional)
 // - messages         |  MessageEditView
 // --------------------------------------------------------------------------
 
@@ -29,11 +31,15 @@ public:
     LogicDialogBar();
     ~LogicDialogBar();
 
-    bool CreateAndDock(CFrameWnd* frame_wnd, CDocument* doc);
+    bool CreateAndDock(CFrameWnd* frame_wnd, CDocument* doc, bool use_runtime_results);
 
     // Returns, or selects, the "Compiler Output" tab.
     CompilerOutputView& GetCompilerOutputView() noexcept;
     void SelectCompilerOutputTab();
+
+    // Returns, or selects, the "Runtime Results" tab.
+    RuntimeResultsView* GetRuntimeResultsView() noexcept;
+    void SelectRuntimeResultsTab();
 
     // Selects the "Messages" tab and returns the control used to edit messages.
     LogicCtrl* SelectMessageEditTab();
@@ -52,6 +58,8 @@ private:
     std::unique_ptr<CMFCTabCtrl> m_tabCtrl;
     CDocument* m_doc;
     CompilerOutputView* m_compilerOutputView;
+    std::optional<RuntimeResultsView*> m_runtimeResultsView;
+    int m_runtimeResultsTabIndex;
     MessageEditView* m_messageEditView;
     int m_messageEditTabIndex;
 };

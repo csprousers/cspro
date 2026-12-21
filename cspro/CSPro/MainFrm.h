@@ -20,11 +20,8 @@ public:
     CMainFrame();
     ~CMainFrame();
 
-    HMENU DictMenu();
-    HMENU TableMenu();
-    HMENU FormMenu();
-    HMENU OrderMenu();
-    HMENU DefaultMenu();
+    HMENU CreateSharedMenu(UINT frame_id);
+    HMENU CreateDefaultMenu();
 
 protected:
     BOOL PreCreateWindow(CREATESTRUCT& cs) override;
@@ -75,6 +72,7 @@ private:
 
 public:
     void SetSourceCode(CAplDoc* pDoc);
+    void SetSourceCode(LogicView& logic_view, const SharableString& source_code, int lexer_language, bool bAppSrcCode);
     bool PutSourceCode(CFormID* pFormID, bool bForceCompile);
     bool CompileAll(CFormDoc* form_doc);
 
@@ -83,7 +81,6 @@ public:
 
     LRESULT ShowSrcCode(WPARAM wParam, LPARAM lParam);
     LRESULT UpdateSrcCode(WPARAM wParam, LPARAM lParam);
-    LRESULT OnSelChange(WPARAM wParam, LPARAM lParam);
     LRESULT UpdateTabSrcCode(WPARAM wParam, LPARAM lParam);
     LRESULT CheckSyntax4TableLogic(WPARAM wParam, LPARAM lParam);
 
@@ -168,6 +165,7 @@ protected:
     afx_msg void OnDropFiles(HDROP hDropInfo); // 20110128
     afx_msg void OnUpdateIfApplicationIsAvailable(CCmdUI* pCmdUI);
     afx_msg void OnOptionsProperties();
+    LRESULT OnShowPropertiesDialog(WPARAM wParam, LPARAM lParam);
     LRESULT OnSetExternalApplicationProperties(WPARAM wParam, LPARAM lParam);
     LRESULT OnShowFileProperties(WPARAM wParam, LPARAM lParam);
     LRESULT OnIsReservedWord(WPARAM wParam, LPARAM lParam);
@@ -177,6 +175,8 @@ protected:
     LRESULT OnSelectLanguage(WPARAM wParam, LPARAM lParam);
     LRESULT OnGetCurrentLanguageName(WPARAM wParam, LPARAM lParam);
     afx_msg void OnChangeDictionaryLanguage();
+
+    LRESULT OnCreateCopiesOfOpenDictionaries(WPARAM wParam, LPARAM lParam);
 
 
     // document functions
@@ -273,10 +273,7 @@ private:
     LPCTSTR m_pszClassName;
     CString m_csWindowText;
 
-    BCMenu m_DictMenu;
-    BCMenu m_TableMenu;
-    BCMenu m_FormMenu;
-    BCMenu m_OrderMenu;
+    std::vector<std::unique_ptr<BCMenu>> m_sharedMenus;
     BCMenu m_DefaultMenu;
 
     CStatusBar m_wndStatusBar;
@@ -291,11 +288,13 @@ private:
     std::unique_ptr<CToolBar> m_pWndOrderTBar;
     std::unique_ptr<CImageList> m_pWndOrderTBarImages;
     std::unique_ptr<CToolBar> m_pWndTabTBar;
+    std::unique_ptr<CToolBar> m_pWndWorkbenchTBar;
 
     BOOL m_bDictToolbar;
     BOOL m_bFormToolbar;
     BOOL m_bOrderToolbar;
     BOOL m_bTabToolbar;
+    BOOL m_bWorkbenchToolbar;
 
     CMDlgBar m_SizeDlgBar;
 

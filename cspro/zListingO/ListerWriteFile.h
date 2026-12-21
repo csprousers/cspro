@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zListingO/Lister.h>
 #include <zListingO/WriteFile.h>
@@ -7,7 +7,7 @@
 class Listing::ListerWriteFile : public WriteFile
 {
 public:
-    ListerWriteFile(cs::non_null_shared_or_raw_ptr<Lister> lister)
+    ListerWriteFile(cs::non_null_shared_or_raw_ptr<Lister> lister) noexcept
         :   m_lister(std::move(lister))
     {
     }

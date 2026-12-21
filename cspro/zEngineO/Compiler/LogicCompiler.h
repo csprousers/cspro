@@ -16,8 +16,6 @@ class DynamicValueSet;
 enum class EngineAppType : int;
 class EnginePreprocessor;
 class LoopStack;
-class MessageEvaluator;
-class MessageManager;
 class ReportFile;
 enum class SetAction : int;
 class TextTemplateTokenizer;
@@ -72,7 +70,6 @@ public:
 
 private:
     virtual void CompileExternalCodeLogic(const CodeFile& code_file) = 0; // COMPILER_DLL_TODO remove virtual
-    virtual void CompileExternalCodeJavaScript(const CodeFile& code_file) = 0; // COMPILER_DLL_TODO remove virtual
 
 
     // --------------------------------------------------------------------------
@@ -183,6 +180,15 @@ protected: // COMPILER_DLL_TODO make private
 
 
     // --------------------------------------------------------------------------
+    // Application-related methods
+    // (ApplicationCC.cpp)
+    // --------------------------------------------------------------------------
+public:
+    // Adds application objects to the symbol table, creating engine-equivalent objects for dictionaries.
+    void AddApplicationObjects();
+
+
+    // --------------------------------------------------------------------------
     // "Control Flow" statements
     // (ControlFlowCC.cpp)
     // --------------------------------------------------------------------------
@@ -228,6 +234,8 @@ public:
     int CompilePortableColorText();
     int CompileSymbolNameText(SymbolType required_symbol_type = SymbolType::None, bool throw_exception_is_symbol_is_not_found = true);
     int CompileFillText();
+
+    int CompileStringRelation();
 
     // Compiles assignment statements for: Array, function, string, and dictionary items.
     int CompileStringComputeInstruction();
@@ -440,6 +448,10 @@ public:
     // --------------------------------------------------------------------------
 public:
     int CompileJavaScriptFunctions();
+
+protected:
+    // Compiles the JavaScript code, returning true if there are no errors.
+    virtual bool CompileExternalCodeJavaScript(const CodeFile& code_file);
 
 private:
     std::tuple<int, int> CompileJavaScriptConvertableValue();
@@ -672,6 +684,7 @@ public:
     // BasicTokenCompiler overrides
     // --------------------------------------------------------------------------
 public:
+    const LogicSettings& GetLogicSettings() const override;
     std::string GetCurrentProcName() const override;
 
 
@@ -687,14 +700,6 @@ private:
 
 
     // --------------------------------------------------------------------------
-    // methods for subclasses to override
-    // --------------------------------------------------------------------------
-protected:
-    virtual MessageManager& GetUserMessageManager() = 0;
-    virtual MessageEvaluator& GetUserMessageEvaluator() = 0;
-
-
-    // --------------------------------------------------------------------------
     // other methods
     // --------------------------------------------------------------------------
 public:
@@ -707,12 +712,10 @@ public:
 public:
     friend class CEngineCompFunc; // COMPILER_DLL_TODO remove once all all functionality is in this class
 
-    virtual int& get_COMPILER_DLL_TODO_Tokstindex() = 0;
     virtual int& get_COMPILER_DLL_TODO_InCompIdx() = 0;
     virtual std::tuple<int, bool>& get_COMPILER_DLL_TODO_m_loneAlphaFunctionCallTester() = 0;
 
     virtual int CompileHas_COMPILER_DLL_TODO(int iVarNode) = 0;
-    virtual int crelalpha_COMPILER_DLL_TODO() = 0;
     virtual int varsanal_COMPILER_DLL_TODO(int fmt) = 0;
     virtual int tvarsanal_COMPILER_DLL_TODO() = 0;
     virtual int rutfunc_COMPILER_DLL_TODO(Logic::FunctionCompilationType compilation_type) = 0;

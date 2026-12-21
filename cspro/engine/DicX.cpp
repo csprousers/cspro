@@ -1,4 +1,4 @@
-﻿// Dicx functions
+// Dicx functions
 #include "StandardSystemIncludes.h"
 #include "DicX.h"
 #include "Engine.h"
@@ -211,11 +211,20 @@ void DICX::StartRuntime()
     std::function<void(const Case&)> update_case_callback;
 
     if( batch_input_mode )
-        update_case_callback = [this](const Case& data_case) { m_pEngineDriver->GetLister()->SetMessageSource(data_case); };
+    {
+        update_case_callback =
+            [this](const Case& data_case)
+            {
+                ASSERT(m_pEngineDriver->m_engineData->lister != nullptr);
+                m_pEngineDriver->m_engineData->lister->SetMessageSource(data_case);
+            };
+    }
 
-    case_access->SetCaseConstructionReporter(std::make_unique<EngineCaseConstructionReporter>(m_pEngineDriver->GetSharedSystemMessageIssuer(),
-                                                                                              batch_input_mode ? m_pEngineDriver->GetProcessSummary() : nullptr,
-                                                                                              std::move(update_case_callback)));
+    case_access->SetCaseConstructionReporter(std::make_unique<EngineCaseConstructionReporter>(
+        m_pEngineDriver->m_engineData->GetSharedSystemMessageIssuer(),
+        batch_input_mode ? m_pEngineDriver->GetProcessSummary() : nullptr,
+        std::move(update_case_callback)
+    ));
 
     // create the case
     m_rd->m_case = case_access->CreateCase(true);
@@ -264,7 +273,7 @@ void DICX::CloseDataRepository()
 
     catch( const DataRepositoryException::Error& exception )
     {
-        issaerror(MessageType::Error, 10105, exception.what());
+        m_pEngineDriver->m_engineData->GetSystemMessageIssuer().Issue(MessageType::Error, 10105, exception.what());
     }
 
     m_dataRepository.reset();
@@ -369,7 +378,7 @@ void DICX::StopCaseIterator()
 
     catch( const DataRepositoryException::Error& exception )
     {
-        issaerror(MessageType::Error, 10105, exception.what());
+        m_pEngineDriver->m_engineData->GetSystemMessageIssuer().Issue(MessageType::Error, 10105, exception.what());
     }
 }
 

@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "LogicByteCode.h"
 
 
@@ -16,13 +16,24 @@ namespace
 
 
 LogicByteCode::LogicByteCode()
-    :   m_buffers{ std::vector<int>() },
-        m_usingMultipleBuffers(false),
-        m_currentBuffer(&m_buffers.front()),
-        m_currentBufferStartOffset(0),
-        m_currentBufferData(m_currentBuffer->data()),
-        m_nextPositionInCurrentBuffer(0)
+    :   m_buffers{ std::vector<int>() }
 {
+    Clear();
+}
+
+
+void LogicByteCode::Clear()
+{
+    if( m_buffers.size() > 1 )
+        m_buffers.resize(1);
+
+    ASSERT(m_buffers.size() == 1);
+
+    m_usingMultipleBuffers = false;
+    m_currentBuffer = &m_buffers.front();
+    m_currentBufferStartOffset = 0;
+    m_currentBufferData = m_currentBuffer->data();
+    m_nextPositionInCurrentBuffer = 0;
 }
 
 

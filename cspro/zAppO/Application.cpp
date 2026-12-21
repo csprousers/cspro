@@ -12,6 +12,7 @@ const char* ToString(const EngineAppType engine_app_type)
     return ( engine_app_type == EngineAppType::Entry )      ? "entry" :
            ( engine_app_type == EngineAppType::Tabulation ) ? "tabulation" :
            ( engine_app_type == EngineAppType::Batch )      ? "batch" :
+           ( engine_app_type == EngineAppType::Script )     ? "script" :
                                                               "invalid";
 }
 
@@ -115,17 +116,19 @@ Application::Application(const Application& rhs)
 }
 
 
-Application::~Application()
-{
-}
+Application::~Application() = default;
 
 
 AppFileType Application::GetApplicationAppFileType() const
 {
-    return ( m_engineAppType == EngineAppType::Entry )      ? AppFileType::ApplicationEntry :
-           ( m_engineAppType == EngineAppType::Batch )      ? AppFileType::ApplicationBatch :
-           ( m_engineAppType == EngineAppType::Tabulation ) ? AppFileType::ApplicationTabulation :
-                                                              ReturnProgrammingError(AppFileType::ApplicationBatch);
+    switch( m_engineAppType )
+    {
+        case EngineAppType::Entry:      return AppFileType::ApplicationEntry;
+        case EngineAppType::Batch:      return AppFileType::ApplicationBatch;
+        case EngineAppType::Tabulation: return AppFileType::ApplicationTabulation;
+        case EngineAppType::Script:     return AppFileType::ApplicationScript;
+        default:                        return ReturnProgrammingError(AppFileType::ApplicationBatch);
+    }
 }
 
 
@@ -559,7 +562,8 @@ CREATE_JSON_VALUE(random)
 CREATE_ENUM_JSON_SERIALIZER(EngineAppType,
     { EngineAppType::Entry,      ToString(EngineAppType::Entry) },
     { EngineAppType::Tabulation, ToString(EngineAppType::Tabulation) },
-    { EngineAppType::Batch,      ToString(EngineAppType::Batch) })
+    { EngineAppType::Batch,      ToString(EngineAppType::Batch) },
+    { EngineAppType::Script,     ToString(EngineAppType::Script) })
 
 CREATE_ENUM_JSON_SERIALIZER(CaseTreeType,
     { CaseTreeType::Never,       "off" },
@@ -718,10 +722,12 @@ void Application::CreateFromJsonWorker(const JsonNode& json_node, const bool loa
         m_tableSpecFilePaths = read_paths(json_node.GetArrayOrEmpty(JK::tableSpecs), true);
     }
 
-    const std::vector<std::string>& form_or_table_spec_file_paths = ( m_engineAppType == EngineAppType::Tabulation ) ? m_tableSpecFilePaths :
-                                                                                                                       m_formFilePaths;
+    const std::vector<std::string>* const form_or_table_spec_file_paths =
+        ( m_engineAppType == EngineAppType::Script )     ? nullptr :
+        ( m_engineAppType == EngineAppType::Tabulation ) ? &m_tableSpecFilePaths :
+                                                           &m_formFilePaths;
 
-    if( form_or_table_spec_file_paths.empty() )
+    if( form_or_table_spec_file_paths != nullptr && form_or_table_spec_file_paths->empty() )
     {
         throw CSProException("A '%s' application must have at least one %s",    ToString(m_engineAppType),
                              entry_app                                        ? "form" :
@@ -740,7 +746,8 @@ void Application::CreateFromJsonWorker(const JsonNode& json_node, const bool loa
             continue;
 
         if( !dictionary_description.GetParentFilePath().empty() &&
-            !ContainsStringInVectorNoCase(form_or_table_spec_file_paths, dictionary_description.GetParentFilePath()) )
+            ( form_or_table_spec_file_paths == nullptr ||
+              !ContainsStringInVectorNoCase(*form_or_table_spec_file_paths, dictionary_description.GetParentFilePath()) ) )
         {
             json_node.LogWarning("The dictionary's parent '%s' was not valid and will be reset: %s",
                                  GetRelativePathForDisplay(dictionary_description.GetDictionaryFilePath(), dictionary_description.GetParentFilePath()).c_str(),

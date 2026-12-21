@@ -12,6 +12,7 @@
 
 #include "StdAfx.h"
 #include "OrdChWnd.h"
+#include <zUtilF/DocViewIterators.h>
 
 
 IMPLEMENT_DYNCREATE(COrderChildWnd, ApplicationChildWnd)
@@ -96,7 +97,7 @@ BOOL COrderChildWnd::Create(LPCTSTR lpszClassName, LPCTSTR lpszWindowName, DWORD
     EnableDocking(CBRS_ALIGN_ANY);
 
     // create the compiler output and messages tabs
-    if( !m_logicDlgBar.CreateAndDock(this, pContext->m_pCurrentDoc) )
+    if( !m_logicDlgBar.CreateAndDock(this, pContext->m_pCurrentDoc, false) )
         return FALSE;
 
     // create the reference window
@@ -202,9 +203,8 @@ void COrderChildWnd::OnMDIActivate(BOOL bActivate, CWnd* pActivateWnd, CWnd* pDe
                // BOOL bSendMsg = pOrderTree->GetSndMsgFlg(); SAVY&& check this
                 if(app_tree_node != nullptr && app_tree_node->GetDocument() == pDoc /*&& bSendMsg*/)
                 {
-                    if(GetOSourceView()->GetLogicCtrl()->IsModified())
-                        (AfxGetMainWnd()->SendMessage(UWM::Order::PutSourceCode, 0, reinterpret_cast<LPARAM>(app_tree_node)) == -1);
-
+                    if( GetOSourceView()->GetLogicCtrl()->GetModify() )
+                        WindowsDesktopMessage::Send(UWM::Order::PutSourceCode, false, app_tree_node);
                 }
             }
         }
@@ -241,7 +241,10 @@ void COrderChildWnd::OnMDIActivate(BOOL bActivate, CWnd* pActivateWnd, CWnd* pDe
 COSourceEditView* COrderChildWnd::GetOSourceView()
 {
     if( m_sourceEditView == nullptr )
-        m_sourceEditView = assert_nullable_cast<COSourceEditView*>(GetActiveView());
+    {
+        m_sourceEditView = GetFirstView<COSourceEditView>(GetActiveDocument());
+        ASSERT(m_sourceEditView != nullptr);
+    }
 
     return m_sourceEditView;
 }
@@ -273,7 +276,7 @@ void COrderChildWnd::OnRun()
 
     if( app_tree_node != nullptr && app_tree_node->GetDocument() == pOrderDoc )
     {
-        if( WindowsDesktopMessage::Send(UWM::Order::PutSourceCode, 0, app_tree_node) == -1 )
+        if( WindowsDesktopMessage::Send(UWM::Order::PutSourceCode, false, app_tree_node) == -1 )
             return;
     }
 
@@ -293,7 +296,7 @@ void COrderChildWnd::OnCompile()
 
     if( app_tree_node != nullptr && app_tree_node->GetDocument() == pOrderDoc )
     {
-        constexpr WPARAM ForceCompile = 1;
+        constexpr bool ForceCompile = true;
         WindowsDesktopMessage::Send(UWM::Order::PutSourceCode, ForceCompile, app_tree_node);
         GetSourceLogicCtrl()->SetFocus();
     }

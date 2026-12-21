@@ -200,7 +200,7 @@ int LogicCompiler::prim()
     // string (expression)
     else if( IsCurrentTokenString() )
     {
-        p1 = crelalpha_COMPILER_DLL_TODO();
+        p1 = CompileStringRelation();
     }
 
     // numeric or dictionary item

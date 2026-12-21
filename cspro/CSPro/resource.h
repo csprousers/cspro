@@ -159,14 +159,15 @@
 #define ID_FILE_PROPERTIES              40003
 #define ID_PREFERENCES_FONTS            40004
 #define ID_STATUS_PANE_INDICATOR        40005
-#define ID_TOOLS_VERSION_SHIFTER        40006
+#define ID_TOOLBAR_WORKBENCH            40006
+#define ID_TOOLS_VERSION_SHIFTER        40007
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        158
-#define _APS_NEXT_COMMAND_VALUE         40007
+#define _APS_NEXT_COMMAND_VALUE         40008
 #define _APS_NEXT_CONTROL_VALUE         1095
 #define _APS_NEXT_SYMED_VALUE           158
 #endif

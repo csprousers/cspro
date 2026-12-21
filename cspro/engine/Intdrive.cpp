@@ -15,19 +15,17 @@
 #include "Ctab.h"
 #include "FrequencyDriver.h"
 #include "ImputationDriver.h"
-#include "InterpreterMessageIssuer.h"
 #include "SelcaseManager.h"
 #include <zPlatformO/PlatformInterface.h>
 #include <zLogicO/SpecialFunction.h>
 #include <zEngineO/AllSymbols.h>
 #include <zEngineO/EngineAccessor.h>
 #include <zEngineO/JavaScriptProcessor.h>
-#include <zEngineO/LoopStack.h>
 #include <zEngineO/SaveArrayFile.h>
 #include <zEngineO/UserFunctionArgumentEvaluator.h>
 #include <zEngineO/Interpreter/ProgramControlException.h>
 #include <zEngineF/TraceHandler.h>
-#include <zEngineF/WindowsApplicationInterface.h>
+#include <zToolsO/ApplicationInterfaceCreator.h>
 #include <zToolsO/Tools.h>
 #include <zUtilO/MemoryHelpers.h>
 #include <zUtilF/KeyboardLoader.h>
@@ -45,25 +43,9 @@
 //
 //------------------------------------------------------------------------
 
-namespace
-{
-    cs::non_null_shared_or_raw_ptr<ApplicationInterface> CreateApplicationInterface()
-    {
-#ifdef WIN32
-        return std::make_shared<WindowsApplicationInterface>();
-#elif defined(ANDROID)
-        return PlatformInterface::GetInstance()->GetApplicationInterface();
-#elif defined(WASM)
-        throw CSProException("WASM_TODO: create an ApplicationInterface");
-#else
-        static_assert(false);
-#endif
-    }
-}
-
-
 CIntDriver::CIntDriver(CEngineDriver& engine_driver)
-    :   LogicInterpreter(engine_driver.getEngineAreaPtr()->GetSharedEngineData(), CreateApplicationInterface()),
+    :   LogicInterpreter(engine_driver.getEngineAreaPtr()->GetSharedEngineData(),
+                         ApplicationInterface::Create()),
         m_aFixedDimensions(ONE_BASED),
         m_pEngineDriver(&engine_driver),
         m_pEngineArea(m_pEngineDriver->getEngineAreaPtr()),
@@ -104,8 +86,6 @@ CIntDriver::CIntDriver(CEngineDriver& engine_driver)
 
     m_FieldSymbol = 0; // 20100708
 
-    m_paradataDriver = std::make_unique<EngineParadataDriver>(*this);
-
     // add a routine to set VART objects
     m_engineData->engine_accessor->ea_SetVarTValueSetter(
         [&](Symbol* symbol, std::wstring value)
@@ -134,11 +114,15 @@ CIntDriver::~CIntDriver()
 
 void CIntDriver::StartApplication()
 {
+    StartRuntime();
+}
+
+
+void CIntDriver::OnStartRuntime()
+{
     const Application* const application = m_pEngineDriver->m_pPifFile->GetApplication();
     const CNPifFile* const pff = m_pEngineDriver->m_pPifFile;
     ASSERT(application != nullptr && pff != nullptr);
-
-    m_usingLogicSettingsV0 = ( application->GetLogicSettings().GetVersion() == LogicSettings::Version::V0 );
 
     // initialize the runtime for each dictionary
     for( DICT* const pDicT : m_engineData->dictionaries_pre80 )
@@ -146,7 +130,7 @@ void CIntDriver::StartApplication()
 
 
     // start the paradata
-    m_paradataDriver->LogEngineEvent(ParadataEngineEvent::ApplicationStart);
+    GetParadataDriver().LogEngineEvent(ParadataEngineEvent::ApplicationStart);
 
 
     // set the initial language
@@ -158,9 +142,12 @@ void CIntDriver::StartApplication()
     {
         // read errors will only be issued in batch applications
         SaveArrayFile save_array_file;
-        save_array_file.ReadArrays(pff,
-                                   m_engineData->arrays,
-                                   ( application->GetEngineAppType() == EngineAppType::Batch ) ? m_pEngineDriver->GetSharedSystemMessageIssuer() : nullptr);
+
+        save_array_file.ReadArrays(
+            pff,
+            m_engineData->arrays,
+            ( application->GetEngineAppType() == EngineAppType::Batch ) ? m_engineData->GetSharedSystemMessageIssuer() : nullptr
+        );
     }
 
 
@@ -176,23 +163,14 @@ void CIntDriver::StartApplication()
     // start the imputation driver
     if( !m_engineData->imputations.empty() )
         m_imputationDriver = std::make_unique<ImputationDriver>(*this);
-
-    // run OnStart events
-    m_engineData->runtime_events_processor.RunEventsOnStart();
-
-    // evaluate any JavaScript added to the application
-    if( m_engineData->javascript_processor != nullptr )
-        EvaluateApplicationStartupJavaScript();
-
 }
 
 
 void CIntDriver::StopApplication()
 {
-    const Application* application = m_pEngineDriver->m_pPifFile->GetApplication();
+    StopRuntime();
 
-    // run OnStop events
-    m_engineData->runtime_events_processor.RunEventsOnStop();
+    const Application* application = m_pEngineDriver->m_pPifFile->GetApplication();
 
     // stop the frequency driver
     m_frequencyDriver.reset();
@@ -204,17 +182,37 @@ void CIntDriver::StopApplication()
     // write save arrays
     if( application->GetHasSaveArrays() && application->GetUpdateSaveArrayFile() )
     {
-        size_t cases_read = ( m_pEngineDriver->GetProcessSummary()->GetNumberLevels() > 0 ) ?
-            m_pEngineDriver->GetProcessSummary()->GetCaseLevelsRead(0) : 0;
+        const size_t cases_read =
+            ( m_pEngineDriver->GetProcessSummary()->GetNumberLevels() > 0 )
+            ? m_pEngineDriver->GetProcessSummary()->GetCaseLevelsRead(0)
+            : 0;
 
         SaveArrayFile save_array_file;
-        save_array_file.WriteArrays(m_pEngineDriver->m_pPifFile, m_engineData->arrays,
-                                    m_pEngineDriver->GetSharedSystemMessageIssuer(), cases_read, true);
+
+        save_array_file.WriteArrays(
+            m_pEngineDriver->m_pPifFile,
+            m_engineData->arrays,
+            m_engineData->GetSharedSystemMessageIssuer(),
+            cases_read,
+            true // increment_runs
+        );
     }
 
 
     // stop the paradata
-    m_paradataDriver->LogEngineEvent(ParadataEngineEvent::ApplicationStop);
+    GetParadataDriver().LogEngineEvent(ParadataEngineEvent::ApplicationStop);
+}
+
+
+EngineParadataDriver& CIntDriver::GetParadataDriver()
+{
+    return assert_cast<EngineParadataDriver&>(LogicInterpreter::GetParadataDriver());
+}
+
+
+std::unique_ptr<InterpreterParadataDriver> CIntDriver::CreateParadataDriver()
+{
+    return std::make_unique<EngineParadataDriver>(*this);
 }
 
 
@@ -501,7 +499,7 @@ void CIntDriver::AddIntDriverInstructions()
     OP_ENGVAL(152, ex_maketext);
     OP_DOUBLE(153, exmoveto);
     OP_ENGVAL(154, ex_nop_abort);
-    OP_ENGVAL_ID(155, ex_getoperatorid);
+    OP_ENGVAL(155, ex_getoperatorid);
     OP_ENGVAL(156, ex_for_next);
     OP_ENGVAL(157, ex_for_break);
     OP_ENGVAL_ID(158, ex_setfile);
@@ -592,7 +590,7 @@ void CIntDriver::AddIntDriverInstructions()
     OP_ENGVAL_ID(243, ex_getcaselabel);
     OP_DOUBLE(244, exsetcaselabel);
     OP_DOUBLE(245, exispartial);
-    OP_DOUBLE(246, exsetoperatorid);
+    OP_ENGVAL(246, ex_setoperatorid);
     OP_ENGVAL_ID(247, exgetnote);
     OP_ENGVAL_ID(248, exeditnote);
     OP_ENGVAL_ID(249, exputnote);
@@ -609,7 +607,7 @@ void CIntDriver::AddIntDriverInstructions()
     OP_ENGVAL_ID(260, ex_setproperty);
     OP_ENGVAL(261, ex_logtext);
     OP_ENGVAL(262, ex_warning);
-    OP_ENGVAL_ID(263, ex_tr);
+    OP_ENGVAL(263, ex_tr);
     OP_ENGVAL(264, ex_uuid);
     OP_ENGVAL(265, ex_paradata);
     OP_ENGVAL(266, ex_sqlquery);
@@ -620,7 +618,7 @@ void CIntDriver::AddIntDriverInstructions()
     OP_DOUBLE(271, exselcase);
     OP_ENGVAL(272, ex_timestring);
     OP_ENGVAL(273, ex_string_literal);
-    OP_DOUBLE(274, exsymbolreset);
+    OP_ENGVAL(274, ex_Symbol_reset);
     OP_ENGVAL(275, ex_decryptstring);
     OP_ENGVAL(276, ex_dirdelete);
     OP_ENGVAL(277, ex_Array_var);
@@ -785,12 +783,12 @@ void CIntDriver::AddIntDriverInstructions()
     OP_ENGVAL(436, ex_Report_view);
     OP_ENGVAL(437, ex_TextTemplate_write_writeEncoded_writeEncodedLine_writeLine);
     OP_ENGVAL(438, ex_setbluetoothname);
-    OP_DOUBLE(439, expersistentsymbolreset);
+    OP_ENGVAL_ID(439, expersistentsymbolreset);
     OP_ENGVAL(440, ex_Symbol_getJson_getValueJson);
     OP_ENGVAL(441, ex_Symbol_getJson_getValueJson);
     OP_ENGVAL(442, ex_Symbol_setValueFromJson);
     OP_ENGVAL(443, ex_Barcode_createQRCode);
-    OP_DOUBLE(444, exScopeChange);
+    OP_ENGVAL(444, ex_scope_change);
     OP_DOUBLE(445, exdictaccess);
     OP_ENGVAL(446, ex_WorkString_compute);
     OP_ENGVAL(447, ex_ActionInvoker);
@@ -844,23 +842,6 @@ void CIntDriver::AddIntDriverInstructions()
 #undef OP_DOUBLE
 
     ASSERT(op_code_counter == ( MaxInstructionCode_EV_TODO + 1 ));
-}
-
-
-void CIntDriver::EvaluateApplicationStartupJavaScript()
-{
-    ASSERT(m_engineData->javascript_processor != nullptr);
-
-    std::optional<std::string> old_message_source;
-
-    if( m_pEngineDriver->GetLister() != nullptr )
-        old_message_source = m_pEngineDriver->GetLister()->SetMessageSource("[JavaScript Evaluation (Application Startup)]");
-
-    EngineJavaScriptProcessor& javascript_processor = m_engineData->GetJavaScriptProcessor();
-    javascript_processor.EvaluateApplicationStartupBytecode();
-
-    if( old_message_source.has_value() )
-        m_pEngineDriver->GetLister()->SetMessageSource(std::move(*old_message_source));
 }
 
 
@@ -1007,11 +988,11 @@ T CIntDriver::ExecuteProgramStatements(int program_index)
     // execute a block of statements
     while( program_index >= 0 && !m_bStopExec )
     {
-        const auto& statement_node = GetNode<ST_NODE>(program_index);
+        const auto& statement_node = GetNode<Nodes::Statement>(program_index);
 
         try
         {
-            last_evaluated_value = ExecuteInstruction(static_cast<FunctionCode>(statement_node.st_code), program_index);
+            last_evaluated_value = ExecuteInstruction(statement_node.function_code, program_index);
         }
 
         catch( LogicStackSaver& logic_stack_saver )
@@ -1054,138 +1035,7 @@ Engine::Value CIntDriver::ExecuteInstructions(const int program_index)
 }
 
 
-void CIntDriver::ResetSymbol(Symbol& symbol, const int initialize_value/* = -1*/)
-{
-    const bool has_initialize_value = ( initialize_value >= 0 );
-
-    // if there is no initialize value, we can simply reset most symbols
-    if( !has_initialize_value && !symbol.IsOneOf(SymbolType::NamedFrequency,
-                                                 SymbolType::Variable) )
-    {
-        symbol.Reset();
-    }
-
-    // if there is an initialize value, we can simply execute the node for most symbols
-    else if( has_initialize_value && !symbol.IsOneOf(SymbolType::Array,
-                                                     SymbolType::NamedFrequency,
-                                                     SymbolType::Variable,
-                                                     SymbolType::WorkString,
-                                                     SymbolType::WorkVariable) )
-    {
-        ASSERT(!symbol.IsA(SymbolType::Dictionary));
-        ExecuteInstruction(initialize_value);
-    }
-
-
-    // special processing for arrays
-    else if( symbol.IsA(SymbolType::Array) )
-    {
-        ASSERT(has_initialize_value);
-
-        LogicArray& logic_array = assert_cast<LogicArray&>(symbol);
-        logic_array.Reset();
-
-        const Nodes::List* array_values = &GetListNode(initialize_value);
-        std::unique_ptr<int[]> pre80_array_values_node;
-
-        if( m_engineData->PredatesCompiledLogicVersion(Serializer::Iteration_8_0_000_1) )
-        {
-            auto old_node = (const int*)array_values;
-            int repeat_values = old_node[0];
-            int number_values = old_node[1];
-            pre80_array_values_node = std::make_unique_for_overwrite<int[]>(number_values + 2);
-            pre80_array_values_node[0] = number_values + 1;
-            pre80_array_values_node[1] = repeat_values;
-            memcpy(pre80_array_values_node.get() + 2, old_node + 2, number_values * sizeof(int));
-            array_values = reinterpret_cast<const Nodes::List*>(pre80_array_values_node.get());
-        }
-
-        ASSERT(array_values->number_elements >= 2);
-
-        const bool repeat_values = ( array_values->elements[0] == 1 );
-
-        if( logic_array.IsNumeric() )
-        {
-            std::vector<double> initial_values;
-
-            for( int i = 1; i < array_values->number_elements; ++i )
-                initial_values.emplace_back(evalexpr(array_values->elements[i]));
-
-            logic_array.SetInitialValues(std::move(initial_values), repeat_values);
-        }
-
-        else
-        {
-            std::vector<SharableString> initial_values;
-
-            for( int i = 1; i < array_values->number_elements; ++i )
-                initial_values.emplace_back(Evaluate<SharableString>(array_values->elements[i]));
-
-            logic_array.SetInitialValues(std::move(initial_values), repeat_values);
-        }
-    }
-
-
-    // special processing for named frequencies
-    else if( symbol.IsA(SymbolType::NamedFrequency) )
-    {
-        const NamedFrequency& named_frequency = assert_cast<const NamedFrequency&>(symbol);
-        m_frequencyDriver->ResetFrequency(named_frequency.GetFrequencyIndex(), initialize_value);
-    }
-
-
-    // special processing for variables
-    else if( symbol.IsA(SymbolType::Variable) )
-    {
-        VART* pVarT = assert_cast<VART*>(&symbol);
-        CString value;
-
-        if( initialize_value >= 0 )
-            value = EvalAlphaExprCS(initialize_value);
-
-        value = CIMSAString::MakeExactLength(value, pVarT->GetLength());
-
-        TCHAR* buffer = (TCHAR*)svaraddr(pVarT->GetVarX());
-        _tmemcpy(buffer, value.GetBuffer(), pVarT->GetLength());
-    }
-
-
-    // special processing for work strings
-    else if( symbol.IsA(SymbolType::WorkString) )
-    {
-        ASSERT(has_initialize_value);
-        WorkString& work_string = assert_cast<WorkString&>(symbol);
-        work_string.SetString(Evaluate<SharableString>(initialize_value));
-    }
-
-
-    else if( symbol.IsA(SymbolType::WorkVariable) )
-    {
-        ASSERT(has_initialize_value);
-        WorkVariable& work_variable = assert_cast<WorkVariable&>(symbol);
-        work_variable.SetValue(evalexpr(initialize_value));
-    }
-
-
-    else
-    {
-        ASSERT(false);
-    }
-}
-
-
-double CIntDriver::exsymbolreset(int iExpr)
-{
-    // this function should reset any locally declared symbols to their default values
-    const auto& symbol_reset_node = GetNode<Nodes::SymbolReset>(iExpr);
-
-    ResetSymbol(NPT_Ref(symbol_reset_node.symbol_index), symbol_reset_node.initialize_value);
-
-    return 0;
-}
-
-
-double CIntDriver::expersistentsymbolreset(int iExpr)
+Engine::Value CIntDriver::expersistentsymbolreset(int iExpr)
 {
     std::set<int>& persistent_symbols_needing_reset_set = m_pEngineArea->m_persistentSymbolsNeedingResetSet;
 
@@ -1200,64 +1050,18 @@ double CIntDriver::expersistentsymbolreset(int iExpr)
         if( persistent_lookup != persistent_symbols_needing_reset_set.cend() )
         {
             persistent_symbols_needing_reset_set.erase(persistent_lookup);
-            return exsymbolreset(iExpr);
+            return ex_Symbol_reset(iExpr);
         }
     }
 
-    return 0;
-}
-
-
-const std::vector<UserFunction*>& CIntDriver::GetSpecialFunctions()
-{
-    if( m_specialFunctions.empty() )
-    {
-        // check which of the special functions exists
-        for( const SpecialFunction::Definition& special_function : SpecialFunction::GetDefinitions() )
-        {
-            UserFunction* user_function = nullptr;
-
-            try
-            {
-                if( GetSymbolTable().NameExists(special_function.name) )
-                {
-                    user_function = &assert_cast<UserFunction&>(GetSymbolTable().FindSymbolOfType(special_function.name, SymbolType::UserFunction));
-
-                    // make sure the function is defined in a valid way
-                    if( special_function.returns != user_function->GetReturnType() ||
-                        !special_function.ValidateParameters(user_function->GetParameterSymbolTypes()) )
-                    {
-                        // in CSPro 8.1, special function are checked in logic
-                        ASSERT(m_engineData->PredatesCompiledLogicVersion(Serializer::Iteration_8_1_000_1));
-                        user_function = nullptr;
-                    }
-                }
-            }
-
-            catch(...)
-            {
-                // in the future, perhaps symbols of other types should not be allowed to use the names of special functions
-                ASSERT(user_function == nullptr);
-            }
-
-            m_specialFunctions.emplace_back(user_function);
-        }
-    }
-
-    return m_specialFunctions;
-}
-
-
-bool CIntDriver::HasSpecialFunction(const SpecialFunction::Code special_function)
-{
-    return ( GetSpecialFunctions()[static_cast<size_t>(special_function)] != nullptr );
+    return Engine::Value::Undefined<double>();
 }
 
 
 Engine::Value CIntDriver::ExecSpecialFunction(const int iSymVar, const SpecialFunction::Code special_function,
                                               std::vector<std::variant<double, SharableString>> arguments)
 {
-    UserFunction* const user_function = GetSpecialFunctions()[static_cast<size_t>(special_function)];
+    UserFunction* const user_function = GetSpecialFunction(special_function);
 
     if( user_function == nullptr )
     {
@@ -1313,7 +1117,7 @@ Engine::Value CIntDriver::ExecSpecialFunction(const int iSymVar, const SpecialFu
 
 bool CIntDriver::ExecuteOnSystemMessage(const MessageType message_type, const int message_number, const std::string& message_text)
 {
-    const UserFunction* const user_function = GetSpecialFunctions()[static_cast<size_t>(SpecialFunction::Code::OnSystemMessage)];
+    const UserFunction* const user_function = GetSpecialFunction(SpecialFunction::Code::OnSystemMessage);
     ASSERT(user_function != nullptr);
 
     // OnSystemMessage can have one to three arguments (up to two numerics and one string);
@@ -1383,46 +1187,6 @@ void CIntDriver::RunGlobalOnFocus(const int symbol_index)
 }
 
 
-LoopStack& CIntDriver::GetLoopStack()
-{
-    if( m_loopStack == nullptr )
-    {
-        class InterpreterLoopStack : public LoopStack
-        {
-        public:
-            InterpreterLoopStack(CEngineDriver* pEngineDriver)
-                :   m_messageIssuer(pEngineDriver)
-            {
-            }
-
-        protected:
-            MessageIssuer& GetMessageIssuer() override
-            {
-                return m_messageIssuer;
-            }
-
-        private:
-            InterpreterMessageIssuer m_messageIssuer;
-        };
-
-        m_loopStack = std::make_unique<InterpreterLoopStack>(m_pEngineDriver);
-    }
-
-    return *m_loopStack;
-}
-
-
-double CIntDriver::exScopeChange(const int program_index)
-{
-    const auto& scope_change_node = GetNode<Nodes::ScopeChange>(program_index);
-    ASSERT(scope_change_node.program_index != -1);
-
-    const RAII::PushOnVectorAndPopOnDestruction scope_change_holder(m_scopeChangeNodeIndices, &scope_change_node);
-
-    return ExecuteProgramStatements(scope_change_node.program_index);
-}
-
-
 
 // --------------------------------------------------------------------------
 // INTERPRETER_DLL_TODO...
@@ -1439,26 +1203,6 @@ double CIntDriver::evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instructio
 {
     ASSERT(instruction != nullptr);
     return (this->*instruction)(program_index);
-}
-
-
-void CIntDriver::IssueMessageWorker(const MessageType message_type, const int message_number, ...)
-{
-    va_list parg;
-    va_start(parg, message_number);
-    m_pEngineDriver->GetSystemMessageIssuer().IssueVA(message_type, message_number, parg);
-    va_end(parg);
-}
-
-
-std::string CIntDriver::GetFormattedMessageWorker(const int message_number, ...)
-{
-    va_list parg;
-    va_start(parg, message_number);
-    std::string message = m_pEngineDriver->GetSystemMessageIssuer().GetFormattedMessageVA(message_number, parg);
-    va_end(parg);
-
-    return message;
 }
 
 
@@ -1510,12 +1254,6 @@ bool CIntDriver::IsExecutionInterrupted() const noexcept
 }
 
 
-EngineParadataDriver& CIntDriver::GetEngineParadataDriver_INTERPRETER_DLL_TODO()
-{
-    return *m_paradataDriver;
-}
-
-
 FrequencyDriver* CIntDriver::GetFrequencyDriver_INTERPRETER_DLL_TODO()
 {
     ASSERT(m_frequencyDriver != nullptr);
@@ -1544,43 +1282,6 @@ void CIntDriver::Execute_INTERPRETER_DLL_TODO(const bool before_running_callback
     {
         m_bStopExec = ( m_bSkipStmt || m_bStopProc );
     }
-}
-
-
-Paradata::ParadataDriver& CIntDriver::GetParadataDriver_INTERPRETER_DLL_TODO()
-{
-    ASSERT(m_paradataDriver != nullptr);
-    return *m_paradataDriver;
-}
-
-
-void CIntDriver::ClearParadataCachedObjects_INTERPRETER_DLL_TODO()
-{
-    m_paradataDriver->ClearCachedObjects();
-}
-
-
-Listing::WriteFile* CIntDriver::GetWriteFile_INTERPRETER_DLL_TODO()
-{
-    return m_pEngineDriver->GetWriteFile();
-}
-
-
-MessageEvaluator& CIntDriver::GetUserMessageEvaluator_INTERPRETER_DLL_TODO()
-{
-    return m_pEngineDriver->GetUserMessageEvaluator();
-}
-
-
-MessageManager& CIntDriver::GetUserMessageManager_INTERPRETER_DLL_TODO()
-{
-    return m_pEngineDriver->GetUserMessageManager();
-}
-
-
-std::shared_ptr<SystemMessageIssuer> CIntDriver::GetSharedSystemMessageIssuer_INTERPRETER_DLL_TODO()
-{
-    return m_pEngineDriver->GetSharedSystemMessageIssuer();
 }
 
 

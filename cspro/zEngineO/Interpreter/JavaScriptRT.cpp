@@ -20,9 +20,39 @@ Engine::Value LogicInterpreter::ExecuteWithJavaScriptProcessor(
     Engine::Value result = callback_function(javascript_processor);
 
     // because JavaScript functions can call back into user-defined functions that might
-    // trigger a propgram control exception, we will rethrow the exception once the
+    // trigger a program control exception, we will rethrow the exception once the
     // JavaScript access is complete
     RethrowProgramControlExceptions();
+
+    return result;
+}
+
+
+Engine::Value LogicInterpreter::EvaluateJavaScriptAtRuntimeStart()
+{
+    ASSERT(m_engineData->javascript_processor != nullptr);
+
+    std::optional<std::string> old_message_source = ( m_engineData->lister != nullptr )
+        ? std::make_optional(m_engineData->lister->SetMessageSource("[JavaScript Evaluation (Application Startup)]"))
+        : std::nullopt;
+
+    Engine::Value result = ExecuteWithJavaScriptProcessor(
+        [this](EngineJavaScriptProcessor& javascript_processor) -> Engine::Value
+        {
+            const JavaScript::Value js_result = javascript_processor.EvaluateApplicationStartupBytecode(
+                m_runtimeDriver.JavaScriptEvaluationAtRuntimeStartCanUseActionInvoker()
+            );
+
+            return js_result.IsUndefined()
+                ? Engine::Value::Undefined<SharableString>()
+                : js_result.ToString();
+        });
+
+    if( old_message_source.has_value() )
+    {
+        ASSERT(m_engineData->lister != nullptr);
+        m_engineData->lister->SetMessageSource(std::move(*old_message_source));
+    }
 
     return result;
 }

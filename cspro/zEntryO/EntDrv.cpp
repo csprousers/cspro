@@ -14,6 +14,7 @@
 //
 //---------------------------------------------------------------------------
 #include "StdAfx.h"
+#include "EntryRuntimeDriver.h"
 #include <zPlatformO/PlatformInterface.h>
 #include <zToolsO/Tools.h>
 #include <zToolsO/VarFuncs.h>
@@ -43,7 +44,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 CEntryDriver::CEntryDriver(Application* pApplication, CEntryIFaz* pEntryIFaz)
-    :   CEngineDriver(pApplication, true),
+    :   CEngineDriver(pApplication, std::make_unique<EntryRuntimeDriver>(*this)),
         m_pFlAdmin(0)
 {
     // remake to fit 'entdrv.h' data description        // victor Jan 30, 00
@@ -123,7 +124,7 @@ void CEntryDriver::exentrystart() {     // called from C_ExentryStart
 
     try
     {
-        OpenListerAndWriteFiles();
+        StartLister();
     }
 
     catch( const CSProException& exception )

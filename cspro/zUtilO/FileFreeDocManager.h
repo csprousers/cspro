@@ -59,6 +59,10 @@ public:
     // If found, the document is activated and returned. If not, null is returned.
     static CDocument* FindAndActivateOpenDocumentByPath(const CDocTemplate* doc_template, const wchar_t* path);
 
+    // Searches for a document of the specified type that is already open.
+    // If found, the document is activated and returned. If not, null is returned.
+    static CDocument* FindAndActivateOpenDocumentOfType(const CDocTemplate* doc_template);
+
 protected:
     CDocument* OpenDocumentFile(LPCTSTR lpszFileName, BOOL bAddToMRU) override;
 
@@ -69,7 +73,6 @@ private:
     static void ActivateDocument(CDocument* pDoc);
 
     CDocument* FindAndActivateOpenDocumentByPath(const wchar_t* path) const;
-    static CDocument* FindAndActivateOpenDocumentOfType(const CDocTemplate* doc_template);
 
     std::wstring CreateDummyFilePath(TemplateData& template_data) const;
 

@@ -1,0 +1,18 @@
+New.png
+Open.png
+Compile.png
+Run.png
+Stop.svg
+Undo.png
+Redo.png
+Cut.png
+Copy.png
+Paste.png
+Find.png
+View - Logic.png
+View - JavaScript.png
+Edit - Dictionary.png
+Edit - Form.png
+Edit - Order.png
+Edit - Table.png
+Help.png

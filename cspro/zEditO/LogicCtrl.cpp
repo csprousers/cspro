@@ -5,6 +5,7 @@
 #include "LexerProperties.h"
 #include "MarginProperties.h"
 #include "ScintillaColorizer.h"
+#include <zUtilO/WindowHelpers.h>
 #include <zScintilla/CSPro/CSPro.h>
 
 
@@ -16,24 +17,48 @@ extern const UINT _ScintillaMsgFindReplace = ::RegisterWindowMessage(FINDMSGSTRI
 IMPLEMENT_DYNCREATE(LogicCtrl, CSProScintillaCtrl)
 
 BEGIN_MESSAGE_MAP(LogicCtrl, CSProScintillaCtrl)
+
     ON_WM_CHAR()
+
     ON_WM_CONTEXTMENU()
+
+    ON_COMMAND(ID_EDIT_COPY, OnEditCopy)
     ON_UPDATE_COMMAND_UI(ID_EDIT_COPY, OnUpdateNeedSel)
+
+    ON_COMMAND(ID_EDIT_CUT, OnEditCut)
+    ON_UPDATE_COMMAND_UI(ID_EDIT_CUT, OnUpdateEditCut)
+
+    ON_COMMAND(ID_EDIT_PASTE, OnEditPaste)
+    ON_UPDATE_COMMAND_UI(ID_EDIT_PASTE, OnUpdateEditPaste)
+
+    ON_COMMAND(ID_EDIT_CLEAR, OnEditClear)
+    ON_UPDATE_COMMAND_UI(ID_EDIT_CLEAR, OnUpdateEditClear)
+
+    ON_COMMAND(ID_EDIT_SELECT_ALL, OnEditSelectAll)
+    ON_UPDATE_COMMAND_UI(ID_EDIT_SELECT_ALL, OnUpdateEditSelectAll)
+
     ON_COMMAND(ID_EDIT_FIND, OnEditFind)
+
     ON_COMMAND(ID_EDIT_REPLACE, OnEditReplace)
+
     ON_COMMAND(ID_EDIT_REPEAT, OnEditRepeat)
+
     ON_MESSAGE(UWM::Edit::RefreshLexer, OnRefreshLexer)
+
     ON_REGISTERED_MESSAGE(_ScintillaMsgFindReplace, OnFindReplaceCmd)
+
     ON_COMMAND(ID_COMMENT_LINE, OnCommentLine)
     ON_UPDATE_COMMAND_UI(ID_COMMENT_LINE, OnUpdateCommentLine)
+
 END_MESSAGE_MAP()
 
 
 LogicCtrl::LogicCtrl()
-    :   m_bFirstSearch(TRUE),
+    :   m_baseControlInitialized(false),
+        m_showingLineNumbers(false),
+        m_bFirstSearch(TRUE),
         m_bChangeFindRange(FALSE),
         m_lInitialSearchPos(0),
-        m_modified(false),
         m_autoCompleteActive(false),
         m_replacedCEdit(false),
         m_logicTooltips(nullptr)
@@ -41,24 +66,30 @@ LogicCtrl::LogicCtrl()
 }
 
 
-LogicCtrl::~LogicCtrl()
+void LogicCtrl::BaseInitControl(const int lexer_language)
 {
-}
+    if( !m_baseControlInitialized )
+    {
+        // SetStyles -For now styles are hard codes - TODO externalise?
+        SetTabWidth(CSPRO_LOGIC_TAB_WIDTH);
 
+        //Setup styles
+        //Default foreground and background colors for the control
+        StyleSetFore(STYLE_DEFAULT, RGB(0, 0, 0));
+        StyleSetBack(STYLE_DEFAULT, RGB(255, 255, 255));
 
-void LogicCtrl::BaseInitControl(int lexer_language)
-{
-    //SetStyles -For now styles are hard codes - TODO externalise?
-    SetTabWidth(CSPRO_LOGIC_TAB_WIDTH);
+        //Default fonts
+        StyleSetSize(STYLE_DEFAULT, 11); //font size
+        StyleSetFont(STYLE_DEFAULT, "Consolas"); //font
 
-    //Setup styles
-    //Default foreground and background colors for the control
-    StyleSetFore(STYLE_DEFAULT, RGB(0, 0, 0));
-    StyleSetBack(STYLE_DEFAULT, RGB(255, 255, 255));
+        // set up the margins, defaulting to hiding all of them
+        SetMargins(MarginProperties::MarginsUsed);
+        ASSERT(GetMarginWidthN(MarginProperties::LineNumberMargin) == 0 && !m_showingLineNumbers);
+        SetMarginWidthN(MarginProperties::MarkerMargin, 0);
+        ASSERT(GetMarginWidthN(MarginProperties::CodeFoldingMargin) == 0);
 
-    //Default fonts
-    StyleSetSize(STYLE_DEFAULT, 11); //font size
-    StyleSetFont(STYLE_DEFAULT, "Consolas"); //font
+        m_baseControlInitialized = true;
+    }
 
     // reset all styles to the default style
     StyleClearAll();
@@ -116,19 +147,16 @@ void LogicCtrl::InitLogicControl(const bool show_line_numbers, const bool show_e
 
     BaseInitControl(*lexer_language);
 
-    const int margins_needed =
-        show_error_markers ? ( MarginProperties::MarkerMargin + 1 ) :
-        show_line_numbers  ? ( MarginProperties::LineNumberMargin + 1 ) :
-                             0;
-
-    if( GetMargins() != margins_needed )
-        SetMargins(margins_needed);
+    // clear any markers currently showing
+    ClearErrorAndWarningMarkers();
 
     // optionally make room for line numbers
     SetMarginWidthN(MarginProperties::LineNumberMargin, show_line_numbers ? TextWidth(STYLE_LINENUMBER, "_9999") : 0);
 
     if( show_line_numbers )
         StyleSetFore(STYLE_LINENUMBER, RGB(128, 128, 128));
+
+    m_showingLineNumbers = show_line_numbers;
 
     // optionally make room for error and warning markers
     SetMarginWidthN(MarginProperties::MarkerMargin, show_error_markers ? MarginProperties::MarkerWidth : 0);
@@ -139,7 +167,9 @@ void LogicCtrl::InitLogicControl(const bool show_line_numbers, const bool show_e
         DefineMarker(CSPRO_LOGIC_MARKER_WARNING, Scintilla::MarkerSymbol::Circle, RGB(0, 0, 0), RGB(255, 255, 0));
     }
 
-    // setup brace matching
+    // the code folding margin is handled by LogicView::ProcessCodeFolding
+
+    // set up brace matching
     StyleSetFore(STYLE_BRACELIGHT, RGB(179, 45, 0));
     StyleSetFore(STYLE_BRACEBAD, RGB(0, 0, 0));
 }
@@ -149,30 +179,6 @@ void LogicCtrl::ColorizeEntireDocument()
 {
     ClearDocumentStyle();
     Colourise(0, -1);
-}
-
-
-void LogicCtrl::SetModified(bool modified/* = true*/)
-{
-    if( m_modified != modified )
-    {
-        m_modified = modified;
-
-        if( !m_modified )
-            SetSavePoint();
-    }
-
-    // the entry/batch logic window's modified flag is set by this message;
-    // TODO: have that code use LogicCtrl::IsModified
-    if( modified )
-        AfxGetMainWnd()->SendMessage(ZEDITO_SEL_CHANGE, reinterpret_cast<WPARAM>(this->GetParent()));
-}
-
-
-void LogicCtrl::SetTextAndSetSavePoint(const cs::string_sz text)
-{
-    SetText(text);
-    SetSavePoint();
 }
 
 
@@ -433,9 +439,6 @@ void LogicCtrl::OnChar(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
     __super::OnChar(nChar, nRepCnt, nFlags);
 
-    if( nChar != VK_ESCAPE )
-        SetModified();
-
     if ((char)nChar == '\r' || (char)nChar == '\n') {
         if (IsAutoCompleteActive()) {
             SetAutoCompleteActive(false);
@@ -556,8 +559,65 @@ void LogicCtrl::Cut()
 
     // clear the text, not cutting it, because CScintillaCtrl::Cut would override the selection copied above
     Clear();
+}
 
-    SetModified();
+
+void LogicCtrl::OnEditCopy()
+{
+    CopySelection();
+}
+
+
+void LogicCtrl::OnEditCut()
+{
+    Cut();
+}
+
+
+void LogicCtrl::OnUpdateEditCut(CCmdUI* const pCmdUI)
+{
+    GetReadOnly() ? pCmdUI->Enable(FALSE)
+                  : OnUpdateNeedSel(pCmdUI);
+}
+
+
+void LogicCtrl::OnEditPaste()
+{
+    Paste();
+}
+
+
+void LogicCtrl::OnUpdateEditPaste(CCmdUI* const pCmdUI)
+{
+    pCmdUI->Enable(CanPaste());
+}
+
+
+void LogicCtrl::OnEditClear()
+{
+    Clear();
+}
+
+
+void LogicCtrl::OnUpdateEditClear(CCmdUI* const pCmdUI)
+{
+    Scintilla::Position length;
+
+    pCmdUI->Enable(( !GetReadOnly() &&
+                     ( length = GetTextLength() ) != 0 &&
+                     length != GetSelectionStart() ));
+}
+
+
+void LogicCtrl::OnEditSelectAll()
+{
+    SelectAll();
+}
+
+
+void LogicCtrl::OnUpdateEditSelectAll(CCmdUI* const pCmdUI)
+{
+    pCmdUI->Enable(( GetTextLength() != 0 ));
 }
 
 
@@ -681,8 +741,6 @@ void LogicCtrl::OnReplaceSel(_In_z_ LPCTSTR lpszFind, _In_ BOOL bNext, _In_ BOOL
     {
         const int nLine = rCtrl.LineFromPosition(rCtrl.GetSelectionStart());
         rCtrl.EnsureVisible(nLine);
-
-        SetModified();
     }
 
     ASSERT_VALID(this);
@@ -757,8 +815,6 @@ void LogicCtrl::OnReplaceAll(_In_z_ LPCTSTR lpszFind, _In_z_ LPCTSTR lpszReplace
 
     if( bFoundSomething )
     {
-        SetModified();
-
         // the default behavior sets the caret at the last replaced position,
         // but this does not match other text editors (Notepad++, Visual Studio, etc.),
         // so set the caret at the point where the replacement was initiated
@@ -1038,6 +1094,10 @@ void LogicCtrl::OnGoToLine()
 
 void LogicCtrl::OnContextMenu(CWnd* const pWnd, CPoint point)
 {
+    // the parent, if a LogicView, may handle the context menu
+    if( GetParent()->SendMessage(UWM::Edit::HandleContextMenu, reinterpret_cast<WPARAM>(pWnd), reinterpret_cast<LPARAM>(&point)) == 1 )
+        return;
+
     const UINT evaluated_id =
         m_contextMenuId.has_value() ? *m_contextMenuId :
         GetReadOnly()               ? IDR_READ_ONLY_EDIT :
@@ -1057,63 +1117,24 @@ void LogicCtrl::OnContextMenu(CWnd* const pWnd, CPoint point)
         return;
     }
 
-    CMenu* pPopup = menu.GetSubMenu(0);
-    ASSERT(pPopup != nullptr);
+    CMenu* submenu = menu.GetSubMenu(0);
+    ASSERT(submenu != nullptr);
 
-    UpdatePopupMenu(this, pPopup);
+    WindowHelpers::DoUpdateForMenuItems(submenu, this, TRUE);
 
-    if( point.x < 0 || point.y < 0 )
+    // when triggered by the keyboard, not the mouse,
+    // show the menu at the current caret
+    if( point.x == -1 && point.y == -1 )
     {
-        point.x = point.y = 5;
+        point = GetCaretPoint();
         ClientToScreen(&point);
     }
 
-    pPopup->TrackPopupMenu(TPM_RIGHTBUTTON | TPM_LEFTALIGN, point.x, point.y,this);
-}
-
-
-void LogicCtrl::UpdatePopupMenu(CCmdTarget* pTarget, CMenu *pMenu)
-{
-    CCmdUI state;
-    state.m_pMenu = pMenu;
-
-    state.m_nIndexMax = pMenu->GetMenuItemCount();
-    for (state.m_nIndex = 0; state.m_nIndex < state.m_nIndexMax; state.m_nIndex++)
-    {
-        state.m_nID = pMenu->GetMenuItemID(state.m_nIndex);
-        if (state.m_nID == 0)
-            continue; // menu separator or invalid cmd - ignore it
-
-        ASSERT(state.m_pOther == NULL);
-        ASSERT(state.m_pMenu != NULL);
-        if (state.m_nID == (UINT)-1)
-        {
-            // possibly a popup menu
-            CMenu *pSubMenu = pMenu->GetSubMenu(state.m_nIndex);
-            if (pSubMenu != NULL)
-                UpdatePopupMenu(pTarget, pSubMenu);
-        }
-        else
-        {
-            // normal menu item
-            // Auto enable/disable if command is _not_ a system command.
-            state.m_pSubMenu = NULL;
-            state.DoUpdate(pTarget, state.m_nID < 0xF000);
-        }
-
-        // adjust for menu deletions and additions
-        UINT nCount = pMenu->GetMenuItemCount();
-        if (nCount < state.m_nIndexMax)
-        {
-            state.m_nIndex -= (state.m_nIndexMax - nCount);
-            while (state.m_nIndex < nCount &&
-                pMenu->GetMenuItemID(state.m_nIndex) == state.m_nID)
-            {
-                state.m_nIndex++;
-            }
-        }
-        state.m_nIndexMax = nCount;
-    }
+    submenu->TrackPopupMenu(
+        TPM_RIGHTBUTTON | TPM_LEFTALIGN,
+        point.x, point.y,
+        this
+    );
 }
 
 
@@ -1143,16 +1164,6 @@ void LogicCtrl::DuplicateLineOrSelection()
 {
     GetSelectionEmpty() ? LineDuplicate() :
                           SelectionDuplicate();
-
-    SetModified();
-}
-
-
-void LogicCtrl::DeleteLine()
-{
-    LineDelete();
-
-    SetModified();
 }
 
 
@@ -1289,7 +1300,6 @@ void LogicCtrl::OnCommentLine() // 20101215
     if (bResetSelection) {
         SetSelection(selectionStart, selectionStart + finalBlock.GetLength());
     }
-    SetModified(); // 20120125 logic file wasn't getting set as modified}
 }
 
 
@@ -1333,12 +1343,7 @@ BOOL LogicCtrl::PreTranslateMessage(MSG* pMsg)
             }
         }
 
-        if (pMsg->wParam == 'V' || pMsg->wParam == VK_DELETE) {
-            // Scintilla will handle this properly but we
-            // have to set the modified flag
-            SetModified();
-        }
-        else if (bCtrl && GetKeyState(VK_SHIFT) < 0) {
+        if (bCtrl && GetKeyState(VK_SHIFT) < 0) {
             switch (pMsg->wParam) {
             case 'F':
                 CopyForCSProUsers(true);
@@ -1348,6 +1353,7 @@ BOOL LogicCtrl::PreTranslateMessage(MSG* pMsg)
                 return TRUE;
             }
         }
+
         else if(GetKeyState(VK_SHIFT) < 0) {
             switch (pMsg->wParam) {
             case VK_F3:
@@ -1369,15 +1375,15 @@ BOOL LogicCtrl::PreTranslateMessage(MSG* pMsg)
                     return TRUE;
 
                 case 'L':
-                    DeleteLine();
+                    LineDelete();
                     return TRUE;
 
                 case 'A':
-                    PostMessage(WM_COMMAND, 16); // select
+                    PostMessage(WM_COMMAND, 16); // select, 16 = ScintillaBase::idcmdSelectAll
                     return TRUE;
 
                 case 'C':
-                    PostMessage(WM_COMMAND, 13); // copy
+                    PostMessage(WM_COMMAND, 13); // 13 = ScintillaBase::idcmdCopy
                     return TRUE;
 
                 // Ctrl + /
@@ -1399,9 +1405,9 @@ void LogicCtrl::ClearErrorAndWarningMarkers()
 }
 
 
-void LogicCtrl::AddErrorOrWarningMarker(bool error, int line_number)
+void LogicCtrl::AddErrorOrWarningMarker(const bool error, const int line_number_base0)
 {
-    MarkerAdd(line_number, error ? CSPRO_LOGIC_MARKER_ERROR : CSPRO_LOGIC_MARKER_WARNING);
+    MarkerAdd(line_number_base0, error ? CSPRO_LOGIC_MARKER_ERROR : CSPRO_LOGIC_MARKER_WARNING);
 }
 
 

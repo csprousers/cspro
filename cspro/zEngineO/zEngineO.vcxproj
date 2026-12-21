@@ -27,6 +27,7 @@
     <ClCompile Include="BinarySymbolData.cpp" />
     <ClCompile Include="Block.cpp" />
     <ClCompile Include="Compiler\ActionInvokerCC.cpp" />
+    <ClCompile Include="Compiler\ApplicationCC.cpp" />
     <ClCompile Include="Compiler\ArgumentSpecificationCompiler.cpp" />
     <ClCompile Include="Compiler\ArrayCC.cpp" />
     <ClCompile Include="Compiler\AudioCC.cpp" />
@@ -111,9 +112,11 @@
     <ClCompile Include="Interpreter\HashMapRT.cpp" />
     <ClCompile Include="Interpreter\ImageRT.cpp" />
     <ClCompile Include="Interpreter\InstructionsRT.cpp" />
+    <ClCompile Include="Interpreter\InterpreterParadataDriver.cpp" />
     <ClCompile Include="Interpreter\ItemRT.cpp" />
     <ClCompile Include="Interpreter\JavaScriptRT.cpp" />
     <ClCompile Include="Interpreter\JsonRT.cpp" />
+    <ClCompile Include="Interpreter\ListingRT.cpp" />
     <ClCompile Include="Interpreter\ListRT.cpp" />
     <ClCompile Include="Interpreter\LocalhostRT.cpp" />
     <ClCompile Include="Interpreter\LogicInterpreter.cpp" />
@@ -129,6 +132,7 @@
     <ClCompile Include="Interpreter\QueryRT.cpp" />
     <ClCompile Include="Interpreter\ReportRT.cpp" />
     <ClCompile Include="Interpreter\RuntimeRT.cpp" />
+    <ClCompile Include="Interpreter\ScopeRT.cpp" />
     <ClCompile Include="Interpreter\StringRT.cpp" />
     <ClCompile Include="Interpreter\StringWriterRT.cpp" />
     <ClCompile Include="Interpreter\SwitchRT.cpp" />
@@ -161,6 +165,7 @@
     <ClCompile Include="Report.cpp" />
     <ClCompile Include="ResponseProcessor.cpp" />
     <ClCompile Include="RunnableSymbol.cpp" />
+    <ClCompile Include="RuntimeDriver.cpp" />
     <ClCompile Include="RuntimeEvent.cpp" />
     <ClCompile Include="SaveArrayFile.cpp" />
     <ClCompile Include="stdafx.cpp">
@@ -225,6 +230,9 @@
     <ClInclude Include="Image.h" />
     <ClInclude Include="Imputation.h" />
     <ClInclude Include="Interpreter\IncludesRT.h" />
+    <ClInclude Include="Interpreter\InterpreterLoopStack.h" />
+    <ClInclude Include="Interpreter\InterpreterParadataDriver.h" />
+    <ClInclude Include="Interpreter\InterpreterVariableArgumentsMessageParameterEvaluator.h" />
     <ClInclude Include="Interpreter\LogicInterpreter.h" />
     <ClInclude Include="Interpreter\LogicStackSaver.h" />
     <ClInclude Include="Interpreter\ProgramControlException.h" />
@@ -276,6 +284,7 @@
     <ClInclude Include="Report.h" />
     <ClInclude Include="ResponseProcessor.h" />
     <ClInclude Include="RunnableSymbol.h" />
+    <ClInclude Include="RuntimeDriver.h" />
     <ClInclude Include="RuntimeEvent.h" />
     <ClInclude Include="SaveArrayFile.h" />
     <ClInclude Include="stdafx.h" />

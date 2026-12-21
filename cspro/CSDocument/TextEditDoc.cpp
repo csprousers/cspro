@@ -144,7 +144,10 @@ void TextEditDoc::ReloadFromDisk()
     try
     {
         const std::string& text = m_textSource->ReloadFromDisk();
-        m_textEditView->GetLogicCtrl()->SetTextAndSetSavePoint(text);
+
+        LogicCtrl* const logic_ctrl = m_textEditView->GetLogicCtrl();
+        logic_ctrl->SetText(text);
+        logic_ctrl->SetSavePoint();
 
         SetModifiedFlag(FALSE);
     }

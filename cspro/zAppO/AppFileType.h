@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zAppO/zAppO.h>
 
@@ -7,6 +7,7 @@ enum class AppFileType
 {
     ApplicationBatch,
     ApplicationEntry,
+    ApplicationScript,
     ApplicationTabulation,
     Dictionary,
     Form,
@@ -34,5 +35,6 @@ constexpr bool IsApplicationType(AppFileType app_file_type)
 {
     return ( app_file_type == AppFileType::ApplicationBatch ||
              app_file_type == AppFileType::ApplicationEntry ||
+             app_file_type == AppFileType::ApplicationScript ||
              app_file_type == AppFileType::ApplicationTabulation );
 }

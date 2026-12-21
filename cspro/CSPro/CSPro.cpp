@@ -12,6 +12,7 @@
 #include "StartDlg.h"
 #include "VersionShifterDlg.h"
 #include <zUtilO/ArrUtil.h>
+#include <zUtilO/FileFreeDocManager.h>
 #include <zUtilO/FileUtil.h>
 #include <zUtilO/TreeCtrlHelpers.h>
 #include <zUtilO/WindowFocusMgr.h>
@@ -19,11 +20,14 @@
 #include <zUtilF/ManageCredentialsDlg.h>
 #include <zUtilF/resource_shared.h>
 #include <zListingO/Lister.h>
+#include <zNetwork/SyncLog.h>
 #include <zDesignerF/ManageFilesDlg.h>
 #include <zDictF/Ddgview.h>
 #include <zTableF/TabView.h>
 #include <zTableF/TabChWnd.h>
-#include <zNetwork/SyncLog.h>
+#include <zWorkbench/WorkbenchChildWnd.h>
+#include <zWorkbench/WorkbenchDoc.h>
+#include <zWorkbench/WorkbenchLogicView.h>
 #include <afxvisualmanageroffice2007.h>
 #include <../src/mfc/afximpl.h>
 
@@ -51,6 +55,7 @@ BEGIN_MESSAGE_MAP(CCSProApp, CWinApp)
     ON_COMMAND(ID_FILE_MANAGE_FILES, OnManageFiles)
     ON_UPDATE_COMMAND_UI(ID_FILE_MANAGE_FILES, OnUpdateIsApplicationOpen)
     ON_COMMAND(ID_FILE_MANAGE_CREDENTIALS, OnManageCredentials)
+    ON_COMMAND(ID_TOOLS_WORKBENCH, OnOpenWorkbench)
     ON_COMMAND(ID_VIEW_ONKEY_CHAR_MAP, OnOnKeyCharacterMap)
     ON_COMMAND(ID_VIEW_COMMONSTORE, OnCommonStore)
     ON_COMMAND(ID_CHANGE_TAB, OnChangeTab) // 20100406
@@ -72,7 +77,10 @@ BEGIN_MESSAGE_MAP(CCSProApp, CWinApp)
 
     ON_COMMAND_RANGE(ID_VIEW_LISTING, ID_VIEW_LISTING, OnRunTool)
     ON_COMMAND_RANGE(ID_TOOLS_DATAMANAGER, ID_TOOLS_TEXTCONVERTER, OnRunTool)
-    ON_UPDATE_COMMAND_UI_RANGE(ID_TOOLS_DATAMANAGER, ID_TOOLS_TEXTCONVERTER, OnUpdateTool)
+    // ID_TOOLS_DATAMANAGER is listed separately so that ID_TOOLS_WORKBENCH
+    // is not included in the range, as it is not a traditional tool
+    ON_UPDATE_COMMAND_UI_RANGE(ID_TOOLS_DATAMANAGER, ID_TOOLS_DATAMANAGER, OnUpdateTool)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_TOOLS_TEXTVIEW, ID_TOOLS_TEXTCONVERTER, OnUpdateTool)
     ON_COMMAND(ID_TOOLS_VERSION_SHIFTER, OnToolsVersionShifter)
     ON_UPDATE_COMMAND_UI(ID_TOOLS_VERSION_SHIFTER, OnToolsVersionShifter)
 
@@ -107,9 +115,12 @@ CCSProApp theApp;
 // CCSProApp construction
 
 CCSProApp::CCSProApp()
-    :   m_pWindowFocusMgr(nullptr),
+    :   m_pSessionDoc(nullptr),
+        m_pAplTemplate(nullptr),
+        m_workbenchTemplate(nullptr),
+        m_pWindowFocusMgr(nullptr),
+        m_hIcon(nullptr),
         m_bFileNew(false)
-
 {
     InitializeCSProEnvironment();
 
@@ -269,6 +280,16 @@ BOOL CCSProApp::InitInstance()
             RUNTIME_CLASS(CCSProView));
     AddDocTemplate(m_pAplTemplate);
 
+    // template for the Logic Workbench
+    m_workbenchTemplate = new CMultiDocTemplate(
+        IDR_WORKBENCH_FRAME,
+        RUNTIME_CLASS(WorkbenchDoc),
+        RUNTIME_CLASS(WorkbenchChildWnd),
+        RUNTIME_CLASS(WorkbenchLogicView)
+    );
+    AddDocTemplate(m_workbenchTemplate);
+
+
     // create main MDI Frame window
     CMainFrame* pMainFrame = new CMainFrame;
     if (!pMainFrame->LoadFrame(IDR_MAINFRAME))
@@ -284,14 +305,13 @@ BOOL CCSProApp::InitInstance()
 
     pMainFrame->GetDlgBar().m_OrderTree.SetDocTemplate(pOrderTemplate);
 
-    // This code replace the MFC crated menus with the ownerdrawn versions
-
-    pDictTemplate->m_hMenuShared = pMainFrame->DictMenu();
-
-    pTableTemplate->m_hMenuShared = pMainFrame->TableMenu();
-    pFormTemplate->m_hMenuShared = pMainFrame->FormMenu();
-    pOrderTemplate->m_hMenuShared = pMainFrame->OrderMenu();
-    pMainFrame->m_hMenuDefault = pMainFrame->DefaultMenu();
+    // This code replaces the MFC created menus with the owner drawn versions
+    pDictTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_DICT_FRAME);
+    pTableTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_TABLE_FRAME);
+    pFormTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_FORM_FRAME);
+    pOrderTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_ORDER_FRAME);
+    m_workbenchTemplate->m_hMenuShared = pMainFrame->CreateSharedMenu(IDR_WORKBENCH_FRAME);
+    pMainFrame->m_hMenuDefault = pMainFrame->CreateDefaultMenu();
     pMainFrame->OnUpdateFrameMenu(pMainFrame->m_hMenuDefault);
 
 
@@ -2239,7 +2259,7 @@ void CCSProApp::SyncExternalTextSources(CAplDoc* pAppDoc)
     auto send_message = [](auto pID, auto message)
     {
         if( pID->GetTextSource() != nullptr )
-            AfxGetMainWnd()->SendMessage(message, 0, reinterpret_cast<LPARAM>(pID));
+            WindowsDesktopMessage::Send(message, false, pID);
     };
 
     if( pAppDoc->GetEngineAppType() == EngineAppType::Entry )
@@ -3211,6 +3231,29 @@ void CCSProApp::OnManageCredentials()
 {
     ManageCredentialsDlg manage_credentials_dlg;
     manage_credentials_dlg.DoModal();
+}
+
+
+void CCSProApp::OnOpenWorkbench()
+{
+    ASSERT(m_workbenchTemplate != nullptr);
+
+    // only one logic workbench will be be open at any given time
+    if( FileFreeDocManager::FindAndActivateOpenDocumentOfType(m_workbenchTemplate) != nullptr )
+        return;
+
+    // create a new logic workbench session
+    CDocument* const doc = m_workbenchTemplate->OpenDocumentFile(nullptr);
+
+    if( doc == nullptr )
+        return;
+
+    // SetInitialViews will show the frame maximized
+    SetInitialViews(doc);
+
+    // initiate the DesignerDoc-based routine that sets the message text;
+    // this will also fill the editor with CSPro logic or JavaScript
+    doc->UpdateAllViews(nullptr, Hint::DesignerDocLoaded, doc);
 }
 
 

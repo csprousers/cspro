@@ -172,8 +172,8 @@ bool CEngineDriver::exapplinit()
         {
             if( m_pApplication->GetApplicationLoader() != nullptr )
             {
-                ASSERT(m_userMessageManager != nullptr);
-                m_pApplication->GetApplicationLoader()->ProcessUserMessagesPostCompile(*m_userMessageManager);
+                ASSERT(m_engineData->user_message_manager != nullptr);
+                m_pApplication->GetApplicationLoader()->ProcessUserMessagesPostCompile(*m_engineData->user_message_manager);
             }
 
             if( m_pIntDriver->HasSpecialFunction(SpecialFunction::Code::OnSystemMessage) )

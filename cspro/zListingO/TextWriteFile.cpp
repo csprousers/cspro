@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "TextWriteFile.h"
 
 
@@ -11,7 +11,7 @@ Listing::TextWriteFile::TextWriteFile(std::string file_path)
 }
 
 
-Listing::TextWriteFile::~TextWriteFile()
+Listing::TextWriteFile::~TextWriteFile() noexcept
 {
     m_textFile.reset();
 

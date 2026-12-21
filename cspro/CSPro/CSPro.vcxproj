@@ -272,6 +272,10 @@
       <Project>{28f15179-5b3d-4a06-a076-2774611ca534}</Project>
       <Private>false</Private>
     </ProjectReference>
+    <ProjectReference Include="..\zWorkbench\zWorkbench.vcxproj">
+      <Project>{30d618be-5a1c-45b5-a9f9-b4c86f743e21}</Project>
+      <Private>false</Private>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Res\csdbe_file.ico" />

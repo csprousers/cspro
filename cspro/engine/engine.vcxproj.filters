@@ -29,6 +29,9 @@
     <ClInclude Include="Apl.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="BatchRuntimeDriver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Batdrv.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -167,9 +170,6 @@
     <ClInclude Include="InterpreterAccessor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="InterpreterMessageIssuer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="ItemData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -195,9 +195,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="RunModes.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="ScopeChangeNodeIterator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="SecX.h">
@@ -241,6 +238,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BatchRuntimeDriver.cpp">
+      <Filter>Source Files\ex2</Filter>
+    </ClCompile>
     <ClCompile Include="Break.cpp">
       <Filter>Source Files\ex2</Filter>
     </ClCompile>

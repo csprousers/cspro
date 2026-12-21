@@ -42,6 +42,7 @@ class CMsgOptions;
 class CsDriver;
 class CSubTable;
 class DictValue;
+class EngineParadataDriver;
 enum class FieldStatus : int;
 class ImputationDriver;
 class ItemIndex;
@@ -123,8 +124,6 @@ public:
     CEngineArea* m_pEngineArea;
     CSettings* m_pEngineSettings;
 
-    std::unique_ptr<LoopStack> m_loopStack;
-    std::unique_ptr<EngineParadataDriver> m_paradataDriver; // non-null
     std::unique_ptr<Pre77Report::ReportManager> m_pre77reportManager;
 
 private:
@@ -141,10 +140,17 @@ public:
     void StartApplication();
     void StopApplication();
 
+protected:
+    void OnStartRuntime() override;
+
 private:
     void AddIntDriverInstructions();
 
-    void EvaluateApplicationStartupJavaScript();
+public:
+    EngineParadataDriver& GetParadataDriver();
+
+private:
+    std::unique_ptr<InterpreterParadataDriver> CreateParadataDriver() override;
 
 public:
     // --- execution flags
@@ -298,11 +304,8 @@ public:
 private:
     std::unique_ptr<UserFunctionArgumentEvaluator> EvaluateArgumentsForCallbackUserFunction(int program_index, FunctionCode function_code) override;
 
-private:
-    void    ResetSymbol(Symbol& symbol, int initialize_value = -1);
 public:
-    double  exsymbolreset(int iExpr);
-    double  expersistentsymbolreset(int iExpr);
+    Engine::Value expersistentsymbolreset(int iExpr);
 
     double  exsvar(int iExpr);
     double  exmvar(int iExpr);
@@ -431,10 +434,7 @@ public:
     double  expre77_setreportdata(int iExpr);
     double  expre77_report(int iExpr);
 
-
     double exsavepartial(int iExpr);
-    Engine::Value ex_getoperatorid(int program_index);
-    double exsetoperatorid(int iExpr);
 
     double  exdemode(int iExpr);
     double  exclrcase(int iExpr);
@@ -448,7 +448,6 @@ public:
 
     Engine::Value ex_getlanguage(int program_index);
     Engine::Value ex_setlanguage(int program_index);
-    Engine::Value ex_tr(int program_index);
 
     double  exmessageoverrides(int program_index);
 
@@ -683,8 +682,6 @@ private:
 
     SharableString EvaluatePre81CapiText(const Symbol& symbol, const CapiQuestion& question, const CapiText& capi_text);
 
-    SharableString EvaluateTextFill(int program_index) override;
-
     // --- tables & arrays processing
 public:
     double  DoXtab( CTAB* ct, double dTableWeight, int iTabLogicExpr, LIST_NODE* pListNode );
@@ -767,24 +764,10 @@ public:
     T ExecuteProgramStatements(int program_index);
     Engine::Value ExecuteInstructions(int program_index) override;
 
-    // scope functions
-    double exScopeChange(int program_index);
-
 private:
-    // runs the callback function on each of the current scope change nodes; the function should return true to continue processing
-    template<typename CF>
-    void IterateOverScopeChangeNodes(CF callback_function);
-
-private:
-    std::vector<const Nodes::ScopeChange*> m_scopeChangeNodeIndices;
-
-private:
-    const std::vector<UserFunction*>& GetSpecialFunctions();
-    std::vector<UserFunction*> m_specialFunctions;
     bool m_bExecSpecFunc;
 
 public:
-    bool HasSpecialFunction(SpecialFunction::Code special_function) override;
     Engine::Value ExecSpecialFunction(int symbol_index, SpecialFunction::Code special_function, std::vector<std::variant<double, SharableString>> arguments) override;
 
     bool ExecuteOnSystemMessage(MessageType message_type, int message_number, const std::string& message_text);
@@ -812,13 +795,10 @@ private:
     // --------------------------------------------------------------------------
     Engine::Value evalexpr_INTERPRETER_DLL_TODO(Engine::Value (CIntDriver::*instruction)(int), int program_index) override;
     double evalexpr_INTERPRETER_DLL_TODO(double (CIntDriver::*instruction)(int), int program_index) override;
-    void IssueMessageWorker(MessageType message_type, int message_number, ...) override;
-    std::string GetFormattedMessageWorker(int message_number, ...) override;
     InterpreterExecuteResult Report_Evaluate_INTERPRETER_DLL_TODO(Report& report) override;
     Engine::Value RunSoonToBeRemovedFeature(std::string_view feature_sv, int program_index, void* tag) override;
     int Get_m_iExSymbol_INTERPRETER_DLL_TODO() override { return m_iExSymbol; }
     bool IsExecutionInterrupted() const noexcept override;
-    EngineParadataDriver& GetEngineParadataDriver_INTERPRETER_DLL_TODO() override;
     Engine::Value ExExecPFF_INTERPRETER_DLL_TODO(LogicPff& logic_pff) override;
     FrequencyDriver* GetFrequencyDriver_INTERPRETER_DLL_TODO() override;
     void AssignValueToVART_INTERPRETER_DLL_TODO(int variable_compilation, double value) override;
@@ -833,17 +813,10 @@ private:
                                                const std::vector<SymbolType>* allowable_symbol_types) const override;
     bool GetRequestIssued_INTERPRETER_DLL_TODO() const override { return GetRequestIssued(); }
     void Execute_INTERPRETER_DLL_TODO(bool before_running_callback_function) override;
-    Paradata::ParadataDriver& GetParadataDriver_INTERPRETER_DLL_TODO() override;
-    void ClearParadataCachedObjects_INTERPRETER_DLL_TODO() override;
     const CSettings* GetSettings_INTERPRETER_DLL_TODO() const override { return m_pEngineSettings; }
-    Listing::WriteFile* GetWriteFile_INTERPRETER_DLL_TODO() override;
-    MessageEvaluator& GetUserMessageEvaluator_INTERPRETER_DLL_TODO() override;
-    MessageManager& GetUserMessageManager_INTERPRETER_DLL_TODO() override;
-    std::shared_ptr<SystemMessageIssuer> GetSharedSystemMessageIssuer_INTERPRETER_DLL_TODO() override;
-    int HandleErrorMessage_INTERPRETER_DLL_TODO(MessageType message_type, const RuntimeMessage& runtime_message) override;
+    int HandleErrorMessage(MessageType message_type, const RuntimeMessage& runtime_message) override;
     bool InAdvance_INTERPRETER_DLL_TODO() const override;
 public:
-    LoopStack& GetLoopStack() override;
     bool Get_m_bStopExec_INTERPRETER_DLL_TODO() const override { return m_bStopExec; }
     std::string GetCurrentProcName() const override;
 private:

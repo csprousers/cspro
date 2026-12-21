@@ -1,4 +1,4 @@
-﻿#include "StdAfx.h"
+#include "StdAfx.h"
 #include <engine/Engdrv.h>
 #include <zEngineO/EngineDictionaryFactory.h>
 #include <zEngineO/Flow.h>
@@ -8,9 +8,9 @@
 
 
 template<typename... Args>
-void CEngineDriver::IssueLoadException(int message_number, Args const&... args)
+void CEngineDriver::IssueLoadException(const int message_number, Args const&... args)
 {
-    const std::string message = m_pEngineDriver->GetSystemMessageIssuer().GetFormattedMessage(message_number, args...);
+    const std::string message = m_engineData->GetSystemMessageFormatter().GetFormattedMessage(message_number, args...);
 
     CREATE_CSPRO_EXCEPTION(EngineLoadException); // FLOW_TODO determine if this should be part of ApplicationLoadException, or even if it has to be a separate named exception
 

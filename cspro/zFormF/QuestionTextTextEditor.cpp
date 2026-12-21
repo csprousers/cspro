@@ -125,7 +125,7 @@ void QuestionTextTextEditor::UpdateForFormat(const Application* const applicatio
 
 bool QuestionTextTextEditor::IsDirty()
 {
-    return m_logicCtrl->IsModified();
+    return m_logicCtrl->GetModify();
 }
 
 
@@ -203,16 +203,16 @@ SharableString QuestionTextTextEditor::GetContent()
 void QuestionTextTextEditor::ClearContent()
 {
     m_logicCtrl->ClearAll();
+    m_logicCtrl->EmptyUndoBuffer();
     m_logicCtrl->SetSavePoint();
-    m_logicCtrl->SetModified(false);
 }
 
 
 void QuestionTextTextEditor::SetContent(const SharableString& text)
 {
-    m_logicCtrl->SetTextAndSetSavePoint(text.GetString());
+    m_logicCtrl->SetText(text.GetString());
     m_logicCtrl->EmptyUndoBuffer();
-    m_logicCtrl->SetModified(false);
+    m_logicCtrl->SetSavePoint();
 
     // this is a solution to a problem described by ChatGPT as:
     //

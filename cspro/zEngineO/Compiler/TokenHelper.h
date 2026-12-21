@@ -61,13 +61,14 @@ bool IsCurrentTokenVART(const T& compiler)
 {
     if( compiler.GetCurrentToken().code == TOKVAR )
     {
-        const Symbol& symbol = compiler.GetSymbolTable().GetAt(const_cast<T&>(compiler).get_COMPILER_DLL_TODO_Tokstindex());
+        const Symbol* const symbol = compiler.GetCurrentTokenSymbol();
+        ASSERT(symbol != nullptr);
 
-        if( symbol.IsA(SymbolType::Variable) )
+        if( symbol->IsA(SymbolType::Variable) )
         {
             // if the assert is always true, get rid of places that check if VART::GetDictItem is null
             // and remove the inclusion of engine/VarT.h above
-            ASSERT82(assert_cast<const VART&>(symbol).GetDictItem() != nullptr);
+            ASSERT82(assert_cast<const VART*>(symbol)->GetDictItem() != nullptr);
             return true;
         }
     }

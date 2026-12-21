@@ -125,7 +125,10 @@ int CCalcDriver::CreateProgTable( int iLevel, int iCtab, bool bDoCreate ) {
 
 CString sLoadedBreakKey;
 
-void CCalcDriver::RunDriver( void ) {
+void CCalcDriver::RunDriver()
+{
+    ASSERT(m_engineData->lister != nullptr);
+
     // ... formerly 'rundriver', now 'RunDriver'
     DICX*       pDicX = DIX(0);
 
@@ -192,9 +195,9 @@ void CCalcDriver::RunDriver( void ) {
                         {
                             case CPrSlot::LEVELslot:
                             {
-                                m_pEngineDriver->GetLister()->SetMessageSource(FormatText("LEVEL %s, Break '%s'",
-                                                                                          GPT(iSymbol)->GetName().c_str(),
-                                                                                          UTF8_TODO::GetUtf8(GetCurrentBreakKey()).c_str()));
+                                m_engineData->lister->SetMessageSource(FormatText("LEVEL %s, Break '%s'",
+                                                                                  GPT(iSymbol)->GetName().c_str(),
+                                                                                  UTF8_TODO::GetUtf8(GetCurrentBreakKey()).c_str()));
 
                                 m_pIntDriver->ExecuteProcGroup(iSymbol, pPrSlot->GetProcType(), false);
                                 break;
@@ -202,9 +205,9 @@ void CCalcDriver::RunDriver( void ) {
 
                             case CPrSlot::CTslot:
                             {
-                                m_pEngineDriver->GetLister()->SetMessageSource(FormatText("TABLE %s, Break '%s'",
-                                                                                          NPT(iSymbol)->GetName().c_str(),
-                                                                                          UTF8_TODO::GetUtf8(GetCurrentBreakKey()).c_str()));
+                                m_engineData->lister->SetMessageSource(FormatText("TABLE %s, Break '%s'",
+                                                                                  NPT(iSymbol)->GetName().c_str(),
+                                                                                  UTF8_TODO::GetUtf8(GetCurrentBreakKey()).c_str()));
 
                                 m_pIntDriver->ExecuteProcTable(iSymbol, pPrSlot->GetProcType());
                                 break;
@@ -241,8 +244,11 @@ bool CCalcDriver::LoadBreak( CString csCurrentBreakKey, int iBreakKeyNum, CArray
 {
     try
     {
-        if( GetLister() == nullptr )
-            OpenListerAndWriteFiles();
+        if( m_engineData->lister == nullptr )
+        {
+            StartLister();
+            ASSERT(m_engineData->lister != nullptr);
+        }
     }
 
     catch( const CSProException& exception )
@@ -253,7 +259,7 @@ bool CCalcDriver::LoadBreak( CString csCurrentBreakKey, int iBreakKeyNum, CArray
 
     //Now we are sending the full break key in the new idx format
     /*int iTableNumForCurrentBreakKey = */CTbdFile::GetTableNum(csCurrentBreakKey, sizeof(short));
-    m_pEngineDriver->GetLister()->SetMessageSource(FormatText("Loading Break '%s')", UTF8_TODO::GetUtf8(csCurrentBreakKey).c_str()));
+    m_engineData->lister->SetMessageSource(FormatText("Loading Break '%s')", UTF8_TODO::GetUtf8(csCurrentBreakKey).c_str()));
 
     CString csBreakKeyNoTableNum;
     //break key is blank when the area breaks are not present.

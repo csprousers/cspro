@@ -1159,8 +1159,8 @@ bool CoreEntryEngineInterface::SyncApp()
 
 void CoreEntryEngineInterface::ProcessParadataCachedEvents(const std::vector<std::string>& event_strings)
 {
-    if( m_pIntDriver != nullptr && m_pIntDriver->m_paradataDriver != nullptr )
-        m_pIntDriver->m_paradataDriver->ProcessCachedEvents(event_strings);
+    if( m_pIntDriver != nullptr )
+        m_pIntDriver->GetParadataDriver().ProcessCachedEvents(event_strings);
 }
 
 

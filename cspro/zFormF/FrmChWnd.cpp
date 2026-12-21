@@ -207,7 +207,7 @@ BOOL CFormChildWnd::Create(LPCTSTR lpszClassName, LPCTSTR lpszWindowName, DWORD 
     EnableDocking(CBRS_ALIGN_ANY);
 
     // create the compiler output and messages tabs
-    if( !m_logicDlgBar.CreateAndDock(this, pContext->m_pCurrentDoc) )
+    if( !m_logicDlgBar.CreateAndDock(this, pContext->m_pCurrentDoc, false) )
         return FALSE;
 
     m_logicDlgBar.ShowWindow(SW_HIDE);
@@ -376,8 +376,8 @@ void CFormChildWnd::OnMDIActivate(BOOL bActivate, CWnd* pActivateWnd, CWnd* pDea
                     BOOL bSendMsg = pFormTree->GetSndMsgFlg();
                     if(pID && pID->GetFormDoc() == pDoc && bSendMsg)
                     {
-                        if(GetSourceView()->GetLogicCtrl()->IsModified())
-                            AfxGetMainWnd()->SendMessage(UWM::Form::PutSourceCode, 0, (LPARAM)pID);
+                        if( GetSourceView()->GetLogicCtrl()->GetModify() )
+                            WindowsDesktopMessage::Send(UWM::Form::PutSourceCode, false, pID);
                     }
                 }
             }
@@ -881,7 +881,7 @@ void CFormChildWnd::OnViewForm()
         BOOL bSendMsg = pDoc->GetFormTreeCtrl()->GetSndMsgFlg();
         if(pID && pID->GetFormDoc() == pDoc && bSendMsg)
         {
-            if(AfxGetMainWnd()->SendMessage(UWM::Form::PutSourceCode, 0, (LPARAM)pID) == -1)
+            if( WindowsDesktopMessage::Send(UWM::Form::PutSourceCode, false, pID) == -1 )
                 return;
 
         }//if there is an error in the logic view do not switch to the form view
@@ -1057,7 +1057,7 @@ void CFormChildWnd::OnEditOptions()
 
     CRect rect;
     GetClientRect(&rect);
-    COXMDIChildWndSizeDock::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
+    __super::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
 }
 
 
@@ -1100,7 +1100,7 @@ void CFormChildWnd::OnCompile()
 
     if( pID != nullptr && pID->GetFormDoc() == pDoc )
     {
-        constexpr WPARAM ForceCompile = 1;
+        constexpr bool ForceCompile = 1;
         WindowsDesktopMessage::Send(UWM::Form::PutSourceCode, ForceCompile, pID);
         GetSourceLogicCtrl()->SetFocus();
     }
@@ -1156,7 +1156,7 @@ BOOL CFormChildWnd::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext
 void CFormChildWnd::OnDestroy()
 {
     this->m_wndFSplitter.DestroyWindow();
-    COXMDIChildWndSizeDock::OnDestroy();
+    __super::OnDestroy();
 
     // TODO: Add your message handler code here
 
@@ -1217,7 +1217,7 @@ void CFormChildWnd::DisplayNoQuestionTextMode(bool bFormView /*=true*/)
         m_wndFSplitter.SetActivePane(1,0);
         CRect rect;
         GetClientRect(&rect);
-        COXMDIChildWndSizeDock::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
+        __super::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
 
 
         m_wndFSplitter.SetRowInfo(0, 0,10);
@@ -1235,7 +1235,7 @@ void CFormChildWnd::OnSize(UINT nType, int cx, int cy)
     CRect rect;
     GetClientRect( &rect );
 
-    COXMDIChildWndSizeDock::OnSize(nType, cx, cy);
+    __super::OnSize(nType, cx, cy);
 
     if(m_wndFSplitter.IsSplitterReady()){
         /*this->m_wndFSplitter.RecalcLayout();*/
@@ -1257,7 +1257,7 @@ void CFormChildWnd::DisplayQuestionTextMode(bool bFormView /*=true*/)
     if(m_wndFSplitter.GetSafeHwnd() && m_wndFSplitter.IsSplitterReady()){
         CRect rect;
         GetClientRect(&rect);
-        //COXMDIChildWndSizeDock::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
+        //__super::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
         int iCur ,iMin;
         iCur=iMin=0;
 
@@ -1316,7 +1316,7 @@ void CFormChildWnd::DisplayQuestionTextMode(bool bFormView /*=true*/)
         m_wndFSplitter.RecalcLayout();
 
         GetClientRect(&rect);
-        COXMDIChildWndSizeDock::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
+        __super::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
 
         GetWindowRect(&rect);
         RedrawWindow(rect);
@@ -1368,7 +1368,7 @@ void CFormChildWnd::DisplayQuestionnaireViewMode()
 
         CRect rect;
         GetClientRect(&rect);
-        COXMDIChildWndSizeDock::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
+        __super::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
         //reset the pane heights
         m_wndFSplitter.SetActivePane(1, 0);
         m_wndFSplitter.SetRowInfo(0, 0, 10);
@@ -1609,7 +1609,7 @@ void CFormChildWnd::DisplayMultiLangMode()
 
         CRect rect;
         GetClientRect(&rect);
-        COXMDIChildWndSizeDock::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
+        __super::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
 
         int iCur ,iMin;
         iCur=iMin=0;
@@ -1767,7 +1767,7 @@ void CFormChildWnd::DisplaySingleLangMode()
 
         CRect rect;
         GetClientRect(&rect);
-        COXMDIChildWndSizeDock::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
+        __super::OnSize(SIZE_RESTORED, rect.Width(), rect.Height());
 
         int iCur ,iMin;
         iCur=iMin=0;
@@ -1800,7 +1800,7 @@ void CFormChildWnd::OnClose()
 {
     // TODO: Add your message handler code here and/or call default
     SaveHeightSettings();
-    COXMDIChildWndSizeDock::OnClose();
+    __super::OnClose();
 }
 
 
@@ -1835,7 +1835,7 @@ BOOL CFormChildWnd::DestroyWindow()
 {
     // TODO: Add your specialized code here and/or call the base class
     SaveHeightSettings();
-    return COXMDIChildWndSizeDock::DestroyWindow();
+    return __super::DestroyWindow();
 }
 
 
@@ -2063,9 +2063,11 @@ CFormDoc* CFormChildWnd::PreRunPublish()
         HTREEITEM hItem = pFormDoc->GetFormTreeCtrl()->GetSelectedItem();
         CFormID* pID = (CFormID*)pFormDoc->GetFormTreeCtrl()->GetItemData(hItem);
 
-        if (pID && pID->GetFormDoc() == pFormDoc) {
-            if (AfxGetMainWnd()->SendMessage(UWM::Form::PutSourceCode, 0, (LPARAM)pID) == -1)
-                return NULL;
+        if( pID != nullptr &&
+            pID->GetFormDoc() == pFormDoc &&
+            WindowsDesktopMessage::Send(UWM::Form::PutSourceCode, false, pID) == -1 )
+        {
+            return nullptr;
         }
 
         return pFormDoc;

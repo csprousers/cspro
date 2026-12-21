@@ -78,6 +78,7 @@ namespace MGF
     constexpr int Array_subscript_count_mismatch_609                        =    609;
 
     constexpr int symbol_assignment_not_allowed_in_proc_global_687          =    687;
+    constexpr int result_must_be_assigned_to_alpha_693                      =    693;
 
     constexpr int LoopStack_nested_for_loop_751                             =    751;
     constexpr int LoopStack_nested_dictionary_loop_753                      =    753;
@@ -176,6 +177,8 @@ namespace MGF
     constexpr int CS_missing_required_arguments_9204                        =   9204;
     constexpr int CS_json_argument_error_9205                               =   9205;
     constexpr int CS_access_without_token_prompt_9208                       =   9208;
+
+    constexpr int dictionary_name_not_unique_10057                          =  10057;
 
     constexpr int concat_error_14011                                        =  14011;
     constexpr int concat_text_file_encoding_not_supported_14012             =  14012;
