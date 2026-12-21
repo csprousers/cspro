@@ -73,6 +73,7 @@ private:
     SettingsDb m_settingsDb;
 
     CListBox m_branchCopiesListBox;
+    std::vector<std::string> m_branchCopyNames;
     bool m_useDefaultEditorConfig;
     bool m_createBranchCopyBeforeReset;
     bool m_applyEditorConfigRulesBeforeReset;

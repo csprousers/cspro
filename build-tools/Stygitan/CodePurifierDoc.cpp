@@ -625,6 +625,41 @@ void CodePurifierDoc::DeleteBranchCopies()
 }
 
 
+void CodePurifierDoc::DeleteBranchCopies(const std::vector<std::string>& branch_names)
+{
+    ASSERT(!branch_names.empty());
+
+    StopRefreshDataThread(ThreadStopType::Wait);
+
+    const std::string query = FormatText(
+        "Do you want to continue deleting the %zu branch cop%s?",
+        branch_names.size(),
+        PluralizeWord(branch_names.size(), "y", "ies")
+    );
+
+    if( AfxMessageBox(query, MB_YESNO | MB_DEFBUTTON1) == IDNO )
+        return;
+
+    for( const std::string& branch_name : branch_names )
+    {
+        std::map<std::string, GitBranch>::iterator lookup;
+
+        if( m_branchCopies == nullptr ||
+            ( lookup = m_branchCopies->find(branch_name) ) == m_branchCopies->cend() )
+        {
+            throw ProgrammingErrorException();
+        }
+
+        lookup->second.Delete();
+        m_createdBranchCopyNames.erase(branch_name);
+        m_branchCopies->erase(lookup);
+    }
+
+    if( m_wndForGitUpdates != nullptr )
+        m_wndForGitUpdates->PostMessage(UWM::Stygitan::UpdateUI, CP::Update::BranchCopies);
+}
+
+
 void CodePurifierDoc::SetCleanCommitOverride(const GitCommit& commit)
 {
     StopRefreshDataThread(ThreadStopType::Wait);
