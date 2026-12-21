@@ -87,6 +87,9 @@
     <ClCompile Include="Page2.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="PenFileExtractor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="QuestionnaireSearchDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -180,6 +183,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Page2.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="PenFileExtractor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="QuestionnaireSearchDlg.h">

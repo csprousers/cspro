@@ -8,6 +8,7 @@
 #include <zAppO/Application.h>
 #include <zFormO/FormFileIterator.h>
 #include <zDesignerF/UWM.h>
+#include <CSEntry/PenFileExtractor.h>
 #include <fstream>
 
 
@@ -419,10 +420,7 @@ void CapiQuestionManager::serialize(Serializer& ar)
 
 
     // allow a way for developers to recover question text from .pen files
-    if( DebugMode() && PortableFunctions::GetCommandLine().find("/extract") != std::string::npos )
-    {
-        const std::string file_path = PortableFunctions::CreateFilePath(GetWindowsSpecialFolder(WindowsSpecialFolder::Desktop),
-                                                                        "Extracted Question Text", FileExtensions::QuestionText);
-        Save(file_path);
-    }
+#if defined(_DEBUG) && defined(WIN_DESKTOP)
+    PenFileExtractor::NotifyRead(ar, *this);
+#endif
 }

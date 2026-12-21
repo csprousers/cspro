@@ -20,6 +20,7 @@
 #include <zUtilO/Interapp.h>
 #include <zUtilO/ProcessSummary.h>
 #include <zUtilO/TemporaryFile.h>
+#include <CSEntry/PenFileExtractor.h>
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1998,12 +1999,9 @@ void CDataDict::serialize(Serializer& ar)
     }
 
     // allow a way for developers to recover people's dictionaries from .pen files
-    if( DebugMode() && PortableFunctions::GetCommandLine().find("/extract") != std::string::npos )
-    {
-        const std::string file_path = PortableFunctions::CreateFilePath(GetWindowsSpecialFolder(WindowsSpecialFolder::Desktop),
-                                                                        GetName(), FileExtensions::Dictionary);
-        Save(file_path);
-    }
+#if defined(_DEBUG) && defined(WIN_DESKTOP)
+    PenFileExtractor::NotifyRead(ar, *this);
+#endif
 }
 
 
