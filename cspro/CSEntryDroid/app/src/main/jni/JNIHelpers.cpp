@@ -910,7 +910,7 @@ jint JNI_OnLoad(JavaVM * aVm, void * aReserved)
 
         (JNIReferences::classGeoJsonGeometryCollection = pEnv->FindClass("gov/census/cspro/maps/geojson/GeometryCollection")) &&
         (JNIReferences::classGeoJsonGeometryCollection = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classGeoJsonGeometryCollection))) &&
-        (JNIReferences::methodGeoJsonGeometryCollectionConstructor = pEnv->GetMethodID(JNIReferences::classGeoJsonMultiPolygon,"<init>","(Ljava/util/List;)V") ) &&
+        (JNIReferences::methodGeoJsonGeometryCollectionConstructor = pEnv->GetMethodID(JNIReferences::classGeoJsonGeometryCollection,"<init>","(Ljava/util/List;)V") ) &&
 
         (JNIReferences::classPffStartModeParameter = pEnv->FindClass("gov/census/cspro/engine/PffStartModeParameter")) &&
         (JNIReferences::classPffStartModeParameter = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classPffStartModeParameter))) &&
