@@ -221,7 +221,7 @@ public:
 
 
 template<typename T>
-static Serializer& serialize(Serializer& ar, T& object)
+Serializer& serialize(Serializer& ar, T& object)
 {
     object.serialize(ar);
     return ar;
@@ -244,7 +244,7 @@ CLASS_DECL_ZTOOLSO Serializer& serialize(Serializer& ar, POINT& point);
 // --------------------------------------------------------------------------
 
 template<typename T, typename SerializerFunction>
-static Serializer& serialize(Serializer& ar, std::optional<T>& optional_value, SerializerFunction serializer_function)
+Serializer& serialize(Serializer& ar, std::optional<T>& optional_value, SerializerFunction serializer_function)
 {
     bool serialize_value;
 
@@ -267,17 +267,17 @@ static Serializer& serialize(Serializer& ar, std::optional<T>& optional_value, S
     return ar;
 }
 
-static Serializer& serialize(Serializer& ar, std::optional<int>& optional_value)
+inline Serializer& serialize(Serializer& ar, std::optional<int>& optional_value)
 {
     return serialize(ar, optional_value, [&](int& value) { ar & value; });
 }
 
-static Serializer& serialize(Serializer& ar, std::optional<size_t>& optional_value)
+inline Serializer& serialize(Serializer& ar, std::optional<size_t>& optional_value)
 {
     return serialize(ar, optional_value, [&](size_t& value) { ar & value; });
 }
 
-static Serializer& serialize(Serializer& ar, std::optional<double>& optional_value)
+inline Serializer& serialize(Serializer& ar, std::optional<double>& optional_value)
 {
     return serialize(ar, optional_value, [&](double& value) { ar & value; });
 }
@@ -289,7 +289,7 @@ static Serializer& serialize(Serializer& ar, std::optional<double>& optional_val
 // --------------------------------------------------------------------------
 
 template<typename T, typename SerializerFunction>
-static Serializer& vector_serialize(Serializer& ar, std::vector<T>& vector_of_values, SerializerFunction serializer_function)
+Serializer& vector_serialize(Serializer& ar, std::vector<T>& vector_of_values, SerializerFunction serializer_function)
 {
     if( ar.IsSaving() )
     {
@@ -308,7 +308,7 @@ static Serializer& vector_serialize(Serializer& ar, std::vector<T>& vector_of_va
 }
 
 template<typename T>
-static Serializer& serialize(Serializer& ar, std::vector<T>& vector_of_values)
+Serializer& serialize(Serializer& ar, std::vector<T>& vector_of_values)
 {
     return vector_serialize(ar, vector_of_values,
         [&](T& value)
@@ -318,7 +318,7 @@ static Serializer& serialize(Serializer& ar, std::vector<T>& vector_of_values)
 }
 
 template<typename T>
-static Serializer& serialize_enum_vector(Serializer& ar, std::vector<T>& vector_of_enums)
+Serializer& serialize_enum_vector(Serializer& ar, std::vector<T>& vector_of_enums)
 {
     return vector_serialize(ar, vector_of_enums,
         [&](T& value)
@@ -328,7 +328,7 @@ static Serializer& serialize_enum_vector(Serializer& ar, std::vector<T>& vector_
 }
 
 template<typename T>
-static Serializer& serialize_optional_enum_vector(Serializer& ar, std::vector<std::optional<T>>& vector_of_optional_enums)
+Serializer& serialize_optional_enum_vector(Serializer& ar, std::vector<std::optional<T>>& vector_of_optional_enums)
 {
     return vector_serialize(ar, vector_of_optional_enums,
         [&](std::optional<T>& optional_value)
@@ -342,7 +342,7 @@ static Serializer& serialize_optional_enum_vector(Serializer& ar, std::vector<st
 }
 
 template<typename T>
-static Serializer& serialize(Serializer& ar, std::vector<T*>& vector_of_pointers)
+Serializer& serialize(Serializer& ar, std::vector<T*>& vector_of_pointers)
 {
     return vector_serialize(ar, vector_of_pointers,
         [&](T*& value_pointer)
@@ -355,7 +355,7 @@ static Serializer& serialize(Serializer& ar, std::vector<T*>& vector_of_pointers
 }
 
 template<typename T>
-static Serializer& serialize(Serializer& ar, std::vector<std::shared_ptr<T>>& vector_of_shared_pointers)
+Serializer& serialize(Serializer& ar, std::vector<std::shared_ptr<T>>& vector_of_shared_pointers)
 {
     return vector_serialize(ar, vector_of_shared_pointers,
         [&](std::shared_ptr<T>& value_pointer)
@@ -374,7 +374,7 @@ static Serializer& serialize(Serializer& ar, std::vector<std::shared_ptr<T>>& ve
 // --------------------------------------------------------------------------
 
 template<class Key, class Value, typename SerializerFunction>
-static Serializer& map_serialize(Serializer& ar, std::map<Key, Value>& map_of_values, SerializerFunction serializer_function)
+Serializer& map_serialize(Serializer& ar, std::map<Key, Value>& map_of_values, SerializerFunction serializer_function)
 {
     if( ar.IsSaving() )
     {
@@ -399,7 +399,7 @@ static Serializer& map_serialize(Serializer& ar, std::map<Key, Value>& map_of_va
 }
 
 template<class Key, class Value>
-static Serializer& serialize(Serializer& ar, std::map<Key, Value>& map_of_values)
+Serializer& serialize(Serializer& ar, std::map<Key, Value>& map_of_values)
 {
     return map_serialize(ar, map_of_values,
         [&](Key& key, Value& value)
@@ -416,7 +416,7 @@ static Serializer& serialize(Serializer& ar, std::map<Key, Value>& map_of_values
 // --------------------------------------------------------------------------
 
 template<class Value>
-static Serializer& serialize(Serializer& ar, std::set<Value>& set_of_values)
+Serializer& serialize(Serializer& ar, std::set<Value>& set_of_values)
 {
     if( ar.IsSaving() )
     {
@@ -469,7 +469,7 @@ Serializer& Serializer::SerializeEnum(std::optional<T>& enum_value)
 // --------------------------------------------------------------------------
 
 template<class T>
-static Serializer& serialize(Serializer& ar, std::unique_ptr<T>& unique_ptr_value)
+Serializer& serialize(Serializer& ar, std::unique_ptr<T>& unique_ptr_value)
 {
     if( ar.IsSaving() )
     {

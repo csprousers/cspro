@@ -10,6 +10,6 @@
 #endif
 
 
-#if defined(WIN_DESKTOP) && defined(_AFX)
+#ifdef _AFX
 extern AFX_EXTENSION_MODULE zHtmlDLL;
 #endif
