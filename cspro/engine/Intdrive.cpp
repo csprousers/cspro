@@ -50,6 +50,7 @@ CIntDriver::CIntDriver(CEngineDriver& engine_driver)
         m_pEngineDriver(&engine_driver),
         m_pEngineArea(m_pEngineDriver->getEngineAreaPtr()),
         m_pEngineSettings(&m_pEngineDriver->m_EngineSettings),
+        m_runtimeStarted(false),
         m_keyboardLoader(std::make_unique<KeyboardLoader>())
 {
     AddIntDriverInstructions();
@@ -115,6 +116,10 @@ CIntDriver::~CIntDriver()
 void CIntDriver::StartApplication()
 {
     StartRuntime();
+
+    // entry applications can call StopApplication without first starting the application,
+    // so this flag makes sure the runtime is not stopped unless necessary
+    m_runtimeStarted = true;
 }
 
 
@@ -168,7 +173,8 @@ void CIntDriver::OnStartRuntime()
 
 void CIntDriver::StopApplication()
 {
-    StopRuntime();
+    if( m_runtimeStarted )
+        StopRuntime();
 
     const Application* application = m_pEngineDriver->m_pPifFile->GetApplication();
 
@@ -200,7 +206,8 @@ void CIntDriver::StopApplication()
 
 
     // stop the paradata
-    GetParadataDriver().LogEngineEvent(ParadataEngineEvent::ApplicationStop);
+    if( m_runtimeStarted )
+        GetParadataDriver().LogEngineEvent(ParadataEngineEvent::ApplicationStop);
 }
 
 

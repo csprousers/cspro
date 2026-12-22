@@ -825,6 +825,8 @@ private:
 
 
 private:
+    bool m_runtimeStarted;
+
     // ExShow
     std::vector<CString> m_aShowLines;
 
