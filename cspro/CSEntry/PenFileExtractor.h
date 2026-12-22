@@ -7,6 +7,7 @@
 class CapiQuestionManager;
 class CDataDict;
 class CDEFormFile;
+class MessageFile;
 
 
 class PenFileExtractor
@@ -22,6 +23,7 @@ public:
 private:
     virtual void NotifyRead(const CDataDict& dictionary) = 0;
     virtual void NotifyRead(const CDEFormFile& form_file) = 0;
+    virtual void NotifyRead(const MessageFile& message_file) = 0;
     virtual void NotifyRead(const CapiQuestionManager& capi_question_manager) = 0;
 };
 

@@ -5,6 +5,7 @@
 #include <zUtilO/TextSource.h>
 #include <zLogicO/StringLiteralParser.h>
 #include <zEngineO/Messages/EngineMessages.h>
+#include <CSEntry/PenFileExtractor.h>
 
 
 namespace
@@ -631,6 +632,11 @@ void MessageFile::serialize(Serializer& ar)
     ar & m_languageSets;
 
     ASSERT(!m_languageSets.empty() && m_currentLanguageSetIndex < m_languageSets.size());
+
+    // allow a way for developers to recover messages from .pen files
+#if defined(_DEBUG) && defined(WIN_DESKTOP)
+    PenFileExtractor::NotifyRead(ar, *this);
+#endif
 }
 
 
