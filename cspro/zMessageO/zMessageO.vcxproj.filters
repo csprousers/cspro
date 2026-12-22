@@ -43,6 +43,9 @@
     <ClInclude Include="MessageBoxSystemMessageIssuer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="MessageDefinitions.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="MessageEvaluator.h">
       <Filter>Header Files</Filter>
     </ClInclude>

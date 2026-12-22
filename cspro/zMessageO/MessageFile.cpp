@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "MessageFile.h"
+#include "MessageDefinitions.h"
 #include "Messages.h"
 #include <zUtilO/TextSource.h>
 #include <zLogicO/StringLiteralParser.h>
@@ -8,8 +9,6 @@
 
 namespace
 {
-    constexpr long MinMessageNumber = 1;
-    constexpr long MaxMessageNumber = std::numeric_limits<int>::max() - 1;
 
     constexpr std::string_view LanguageChangeAction_sv = "Language";
 
@@ -371,13 +370,15 @@ std::tuple<int, const char*> MessageFile::Compiler::ProcessMessageNumber(const s
     const long message_number = strtol(message_number_text.c_str(), &number_end, 10);
 
     // issue an error for invalid numbers, or for numbers not followed by whitespace (or the end of the line)
-    if( message_number < MinMessageNumber ||
-        message_number > MaxMessageNumber ||
+    if( message_number < MessageDefinitions::MinNumber ||
+        message_number > MessageDefinitions::MaxNumber ||
         ( *number_end != 0 && !std::isspace(*number_end) ) )
     {
-        IssueMessage<Logic::ParserMessage::Type::Error>(MGF::message_number_invalid_174,
-                                                        message_number_text.substr(0, SO::FindFirstWhitespace(message_number_text)).c_str(),
-                                                        MaxMessageNumber);
+        IssueMessage<Logic::ParserMessage::Type::Error>(
+            MGF::message_number_invalid_174,
+            message_number_text.substr(0, SO::FindFirstWhitespace(message_number_text)).c_str(),
+            MessageDefinitions::MaxNumber
+        );
     }
 
     return { static_cast<int>(message_number), number_end };

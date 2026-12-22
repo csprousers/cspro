@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "MessageManager.h"
+#include "MessageDefinitions.h"
 
 
 MessageManager::MessageManager(std::shared_ptr<MessageFile> message_file/* = nullptr*/)
@@ -24,6 +25,7 @@ int MessageManager::CreateMessageNumberForUnnumberedMessage(const int line_numbe
     do
     {
         message_number = m_nextUnnumberedMessageNumber--;
+        ASSERT(MessageDefinitions::IsUnnumberedMessage(message_number));
 
     } while( m_messageFile->GetMessageTextWithNoDefaultMessage(message_number).IsSet() );
 
