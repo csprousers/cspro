@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <zToolsO/zToolsO.h>
 
@@ -77,7 +77,7 @@ public:
     template<typename RT = PlatformStringT>
     RT Release();
 
-    const char* c_str_utf8() const;
+    [[nodiscard]] const char* c_str_utf8() const;
 
     // std::string / std::wstring methods
     [[nodiscard]] const PlatformCharT* c_str() const noexcept;

@@ -50,6 +50,7 @@ public:
     void AddNavigationStartingObserver(std::function<void(bool&, const std::string&)> observer) { m_navigationStartedObservers.emplace_back(std::move(observer)); }
     void AddSourceChangedObserver(std::function<void(const std::string&)> observer)             { m_sourceChangedObservers.emplace_back(std::move(observer)); }
     void AddNavigationCompletedObserver(std::function<void(bool)> observer)                     { m_navigationCompletedObservers.emplace_back(std::move(observer)); }
+    void AddDocumentTitleChangedObserver(std::function<void(std::wstring_view)> observer)       { m_documentTitleChangedObservers.emplace_back(std::move(observer)); }
     void AddWebEventObserver(std::function<void(std::wstring_view)> observer)                   { m_webEventObservers.emplace_back(std::move(observer)); }
 
     void SetAcceleratorKeyHandler(std::function<bool(UINT message, UINT key, INT lParam)> handler);
@@ -89,6 +90,7 @@ private:
     void OnNavigationStarted(ICoreWebView2NavigationStartingEventArgs* args);
     void OnSourceChanged();
     void OnNavigationCompleted(ICoreWebView2NavigationCompletedEventArgs* args);
+    void OnDocumentTitleChanged();
     void OnWebMessageReceived(ICoreWebView2WebMessageReceivedEventArgs* args);
     void OnPermissionRequested(ICoreWebView2PermissionRequestedEventArgs* args);
     void ConfigureSettings();
@@ -109,6 +111,7 @@ private:
     std::vector<std::function<void(bool&, const std::string&)>> m_navigationStartedObservers;
     std::vector<std::function<void(const std::string&)>> m_sourceChangedObservers;
     std::vector<std::function<void(bool)>> m_navigationCompletedObservers;
+    std::vector<std::function<void(std::wstring_view)>> m_documentTitleChangedObservers;
     std::vector<std::function<void(std::wstring_view)>> m_webEventObservers;
 
     std::function<bool(UINT message, UINT key, INT lParam)> m_acceleratorKeyHandler;

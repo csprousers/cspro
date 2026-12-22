@@ -19,6 +19,8 @@
 class BinaryBlock
 {
 public:
+    using value_type = std::byte;
+
     BinaryBlock(size_t size);
 
     template<typename T = std::byte>

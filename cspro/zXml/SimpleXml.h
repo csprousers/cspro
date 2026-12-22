@@ -57,9 +57,26 @@ private:
     XmlNode(pugi::xpath_node xml_node);
 
 public:
+    // Returns the node and its subtree.
+    std::string GetNodeAsText() const;
+
+    // Returns the node's name (or "" if the node is empty or if it has no name).
+    const char* GetName() const;
+
+    // Returns whether there is an attribute with the specified name.
+    bool HasAttribute(cs::string_sz name) const;
+
     // Returns the value of the attribute with the specified name.
     template<typename T>
     T GetAttribute(cs::string_sz name) const;
+
+    // Returns the value of the attribute with the specified name, or the default value if not defined.
+    template<typename T, typename DT>
+    T GetAttributeOrDefault(cs::string_sz name, DT&& default_value) const;
+
+    // Returns the value of the attribute with the specified name, or std::nullopt if not defined.
+    template<typename T>
+    std::optional<T> GetOptionalAttribute(cs::string_sz name) const;
 
     // Returns the value of this node's child value (i.e., "value of the first child node of type PCDATA/CDATA").
     template<typename T>
@@ -68,6 +85,15 @@ public:
     // Returns the value of the child node with the specified name.
     template<typename T>
     T GetChildValue(cs::string_sz name) const;
+
+    // Returns whether there is a node that can be selected upon evaluating the XPath query.
+    bool HasNode(cs::string_sz name) const;
+
+    // Returns the first node selected by evaluating the XPath query.
+    XmlNode SelectNode(cs::string_sz query) const;
+
+    // Executes the callback function for each of the node's children.
+    void ForeachChildNode(const std::function<void(const XmlNode& child_node)>& callback_function) const;
 
 private:
     template<typename T>
@@ -122,3 +148,18 @@ public:
 private:
     pugi::xpath_node_set m_xmlNodeSet;
 };
+
+
+
+// --------------------------------------------------------------------------
+// inline implementations
+// --------------------------------------------------------------------------
+
+template<typename T, typename DT>
+T XmlNode::GetAttributeOrDefault(const cs::string_sz name, DT&& default_value) const
+{
+    if( HasAttribute(name) )
+        return GetAttribute<T>(name);
+
+    return T(std::forward<DT>(default_value));
+}

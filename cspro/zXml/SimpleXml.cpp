@@ -1,5 +1,6 @@
-﻿#include "StdAfx.h"
+#include "StdAfx.h"
 #include "SimpleXml.h"
+#include <sstream>
 
 
 // --------------------------------------------------------------------------
@@ -67,6 +68,29 @@ XmlNode::XmlNode(pugi::xpath_node xml_node)
 }
 
 
+std::string XmlNode::GetNodeAsText() const
+{
+    std::ostringstream oss;
+
+    m_xmlNode.node().print(oss);
+
+    return std::move(oss).str();
+}
+
+
+const char* XmlNode::GetName() const
+{
+    return m_xmlNode.node().name();
+}
+
+
+bool XmlNode::HasAttribute(const cs::string_sz name) const
+{
+    const pugi::xml_attribute attribute = m_xmlNode.node().attribute(name.c_str());
+    return attribute;
+}
+
+
 template<>
 int XmlNode::ProcessValue(const char* const value)
 {
@@ -77,6 +101,22 @@ int XmlNode::ProcessValue(const char* const value)
 
     if( value_end != nullptr && *value_end == '\0' )
         return long_value;
+
+    throw XmlException("The value '%s' was not a valid integer", value);
+}
+
+
+template<>
+int64_t XmlNode::ProcessValue(const char* const value)
+{
+    static_assert(sizeof(int64_t) == sizeof(long long));
+    ASSERT(value != nullptr);
+
+    char* value_end;
+    const int64_t long_long_value = strtoll(value, &value_end, 10);
+
+    if( value_end != nullptr && *value_end == '\0' )
+        return long_long_value;
 
     throw XmlException("The value '%s' was not a valid integer", value);
 }
@@ -117,6 +157,16 @@ T XmlNode::GetAttribute(const cs::string_sz name) const
 
 
 template<typename T>
+std::optional<T> XmlNode::GetOptionalAttribute(cs::string_sz name) const
+{
+    const pugi::xml_attribute attribute = m_xmlNode.node().attribute(name.c_str());
+
+    return attribute ? std::make_optional(ProcessValue<T>(attribute.value())) :
+                       std::nullopt;
+}
+
+
+template<typename T>
 T XmlNode::GetChildValue() const
 {
     const char* const value = m_xmlNode.node().child_value();
@@ -136,17 +186,43 @@ T XmlNode::GetChildValue(const cs::string_sz name) const
 }
 
 
-#define Instantiate(type)                                                   \
-    template ZXML_API type XmlNode::GetAttribute(cs::string_sz name) const; \
-    template ZXML_API type XmlNode::GetChildValue() const;                  \
+#define Instantiate(type)                                                                          \
+    template ZXML_API type XmlNode::GetAttribute(cs::string_sz name) const;                        \
+    template ZXML_API std::optional<type> XmlNode::GetOptionalAttribute(cs::string_sz name) const; \
+    template ZXML_API type XmlNode::GetChildValue() const;                                         \
     template ZXML_API type XmlNode::GetChildValue(cs::string_sz name) const;
 
 Instantiate(int)
+Instantiate(int64_t)
 Instantiate(double)
 Instantiate(std::string)
 
 #undef Instantiate
 
+
+bool XmlNode::HasNode(const cs::string_sz query) const
+{
+    const pugi::xpath_node xml_node = m_xmlNode.node().select_node(query.c_str());
+    return xml_node;
+}
+
+
+XmlNode XmlNode::SelectNode(const cs::string_sz query) const
+{
+    pugi::xpath_node xml_node = m_xmlNode.node().select_node(query.c_str());
+
+    if( !xml_node )
+        throw XmlException("No node was selected using: %s", query.c_str());
+
+    return XmlNode(std::move(xml_node));
+}
+
+
+void XmlNode::ForeachChildNode(const std::function<void(const XmlNode&)>& callback_function) const
+{
+    for( pugi::xpath_node xml_node : m_xmlNode.node().children() )
+        callback_function(XmlNode(std::move(xml_node)));
+}
 
 
 // --------------------------------------------------------------------------
