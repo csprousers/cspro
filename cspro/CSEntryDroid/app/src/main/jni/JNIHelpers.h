@@ -85,7 +85,10 @@ inline void ThrowJavaException(JNIEnv* pEnv, const std::exception& exception)
 
 namespace JNIReferences
 {
-    // java objects and methods
+    // IMPORTANT NOTE: Because of the use of R8/ProGuard obfuscation and shrinking
+    // in the release build, make sure that 'proguard-rules.pro' contains references
+    // to added classes so that calls to JNIEnv::FindClass, JNIEnv::GetFieldID,
+    // JNIEnv::GetMethodID, and JNIEnv::GetStaticMethodID succeed.
 
     extern jclass classString;
 
@@ -389,6 +392,8 @@ namespace JNIReferences
 
     extern jclass classGeoJsonGeometryCollection;
     extern jmethodID methodGeoJsonGeometryCollectionConstructor;
+
+    // LOOK AT 'IMPORTANT NOTE' ABOVE WHEN ADDING REFERENCES
 
 
     template<typename T>

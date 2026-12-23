@@ -45,9 +45,14 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            optimization {
+                enable = true
+            }
+
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                          'proguard-rules.pro'
+
             ndk.debugSymbolLevel = 'full'
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
 
             externalNativeBuild {
                 cmake {

@@ -594,6 +594,11 @@ namespace JNIReferences
 // 20140210 adding a JNI_OnLoad function to improve performance by eliminating, for example, frequent FindClass lookups
 jint JNI_OnLoad(JavaVM* const aVm, void* /*aReserved*/)
 {
+    // IMPORTANT NOTE: Because of the use of R8/ProGuard obfuscation and shrinking
+    // in the release build, make sure that 'proguard-rules.pro' contains references
+    // to added classes so that calls to JNIEnv::FindClass, JNIEnv::GetFieldID,
+    // JNIEnv::GetMethodID, and JNIEnv::GetStaticMethodID succeed.
+
     // set OnLoadVerbose to true to log each FindClass / Get... call
     constexpr bool OnLoadVerbose = false;
 
@@ -943,6 +948,8 @@ jint JNI_OnLoad(JavaVM* const aVm, void* /*aReserved*/)
 
     JNI_SET_CLASS(classGeoJsonGeometryCollection, "gov/census/cspro/maps/geojson/GeometryCollection")
     JNI_SET_METHOD(classGeoJsonGeometryCollection, methodGeoJsonGeometryCollectionConstructor, "<init>", "(Ljava/util/List;)V")
+
+    // LOOK AT 'IMPORTANT NOTE' ABOVE WHEN ADDING REFERENCES
 
     return JNI_VERSION_1_6;
 
