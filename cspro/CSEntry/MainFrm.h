@@ -1,4 +1,5 @@
 #pragma once
+
 /////////////////////////////////////////////////////////////////////////////
 //
 // MainFrm.h : interface of the CMainFrame class
@@ -22,6 +23,7 @@ class CValueSetView;
 class CLeftView;
 class CCaseTree;
 class ObjectTransporter;
+class PenFileExtractor;
 class QSFView;
 class UserDefinedFonts;
 
@@ -142,6 +144,11 @@ protected:  // control bar embedded members
     bool SelectNextCaseForVerification();
 
     LRESULT OnControlParadataKeyingInstance(WPARAM wParam,LPARAM lParam);
+
+#ifdef _DEBUG
+    LRESULT OnGetPenFileExtractor(WPARAM wParam, LPARAM lParam);
+    std::unique_ptr<PenFileExtractor> m_penFileExtractor;
+#endif
 
     // Generated message map functions
 protected:

@@ -66,11 +66,13 @@ void Sqlite::Statement::ThrowExceptionForCheckValidBinding(const int result)
 }
 
 
-void Sqlite::Statement::ClearBindings()
+Sqlite::Statement& Sqlite::Statement::ClearBindings()
 {
     CheckStatementIsPrepared();
 
     sqlite3_clear_bindings(*m_statementPtr);
+
+    return *this;
 }
 
 

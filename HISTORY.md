@@ -9,6 +9,7 @@ Most CSPro development occurs on a [private repository](https://github.com/CSPro
 
 | Date | Branch | Pull Request Message |
 | --- | --- | --- |
+| 2026&#8209;12&#8209;23 | [misc-work/2026-12](https://github.com/CSProDevelopment/cspro/commit/0249e18e4b1fd3d1214af7fdf4a3b703223fca6c) | miscellaneous work, including reworking .pen files extractions and enabling Android DEX code optimization |
 | 2026&#8209;12&#8209;21 | [logic-workbench](https://github.com/CSProDevelopment/cspro/commit/e7f42ff0f9ed2bf8be2ad849a80b64d58826db2b) | added Logic Workbench, an interactive environment for testing CSPro logic and JavaScript |
 | 2026&#8209;11&#8209;16 | [logic-views](https://github.com/CSProDevelopment/cspro/commit/ccf69c50124ae4bac4f3406f26785c5a6e56df87) | reworked several uses of the Scintilla editor to use LogicView rather than LogicCtrl |
 | 2026&#8209;10&#8209;07 | [scintilla-upgrade](https://github.com/CSProDevelopment/cspro/commit/ece947e3a556186226539374c9d23f7e174237a0) | upgraded Scintilla and Lexilla |

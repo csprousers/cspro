@@ -50,7 +50,7 @@ public:
     // --------------------------------------------------------------------------
 
     // Clears anything bound to the prepared statement.
-    void ClearBindings();
+    Statement& ClearBindings();
 
     // Returns the number of bindings associated with the prepared statement.
     int GetBindingsCount() const;
@@ -100,6 +100,16 @@ public:
     template<typename PT>
     Statement& BindNull(PT&& parameter_number_or_name);
 
+    // Binds a value to the parameter if set, or null otherwise.
+    // Numbering is from left to right starting at 1.
+    template<typename PT, typename VT>
+    Statement& BindOptional(PT&& parameter_number_or_name, const VT& value);
+
+    // Binds a value to the parameter if not empty, or null otherwise.
+    // Numbering is from left to right starting at 1.
+    template<typename PT, typename VT>
+    Statement& BindIfNotEmpty(PT&& parameter_number_or_name, const VT& value);
+
 
     // --------------------------------------------------------------------------
     // STEPPING AND RESETTING
@@ -137,13 +147,18 @@ public:
 
     // Returns the value of the column.
     // Column numbers start with 0.
-    template <typename VT>
+    template<typename VT>
     VT GetColumn(int column_number);
 
     // Returns the value of the column if not null.
     // Column numbers start with 0.
-    template <typename VT>
+    template<typename VT>
     std::optional<VT> GetOptionalColumn(int column_number);
+
+    // Returns the value of the column as a unique pointer if not null.
+    // Column numbers start with 0.
+    template<typename VT>
+    std::unique_ptr<VT> GetOptionalColumnAsPointer(int column_number);
 
 
 private:
@@ -399,6 +414,26 @@ Sqlite::Statement& Sqlite::Statement::BindNull(PT&& parameter_number_or_name)
 }
 
 
+template<typename PT, typename VT>
+Sqlite::Statement& Sqlite::Statement::BindOptional(PT&& parameter_number_or_name, const VT& value)
+{
+    static_assert(cs::is_optional<std::remove_cvref_t<VT>>::value);
+
+    return value.has_value()
+        ? Bind(std::forward<PT>(parameter_number_or_name), *value)
+        : BindNull(std::forward<PT>(parameter_number_or_name));
+}
+
+
+template<typename PT, typename VT>
+Sqlite::Statement& Sqlite::Statement::BindIfNotEmpty(PT&& parameter_number_or_name, const VT& value)
+{
+    return !value.empty()
+        ? Bind(std::forward<PT>(parameter_number_or_name), value)
+        : BindNull(std::forward<PT>(parameter_number_or_name));
+}
+
+
 inline int Sqlite::Statement::Step()
 {
     CheckStatementIsPrepared();
@@ -454,7 +489,7 @@ inline bool Sqlite::Statement::IsColumnNull(const int column_number)
 }
 
 
-template <typename VT>
+template<typename VT>
 VT Sqlite::Statement::GetColumn(const int column_number)
 {
     CheckStatementIsPrepared();
@@ -519,11 +554,21 @@ VT Sqlite::Statement::GetColumn(const int column_number)
 }
 
 
-template <typename VT>
+template<typename VT>
 std::optional<VT> Sqlite::Statement::GetOptionalColumn(const int column_number)
 {
     if( IsColumnNull(column_number) )
         return std::nullopt;
 
     return GetColumn<VT>(column_number);
+}
+
+
+template<typename VT>
+std::unique_ptr<VT> Sqlite::Statement::GetOptionalColumnAsPointer(const int column_number)
+{
+    if( IsColumnNull(column_number) )
+        return nullptr;
+
+    return std::make_unique<VT>(GetColumn<VT>(column_number));
 }

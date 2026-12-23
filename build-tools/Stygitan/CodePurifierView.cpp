@@ -183,12 +183,16 @@ void CodePurifierView::UpdateBranchCopies()
     const std::shared_ptr<const std::map<std::string, GitBranch>> branch_copies = cp_doc.GetBranchCopies();
 
     m_branchCopiesListBox.ResetContent();
+    m_branchCopyNames.clear();
 
     if( branch_copies == nullptr )
         return;
 
     for( const auto& [name, branch] : *branch_copies )
+    {
         m_branchCopiesListBox.AddString(TC::ToWide(name).c_str());
+        m_branchCopyNames.emplace_back(name);
+    }
 }
 
 
@@ -301,7 +305,31 @@ void CodePurifierView::OnDeleteBranchCopies()
     try
     {
         CodePurifierDoc& cp_doc = GetDoc();
-        cp_doc.DeleteBranchCopies();
+
+        const int selected_count = m_branchCopiesListBox.GetSelCount();
+
+        // if no branches are selected, delete all of them
+        if( selected_count == 0 )
+        {
+            cp_doc.DeleteBranchCopies();
+        }
+
+        // otherwise only delete the selected branches
+        else
+        {
+            auto selected_indices = std::make_unique_for_overwrite<int[]>(selected_count);
+            m_branchCopiesListBox.GetSelItems(selected_count, selected_indices.get());
+
+            std::vector<std::string> branch_names;
+
+            for( int i = 0; i < selected_count; ++i )
+            {
+                ASSERT(selected_indices[i] < m_branchCopyNames.size());
+                branch_names.emplace_back(m_branchCopyNames[selected_indices[i]]);
+            }
+
+            cp_doc.DeleteBranchCopies(branch_names);
+        }
     }
 
     catch( const CSProException& exception )

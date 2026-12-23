@@ -32,6 +32,7 @@
   <ItemGroup>
     <ClInclude Include="ExceptionThrowingSystemMessageIssuer.h" />
     <ClInclude Include="MessageBoxSystemMessageIssuer.h" />
+    <ClInclude Include="MessageDefinitions.h" />
     <ClInclude Include="MessageEvaluator.h" />
     <ClInclude Include="MessageFile.h" />
     <ClInclude Include="MessageManager.h" />

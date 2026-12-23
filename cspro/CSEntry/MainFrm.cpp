@@ -14,6 +14,7 @@
 #include "LeftView.h"   //FABN Nov 5, 2002
 #include "OperatorStatistics.h"
 #include "OperatorStatisticsLog.h"
+#include "PenFileExtractor.h"
 #include "QuestionnaireSearchDlg.h"
 #include "RunView.h"
 #include "Rundoc.h"
@@ -235,6 +236,10 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
     ON_MESSAGE(UWM::UtilO::RunOnUIThread, OnRunOnUIThread)
     ON_MESSAGE(UWM::UtilF::GetApplicationShutdownRunner, OnGetApplicationShutdownRunner)
     ON_MESSAGE(UWM::Html::ActionInvokerEngineProgramControlExecuted, OnActionInvokerEngineProgramControlExecuted)
+
+#ifdef _DEBUG
+    ON_MESSAGE(UWM::CSEntry::GetPenFileExtractor, OnGetPenFileExtractor)
+#endif
 
 END_MESSAGE_MAP()
 
@@ -5064,3 +5069,20 @@ void CMainFrame::OnUpdateViewQuestionnaire(CCmdUI* pCmdUI)
 
     pCmdUI->Enable(enable);
 }
+
+
+#ifdef _DEBUG
+
+LRESULT CMainFrame::OnGetPenFileExtractor(const WPARAM wParam, LPARAM /*lParam*/)
+{
+    if( m_penFileExtractor == nullptr &&
+        PortableFunctions::GetCommandLine().find("/extract") != std::string::npos )
+    {
+        const Serializer& ar = *reinterpret_cast<const Serializer*>(wParam);
+        m_penFileExtractor = PenFileExtractor::CreatePenFileExtractor(ar);
+    }
+
+    return reinterpret_cast<LRESULT>(m_penFileExtractor.get());
+}
+
+#endif // _DEBUG

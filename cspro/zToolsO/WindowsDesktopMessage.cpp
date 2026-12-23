@@ -1,7 +1,21 @@
-﻿#include "StdAfx.h"
+#include "StdAfx.h"
 #include "WindowsDesktopMessage.h"
 #include "ObjectCacher.h"
 #include <mutex>
+
+
+LRESULT WindowsDesktopMessage::SendWorkerForNonAfx(const UINT message, const WPARAM wparam, const LPARAM lparam)
+{
+    static_assert(_AFX == 1);
+    return Send(message, wparam, lparam);
+}
+
+
+BOOL WindowsDesktopMessage::PostWorkerForNonAfx(const UINT message, const WPARAM wparam, const LPARAM lparam)
+{
+    static_assert(_AFX == 1);
+    return Post(message, wparam, lparam);
+}
 
 
 struct WindowsDesktopMessage::Data

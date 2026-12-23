@@ -60,6 +60,10 @@ private:
     static RT Worker(CWnd* wnd, UINT message, WT wparam_value, LT lparam_value);
 
 #ifdef WIN_DESKTOP
+    // For DLLs that do not use MFC, we will send / post the messages from functions within the zToolsO DLL.
+    CLASS_DECL_ZTOOLSO static LRESULT SendWorkerForNonAfx(UINT message, WPARAM wparam, LPARAM lparam);
+    CLASS_DECL_ZTOOLSO static BOOL PostWorkerForNonAfx(UINT message, WPARAM wparam, LPARAM lparam);
+
     using Object = std::variant<std::monostate, SharableString, std::shared_ptr<CacheableObject>>;
 
     CLASS_DECL_ZTOOLSO static WPARAM CacheObject(Object object);
@@ -114,48 +118,60 @@ BOOL WindowsDesktopMessage::Post(const UINT message, WT wparam_value/* = 0*/, LT
 }
 
 
-#if defined(WIN_DESKTOP) && defined(_AFX)
+#if defined(WIN_DESKTOP)
 
 template<typename RT, typename WT, typename LT>
 RT WindowsDesktopMessage::Worker(CWnd* const wnd, UINT message, WT wparam_value, LT lparam_value)
 {
-    if( IsWindow(wnd->GetSafeHwnd()) )
+#ifdef _AFX
+    if( !IsWindow(wnd->GetSafeHwnd()) )
+        return 0;
+
+#else
+    ASSERT(wnd == nullptr);
+
+#endif
+
+    WPARAM wparam;
+    LPARAM lparam;
+
+    if constexpr(std::is_pointer_v<WT>)
     {
-        WPARAM wparam;
-        LPARAM lparam;
-
-        if constexpr(std::is_pointer_v<WT>)
-        {
-            wparam = reinterpret_cast<WPARAM>(wparam_value);
-        }
-
-        else
-        {
-            wparam = static_cast<WPARAM>(wparam_value);
-        }
-
-        if constexpr(std::is_pointer_v<LT>)
-        {
-            lparam = reinterpret_cast<LPARAM>(lparam_value);
-        }
-
-        else
-        {
-            lparam = static_cast<LPARAM>(lparam_value);
-        }
-
-        if constexpr(std::is_same_v<RT, LRESULT>)
-        {
-            return wnd->SendMessage(message, wparam, lparam);
-        }
-
-        else
-        {
-            return wnd->PostMessage(message, wparam, lparam);
-        }
+        wparam = reinterpret_cast<WPARAM>(wparam_value);
     }
 
-    return 0;
+    else
+    {
+        wparam = static_cast<WPARAM>(wparam_value);
+    }
+
+    if constexpr(std::is_pointer_v<LT>)
+    {
+        lparam = reinterpret_cast<LPARAM>(lparam_value);
+    }
+
+    else
+    {
+        lparam = static_cast<LPARAM>(lparam_value);
+    }
+
+    if constexpr(std::is_same_v<RT, LRESULT>)
+    {
+#ifdef _AFX
+        return wnd->SendMessage(message, wparam, lparam);
+#else
+        return SendWorkerForNonAfx(message, wparam, lparam);
+#endif
+    }
+
+    else
+    {
+#ifdef _AFX
+        return wnd->PostMessage(message, wparam, lparam);
+#else
+        return PostWorkerForNonAfx(message, wparam, lparam);
+#endif
+    }
 }
 
 

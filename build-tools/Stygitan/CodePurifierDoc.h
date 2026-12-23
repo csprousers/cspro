@@ -48,6 +48,9 @@ public:
     // copies created prior to this session.
     void DeleteBranchCopies();
 
+    // Deletes the specified branch copies, prompting the user for confirmation.
+    void DeleteBranchCopies(const std::vector<std::string>& branch_names);
+
     // Sets the clean commit override.
     void SetCleanCommitOverride(const GitCommit& commit);
 

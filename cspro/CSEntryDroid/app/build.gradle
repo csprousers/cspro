@@ -33,7 +33,7 @@ android {
 
     defaultConfig {
         applicationId "gov.census.cspro.csentry"
-        minSdkVersion 24
+        minSdk 24
         targetSdk 36
 
         externalNativeBuild {
@@ -45,9 +45,14 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            optimization {
+                enable = true
+            }
+
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                          'proguard-rules.pro'
+
             ndk.debugSymbolLevel = 'full'
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
 
             externalNativeBuild {
                 cmake {
@@ -82,10 +87,9 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
-
 }
 
 androidComponents {

@@ -18,6 +18,7 @@
 #include <zUtilO/Versioning.h>
 #include <zUtilF/ProgressDlg.h>
 #include <zMessageO/Messages.h>
+#include <CSEntry/PenFileExtractor.h>
 
 
 IMPLEMENT_DYNAMIC(CDEFormFile, CDEFormBase)
@@ -4248,10 +4249,7 @@ void CDEFormFile::serialize(Serializer& ar)
     FormSerialization::reset();
 
     // allow a way for developers to recover people's form files from .pen files
-    if( DebugMode() && PortableFunctions::GetCommandLine().find("/extract") != std::string::npos )
-    {
-        const std::string file_path = PortableFunctions::CreateFilePath(GetWindowsSpecialFolder(WindowsSpecialFolder::Desktop),
-                                                                        UTF8_TODO::GetUtf8(GetName()), FileExtensions::Form);
-        Save(file_path);
-    }
+#if defined(_DEBUG) && defined(WIN_DESKTOP)
+    PenFileExtractor::NotifyRead(ar, *this);
+#endif
 }

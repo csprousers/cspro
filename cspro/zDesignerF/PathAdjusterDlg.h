@@ -35,9 +35,9 @@ private:
     std::string m_relativeToFilename;
     bool m_useForwardSlashes;
 
-    CEditWithSelectAll m_pathEdit;
+    EditWithSelectAll m_pathEdit;
     LogicCtrl m_pathLogicCtrl;
-    CEditWithSelectAll m_relativeToEdit;
+    EditWithSelectAll m_relativeToEdit;
     HWND m_relativePathHWnd;
     LogicCtrl m_relativePathLogicCtrl;
     HWND m_useForwardSlashesHWnd;

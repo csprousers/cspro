@@ -38,6 +38,7 @@
     <ClCompile Include="OperatorStatisticsLog.cpp" />
     <ClCompile Include="Page1.cpp" />
     <ClCompile Include="Page2.cpp" />
+    <ClCompile Include="PenFileExtractor.cpp" />
     <ClCompile Include="QuestionnaireSearchDlg.cpp" />
     <ClCompile Include="Rundoc.cpp" />
     <ClCompile Include="RunView.cpp" />
@@ -73,6 +74,7 @@
     <ClInclude Include="OperatorStatisticsLog.h" />
     <ClInclude Include="Page1.h" />
     <ClInclude Include="Page2.h" />
+    <ClInclude Include="PenFileExtractor.h" />
     <ClInclude Include="QuestionnaireSearchDlg.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="Rundoc.h" />

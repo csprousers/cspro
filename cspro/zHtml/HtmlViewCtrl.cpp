@@ -377,6 +377,15 @@ void HtmlViewCtrl::OnWebViewCreated(ICoreWebView2Controller* const controller)
         }).Get(), nullptr);
     ASSERT(SUCCEEDED(hr));
 
+    hr = m_impl->view->add_DocumentTitleChanged(
+        Microsoft::WRL::Callback<ICoreWebView2DocumentTitleChangedEventHandler>(
+        [this](ICoreWebView2* /*sender*/, IUnknown* /*args*/) -> HRESULT
+        {
+            OnDocumentTitleChanged();
+            return S_OK;
+        }).Get(), nullptr);
+    ASSERT(SUCCEEDED(hr));
+
     hr = m_impl->view->add_WebMessageReceived(
         Microsoft::WRL::Callback<ICoreWebView2WebMessageReceivedEventHandler>(
         [this](ICoreWebView2* /*sender*/, ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT
@@ -553,6 +562,23 @@ void HtmlViewCtrl::OnNavigationCompleted(ICoreWebView2NavigationCompletedEventAr
 
     for( const auto& observer : m_navigationCompletedObservers )
         observer(success);
+}
+
+
+void HtmlViewCtrl::OnDocumentTitleChanged()
+{
+    if( m_documentTitleChangedObservers.empty() )
+        return;
+
+    PWSTR title;
+    m_impl->view->get_DocumentTitle(&title);
+
+    const std::wstring_view title_sv(title);
+
+    for( const auto& observer : m_documentTitleChangedObservers )
+        observer(title_sv);
+
+    CoTaskMemFree(title);
 }
 
 
