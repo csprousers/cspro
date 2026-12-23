@@ -101,8 +101,8 @@ namespace JNIReferences
 
     extern jclass classArrayList;
     extern jmethodID methodArrayListConstructor;
-    extern jmethodID methodListGet;
     extern jmethodID methodListSize;
+    extern jmethodID methodListGet;
     extern jmethodID methodListAdd;
 
     extern jclass classIterator;
@@ -134,8 +134,6 @@ namespace JNIReferences
 
     extern jclass classLatLngBounds;
     extern jmethodID methodLatLngBoundsConstructor;
-
-    // csentry objects
 
     extern jclass classPffStartModeParameter;
     extern jmethodID methodPffStartModeParameterConstructor;
@@ -193,11 +191,11 @@ namespace JNIReferences
     extern jclass classAndroidFtpConnection;
     extern jmethodID methodAndroidFtpConnectionConstructor;
     extern jmethodID methodAndroidFtpConnectionConnect;
+    extern jmethodID methodAndroidFtpConnectionDisconnect;
     extern jmethodID methodAndroidFtpConnectionDownload;
     extern jmethodID methodAndroidFtpConnectionUpload;
     extern jmethodID methodAndroidFtpConnectionUploadStream;
     extern jmethodID methodAndroidFtpConnectionGetDirectoryListing;
-    extern jmethodID methodAndroidFtpConnectionDisconnect;
     extern jmethodID methodAndroidFtpConnectionSetListener;
     extern jmethodID methodAndroidFtpConnectionGetLastModifiedTime;
 
@@ -267,10 +265,9 @@ namespace JNIReferences
     extern jmethodID methodApplicationInterfaceShowSelectDocumentDialog;
 
     extern jclass classValuePair;
-    extern jclass classCaseTreeNode;
-
     extern jmethodID classValuePairConstructor;
 
+    extern jclass classCaseTreeNode;
     extern jmethodID methodCaseTreeNodeConstructor;
     extern jmethodID methodCaseTreeNodeAddChild;
 
@@ -393,17 +390,20 @@ namespace JNIReferences
     extern jclass classGeoJsonGeometryCollection;
     extern jmethodID methodGeoJsonGeometryCollectionConstructor;
 
-    template<typename T>
-    class scoped_local_ref {
-    public:
 
+    template<typename T>
+    class scoped_local_ref
+    {
+    public:
         explicit scoped_local_ref(JNIEnv* env, T localRef = nullptr)
             : mEnv(env), mLocalRef(localRef)
         {
         }
+
         ~scoped_local_ref() {
             reset();
         }
+
         void reset(T localRef = nullptr) {
             if (mLocalRef != nullptr) {
                 mEnv->DeleteLocalRef(mLocalRef);
@@ -443,9 +443,10 @@ namespace JNIReferences
     };
 
 
-    template <typename T>
-    JNIReferences::scoped_local_ref<T> make_local_ref(JNIEnv* env, T local_ref)
+    template<typename T>
+    scoped_local_ref<T> make_local_ref(JNIEnv* env, T&& local_ref)
     {
-        return JNIReferences::scoped_local_ref<T>(env, local_ref);
+        return scoped_local_ref<T>(env, std::forward<T>(local_ref));
     }
-}
+
+} // namespace JNIReferences

@@ -278,302 +278,315 @@ std::map<std::string, std::string> JavaBundleToMap(JNIEnv* env, jobject jbundle)
 }
 
 
+
+namespace JNIReferences
+{
+    jclass classString;
+
+    jclass classDouble;
+    jmethodID methodDoubleConstructor;
+
+    jclass classInteger;
+    jmethodID methodIntegerConstructor;
+
+    jclass classBoolean;
+    jmethodID methodBooleanConstructor;
+    jmethodID methodBoolean_booleanValue;
+
+    jclass classArrayList;
+    jmethodID methodArrayListConstructor;
+    jmethodID methodListSize;
+    jmethodID methodListGet;
+    jmethodID methodListAdd;
+
+    jclass classIterator;
+    jmethodID methodIteratorHasNext;
+    jmethodID methodIteratorNext;
+
+    jclass classSet;
+    jmethodID methodSetIterator;
+
+    jclass classHashMap;
+    jmethodID methodHashMapConstructor;
+    jmethodID methodHashMapPut;
+
+    jclass classBundle;
+    jmethodID methodBundleConstructor;
+    jmethodID methodBundlePutString;
+    jmethodID methodBundlePutDouble;
+    jmethodID methodBundlePutInt;
+    jmethodID methodBundlePutBoolean;
+    jmethodID methodBundlePutIntArray;
+    jmethodID methodBundlePutParcelableArray;
+    jmethodID methodBundleGet;
+    jmethodID methodBundleKeySet;
+
+    jclass classLatLng;
+    jmethodID methodLatLngConstructor;
+    jfieldID fieldLatLngLatitude;
+    jfieldID fieldLatLngLongitude;
+
+    jclass classLatLngBounds;
+    jmethodID methodLatLngBoundsConstructor;
+
+    jclass classPffStartModeParameter;
+    jmethodID methodPffStartModeParameterConstructor;
+    jfieldID fieldPffStartModeParameterAction;
+    jfieldID fieldPffStartModeParameterModifyCasePosition;
+
+    jclass classActionInvokerListener;
+    jmethodID methodActionInvokerListener_onGetDisplayOptions;
+    jmethodID methodActionInvokerListener_onSetDisplayOptions;
+    jmethodID methodActionInvokerListener_onSetWebViewOptions;
+    jmethodID methodActionInvokerListener_onClose;
+    jmethodID methodActionInvokerListener_onEngineProgramControlExecuted;
+    jmethodID methodActionInvokerListener_onPostWebMessage;
+    jmethodID methodActionInvokerListener_onConsoleLog;
+
+    jclass classActionInvokerActivityResult;
+    jmethodID methodActionInvokerActivityResultConstructor;
+
+    jclass classVirtualFile;
+    jmethodID methodVirtualFileConstructor;
+
+    jclass classBluetoothObexTransport;
+    jmethodID methodBluetoothObexTransportConstructor;
+    jmethodID methodBluetoothObexTransportRead;
+    jmethodID methodBluetoothObexTransportWrite;
+    jmethodID methodBluetoothObexTransportClose;
+
+    jclass classAndroidHttpConnection;
+    jmethodID methodAndroidHttpConnectionConstructor;
+    jmethodID methodAndroidHttpConnectionRequest;
+    jmethodID methodAndroidHttpConnectionSetListener;
+
+    jclass classHttpResponse;
+    jmethodID methodHttpResponseGetHttpStatus;
+    jmethodID methodHttpResponseGetBody;
+    jmethodID methodHttpResponseGetHeaders;
+    jmethodID methodHttpResponseClose;
+
+    jclass classInputStream;
+    jmethodID methodInputStreamRead;
+    jmethodID methodInputStreamClose;
+
+    jclass classOStreamWrapper;
+    jmethodID methodOStreamWrapperConstructor;
+    jfieldID fieldOStreamWrapperNativeOStream;
+
+    jclass classIStreamWrapper;
+    jmethodID methodIStreamWrapperConstructor;
+    jfieldID fieldIStreamWrapperNativeIStream;
+
+    jclass classSyncListenerWrapper;
+    jmethodID methodSyncListenerWrapperConstructor;
+    jfieldID fieldSyncListenerWrapperNativeListener;
+
+    jclass classAndroidFtpConnection;
+    jmethodID methodAndroidFtpConnectionConstructor;
+    jmethodID methodAndroidFtpConnectionConnect;
+    jmethodID methodAndroidFtpConnectionDisconnect;
+    jmethodID methodAndroidFtpConnectionDownload;
+    jmethodID methodAndroidFtpConnectionUpload;
+    jmethodID methodAndroidFtpConnectionUploadStream;
+    jmethodID methodAndroidFtpConnectionGetDirectoryListing;
+    jmethodID methodAndroidFtpConnectionSetListener;
+    jmethodID methodAndroidFtpConnectionGetLastModifiedTime;
+
+    jclass classFileInfo;
+    jmethodID methodFileInfoGetName;
+    jmethodID methodFileInfoGetIsDirectory;
+    jmethodID methodFileInfoGetSize;
+    jmethodID methodFileInfoGetLastModifiedTimeSeconds;
+
+    jclass classApplicationInterface;
+    jmethodID methodApplicationInterfaceRefreshNotes;
+    jmethodID methodApplicationInterfaceDisplayCSHtmlDlg;
+    jmethodID methodApplicationInterfaceDisplayHtmlDialogFunctionDlg;
+    jmethodID methodApplicationInterfaceShowModalDialog;
+    jmethodID methodApplicationInterfaceExecsystem;
+    jmethodID methodApplicationInterfaceChoiceDialog;
+    jmethodID methodApplicationInterfaceErrmsg;
+    jmethodID methodApplicationInterfaceEditnote;
+    jmethodID methodApplicationInterfaceGpsOpen;
+    jmethodID methodApplicationInterfaceGpsClose;
+    jmethodID methodApplicationInterfaceGpsRead;
+    jmethodID methodApplicationInterfaceGpsReadLast;
+    jmethodID methodApplicationInterfaceGpsReadInteractive;
+    jmethodID methodApplicationInterfaceUserbar;
+    jmethodID methodApplicationInterfaceShow;
+    jmethodID methodApplicationInterfaceSelect;
+    jmethodID methodApplicationInterfaceExecPFF;
+    jmethodID methodApplicationInterfaceGetDeviceID;
+    jmethodID methodApplicationInterfaceGetMaxDisplaySize;
+    jmethodID methodApplicationInterfaceGetMediaFilePaths;
+    jmethodID methodApplicationInterfaceIsNetworkConnected;
+    jmethodID methodApplicationInterfacePrompt;
+    jmethodID methodApplicationInterfaceGetProperty;
+    jmethodID methodApplicationInterfaceSetProperty;
+    jmethodID methodApplicationInterfaceShowProgressDialog;
+    jmethodID methodApplicationInterfaceHideProgressDialog;
+    jmethodID methodApplicationInterfaceUpdateProgressDialog;
+    jmethodID methodApplicationInterfaceChooseBluetoothDevice;
+    jmethodID methodApplicationInterfaceAuthorizeDropbox;
+    jmethodID methodApplicationInterfaceAuthorizeGoogleDrive;
+    jmethodID methodApplicationInterfaceLoginDialog;
+    jmethodID methodApplicationInterfaceStoreCredential;
+    jmethodID methodApplicationInterfaceRetrieveCredential;
+    jmethodID methodApplicationInterfaceParadataDriverManager;
+    jmethodID methodApplicationInterfaceParadataDeviceQuery;
+    jmethodID methodApplicationInterfaceGetLocaleLanguage;
+    jmethodID methodApplicationInterfaceViewFile;
+    jmethodID methodApplicationInterfaceViewWebPageWithJavaScriptInterface;
+    jmethodID methodApplicationInterfaceMediaScanFiles;
+    jmethodID methodApplicationInterfaceCreateSharableUri;
+    jmethodID methodApplicationInterfaceFileCopySharableUri;
+    jmethodID methodApplicationInterfaceGetPassword;
+    jmethodID methodApplicationInterfaceBarcodeRead;
+    jmethodID methodApplicationInterfaceRunSystemApp;
+    jmethodID methodApplicationInterfaceAudioPlay;
+    jmethodID methodApplicationInterfaceAudioStartRecording;
+    jmethodID methodApplicationInterfaceAudioStopRecording;
+    jmethodID methodApplicationInterfaceAudioRecordInteractive;
+    jmethodID methodApplicationInterfaceImageTakePhoto;
+    jmethodID methodApplicationInterfaceImageCaptureSignature;
+    jmethodID methodApplicationInterfaceLaunchHtmlMap;
+    jmethodID methodApplicationInterfaceGeometryTracePolygon;
+    jmethodID methodApplicationInterfaceGeometryWalkPolygon;
+    jmethodID methodApplicationInterfaceClipboardGetText;
+    jmethodID methodApplicationInterfaceClipboardPutText;
+    jmethodID methodApplicationInterfaceCreatePinShortcut;
+    jmethodID methodApplicationInterfaceShowSelectDocumentDialog;
+
+    jclass classValuePair;
+    jmethodID classValuePairConstructor;
+
+    jclass classCaseTreeNode;
+    jmethodID methodCaseTreeNodeConstructor;
+    jmethodID methodCaseTreeNodeAddChild;
+
+    jclass classCaseTreeUpdate;
+    jmethodID methodCaseTreeUpdateConstructor;
+
+    jclass classUuid;
+    jmethodID methodUuidConstructor;
+
+    jclass classFieldNote;
+    jmethodID classFieldNoteConstructor;
+
+    jclass classAndroidBluetoothAdapter;
+    jmethodID methodAndroidBluetoothAdapterCreate;
+    jmethodID methodAndroidBluetoothAdapterConnectToRemoteDevice;
+    jmethodID methodAndroidBluetoothAdapterAcceptConnection;
+    jmethodID methodAndroidBluetoothAdapterEnable;
+    jmethodID methodAndroidBluetoothAdapterDisable;
+    jmethodID methodAndroidBluetoothAdapterIsEnabled;
+    jmethodID methodAndroidBluetoothAdapterGetName;
+    jmethodID methodAndroidBluetoothAdapterSetName;
+
+    jclass classCaseSummary;
+    jmethodID methodCaseSummaryConstructor;
+
+    jclass classDeploymentPackage;
+    jmethodID methodDeploymentPackageConstructor;
+    jmethodID methodDeploymentPackageGetName;
+    jmethodID methodDeploymentPackageGetDescription;
+    jmethodID methodDeploymentPackageGetBuildTime;
+
+    jclass classDate;
+    jmethodID methodDateConstructorLong;
+    jmethodID methodDateGetTime;
+
+    jclass classCDEField;
+    jmethodID methodCDEFieldConstructor;
+
+    jclass classAndroidMapUI;
+    jmethodID methodAndroidMapUIConstructor;
+    jmethodID methodAndroidMapUIShow;
+    jmethodID methodAndroidMapUIHide;
+    jmethodID methodAndroidMapUISaveSnapshot;
+    jmethodID methodAndroidMapUIWaitForEvent;
+    jmethodID methodAndroidMapUIAddMarker;
+    jmethodID methodAndroidMapUIRemoveMarker;
+    jmethodID methodAndroidMapUIClearMarkers;
+    jmethodID methodAndroidMapUISetMarkerImage;
+    jmethodID methodAndroidMapUISetMarkerText;
+    jmethodID methodAndroidMapUISetMarkerOnClick;
+    jmethodID methodAndroidMapUISetMarkerOnClickInfoWindow;
+    jmethodID methodAndroidMapUISetMarkerOnDrag;
+    jmethodID methodAndroidMapUISetMarkerDescription;
+    jmethodID methodAndroidMapUISetMarkerLocation;
+    jmethodID methodAndroidMapUIGetMarkerLocation;
+    jmethodID methodAndroidMapUIAddImageButton;
+    jmethodID methodAndroidMapUIAddTextButton;
+    jmethodID methodAndroidMapUIRemoveButton;
+    jmethodID methodAndroidMapUIClearButtons;
+    jmethodID methodAndroidMapUIClear;
+    jmethodID methodAndroidMapUISetBaseMap;
+    jmethodID methodAndroidMapUISetShowCompass;
+    jmethodID methodAndroidMapUISetShowCurrentLocation;
+    jmethodID methodAndroidMapUISetTitle;
+    jmethodID methodAndroidMapUIZoomToPoint;
+    jmethodID methodAndroidMapUIZoomToBounds;
+    jmethodID methodAndroidMapUISetCamera;
+    jmethodID methodAndroidMapUIAddGeometry;
+    jmethodID methodAndroidMapUIRemoveGeometry;
+    jmethodID methodAndroidMapUIClearGeometry;
+
+    jclass classMapEvent;
+    jfieldID fieldMapEventEventCode;
+    jmethodID methodMapEventGetMarkerId;
+    jfieldID fieldMapEventCallbackId;
+    jfieldID fieldMapEventLatitude;
+    jfieldID fieldMapEventLongitude;
+    jfieldID fieldMapEventCameraPosition;
+
+    jclass classMapCameraPosition;
+    jmethodID methodMapCameraPositionConstructor;
+    jfieldID fieldMapCameraPositionLatitude;
+    jfieldID fieldMapCameraPositionLongitude;
+    jfieldID fieldMapCameraPositionZoom;
+    jfieldID fieldMapCameraPositionBearing;
+
+    jclass classHtmlMapActivity;
+    jmethodID methodHtmlMapActivityHandleRequest;
+
+    jclass classAppMappingOptions;
+    jmethodID methodAppMappingOptionsConstructor;
+
+    jclass classBaseMapSelection;
+    jmethodID methodBaseMapSelectionConstructor;
+
+    jclass classGeoJsonFeatureCollection;
+    jmethodID methodGeoJsonFeatureCollectionConstructor;
+
+    jclass classGeoJsonFeature;
+    jmethodID methodGeoJsonFeatureConstructor;
+
+    jclass classGeoJsonPoint;
+    jmethodID methodGeoJsonPointConstructor;
+
+    jclass classGeoJsonMultiPoint;
+    jmethodID methodGeoJsonMultiPointConstructor;
+
+    jclass classGeoJsonLineString;
+    jmethodID methodGeoJsonLineStringConstructor;
+
+    jclass classGeoJsonMultiLineString;
+    jmethodID methodGeoJsonMultiLineStringConstructor;
+
+    jclass classGeoJsonPolygon;
+    jmethodID methodGeoJsonPolygonConstructor;
+
+    jclass classGeoJsonMultiPolygon;
+    jmethodID methodGeoJsonMultiPolygonConstructor;
+
+    jclass classGeoJsonGeometryCollection;
+    jmethodID methodGeoJsonGeometryCollectionConstructor;
+}
+
+
 // 20140210 adding a JNI_OnLoad function to improve performance by eliminating, for example, frequent FindClass lookups
-jclass JNIReferences::classString;
-
-jclass JNIReferences::classDouble;
-jmethodID JNIReferences::methodDoubleConstructor;
-
-jclass JNIReferences::classInteger;
-jmethodID JNIReferences::methodIntegerConstructor;
-
-jclass JNIReferences::classBoolean;
-jmethodID JNIReferences::methodBooleanConstructor;
-jmethodID JNIReferences::methodBoolean_booleanValue;
-
-jclass JNIReferences::classArrayList;
-jmethodID JNIReferences::methodArrayListConstructor;
-jmethodID JNIReferences::methodListAdd;
-jmethodID JNIReferences::methodListGet;
-jmethodID JNIReferences::methodListSize;
-
-jclass JNIReferences::classIterator;
-jmethodID JNIReferences::methodIteratorHasNext;
-jmethodID JNIReferences::methodIteratorNext;
-
-jclass JNIReferences::classSet;
-jmethodID JNIReferences::methodSetIterator;
-
-jclass JNIReferences::classHashMap;
-jmethodID JNIReferences::methodHashMapConstructor;
-jmethodID JNIReferences::methodHashMapPut;
-
-jclass JNIReferences::classBundle;
-jmethodID JNIReferences::methodBundleConstructor;
-jmethodID JNIReferences::methodBundlePutString;
-jmethodID JNIReferences::methodBundlePutDouble;
-jmethodID JNIReferences::methodBundlePutInt;
-jmethodID JNIReferences::methodBundlePutBoolean;
-jmethodID JNIReferences::methodBundlePutIntArray;
-jmethodID JNIReferences::methodBundlePutParcelableArray;
-jmethodID JNIReferences::methodBundleGet;
-jmethodID JNIReferences::methodBundleKeySet;
-
-jclass JNIReferences::classLatLng;
-jmethodID JNIReferences::methodLatLngConstructor;
-jfieldID JNIReferences::fieldLatLngLatitude;
-jfieldID JNIReferences::fieldLatLngLongitude;
-
-jclass JNIReferences::classLatLngBounds;
-jmethodID JNIReferences::methodLatLngBoundsConstructor;
-
-jclass JNIReferences::classPffStartModeParameter;
-jmethodID JNIReferences::methodPffStartModeParameterConstructor;
-jfieldID JNIReferences::fieldPffStartModeParameterAction;
-jfieldID JNIReferences::fieldPffStartModeParameterModifyCasePosition;
-
-jclass JNIReferences::classActionInvokerListener;
-jmethodID JNIReferences::methodActionInvokerListener_onGetDisplayOptions;
-jmethodID JNIReferences::methodActionInvokerListener_onSetDisplayOptions;
-jmethodID JNIReferences::methodActionInvokerListener_onSetWebViewOptions;
-jmethodID JNIReferences::methodActionInvokerListener_onClose;
-jmethodID JNIReferences::methodActionInvokerListener_onEngineProgramControlExecuted;
-jmethodID JNIReferences::methodActionInvokerListener_onPostWebMessage;
-jmethodID JNIReferences::methodActionInvokerListener_onConsoleLog;
-
-jclass JNIReferences::classActionInvokerActivityResult;
-jmethodID JNIReferences::methodActionInvokerActivityResultConstructor;
-
-jclass JNIReferences::classVirtualFile;
-jmethodID JNIReferences::methodVirtualFileConstructor;
-
-jclass JNIReferences::classBluetoothObexTransport;
-jmethodID JNIReferences::methodBluetoothObexTransportConstructor;
-jmethodID JNIReferences::methodBluetoothObexTransportRead;
-jmethodID JNIReferences::methodBluetoothObexTransportWrite;
-jmethodID JNIReferences::methodBluetoothObexTransportClose;
-
-jclass JNIReferences::classAndroidHttpConnection;
-jmethodID JNIReferences::methodAndroidHttpConnectionConstructor;
-jmethodID JNIReferences::methodAndroidHttpConnectionRequest;
-jmethodID JNIReferences::methodAndroidHttpConnectionSetListener;
-
-jclass JNIReferences::classHttpResponse;
-jmethodID JNIReferences::methodHttpResponseGetHttpStatus;
-jmethodID JNIReferences::methodHttpResponseGetBody;
-jmethodID JNIReferences::methodHttpResponseGetHeaders;
-jmethodID JNIReferences::methodHttpResponseClose;
-
-jclass JNIReferences::classInputStream;
-jmethodID JNIReferences::methodInputStreamRead;
-jmethodID JNIReferences::methodInputStreamClose;
-
-jclass JNIReferences::classOStreamWrapper;
-jmethodID JNIReferences::methodOStreamWrapperConstructor;
-jfieldID JNIReferences::fieldOStreamWrapperNativeOStream;
-
-jclass JNIReferences::classIStreamWrapper;
-jmethodID JNIReferences::methodIStreamWrapperConstructor;
-jfieldID JNIReferences::fieldIStreamWrapperNativeIStream;
-
-jclass JNIReferences::classSyncListenerWrapper;
-jmethodID JNIReferences::methodSyncListenerWrapperConstructor;
-jfieldID JNIReferences::fieldSyncListenerWrapperNativeListener;
-
-jclass JNIReferences::classAndroidFtpConnection;
-jmethodID JNIReferences::methodAndroidFtpConnectionConstructor;
-jmethodID JNIReferences::methodAndroidFtpConnectionConnect;
-jmethodID JNIReferences::methodAndroidFtpConnectionDownload;
-jmethodID JNIReferences::methodAndroidFtpConnectionUpload;
-jmethodID JNIReferences::methodAndroidFtpConnectionUploadStream;
-jmethodID JNIReferences::methodAndroidFtpConnectionGetDirectoryListing;
-jmethodID JNIReferences::methodAndroidFtpConnectionDisconnect;
-jmethodID JNIReferences::methodAndroidFtpConnectionSetListener;
-jmethodID JNIReferences::methodAndroidFtpConnectionGetLastModifiedTime;
-
-jclass JNIReferences::classFileInfo;
-jmethodID JNIReferences::methodFileInfoGetName;
-jmethodID JNIReferences::methodFileInfoGetIsDirectory;
-jmethodID JNIReferences::methodFileInfoGetSize;
-jmethodID JNIReferences::methodFileInfoGetLastModifiedTimeSeconds;
-
-jclass JNIReferences::classApplicationInterface;
-jmethodID JNIReferences::methodApplicationInterfaceRefreshNotes;
-jmethodID JNIReferences::methodApplicationInterfaceDisplayCSHtmlDlg;
-jmethodID JNIReferences::methodApplicationInterfaceDisplayHtmlDialogFunctionDlg;
-jmethodID JNIReferences::methodApplicationInterfaceShowModalDialog;
-jmethodID JNIReferences::methodApplicationInterfaceExecsystem;
-jmethodID JNIReferences::methodApplicationInterfaceChoiceDialog;
-jmethodID JNIReferences::methodApplicationInterfaceErrmsg;
-jmethodID JNIReferences::methodApplicationInterfaceEditnote;
-jmethodID JNIReferences::methodApplicationInterfaceGpsOpen;
-jmethodID JNIReferences::methodApplicationInterfaceGpsClose;
-jmethodID JNIReferences::methodApplicationInterfaceGpsRead;
-jmethodID JNIReferences::methodApplicationInterfaceGpsReadLast;
-jmethodID JNIReferences::methodApplicationInterfaceGpsReadInteractive;
-jmethodID JNIReferences::methodApplicationInterfaceUserbar;
-jmethodID JNIReferences::methodApplicationInterfaceShow;
-jmethodID JNIReferences::methodApplicationInterfaceSelect;
-jmethodID JNIReferences::methodApplicationInterfaceExecPFF;
-jmethodID JNIReferences::methodApplicationInterfaceGetDeviceID;
-jmethodID JNIReferences::methodApplicationInterfaceGetMaxDisplaySize;
-jmethodID JNIReferences::methodApplicationInterfaceGetMediaFilePaths;
-jmethodID JNIReferences::methodApplicationInterfaceIsNetworkConnected;
-jmethodID JNIReferences::methodApplicationInterfacePrompt;
-jmethodID JNIReferences::methodApplicationInterfaceGetProperty;
-jmethodID JNIReferences::methodApplicationInterfaceSetProperty;
-jmethodID JNIReferences::methodApplicationInterfaceShowProgressDialog;
-jmethodID JNIReferences::methodApplicationInterfaceHideProgressDialog;
-jmethodID JNIReferences::methodApplicationInterfaceUpdateProgressDialog;
-jmethodID JNIReferences::methodApplicationInterfaceChooseBluetoothDevice;
-jmethodID JNIReferences::methodApplicationInterfaceAuthorizeDropbox;
-jmethodID JNIReferences::methodApplicationInterfaceAuthorizeGoogleDrive;
-jmethodID JNIReferences::methodApplicationInterfaceLoginDialog;
-jmethodID JNIReferences::methodApplicationInterfaceStoreCredential;
-jmethodID JNIReferences::methodApplicationInterfaceRetrieveCredential;
-jmethodID JNIReferences::methodApplicationInterfaceParadataDriverManager;
-jmethodID JNIReferences::methodApplicationInterfaceParadataDeviceQuery;
-jmethodID JNIReferences::methodApplicationInterfaceGetLocaleLanguage;
-jmethodID JNIReferences::methodApplicationInterfaceViewFile;
-jmethodID JNIReferences::methodApplicationInterfaceViewWebPageWithJavaScriptInterface;
-jmethodID JNIReferences::methodApplicationInterfaceMediaScanFiles;
-jmethodID JNIReferences::methodApplicationInterfaceCreateSharableUri;
-jmethodID JNIReferences::methodApplicationInterfaceFileCopySharableUri;
-jmethodID JNIReferences::methodApplicationInterfaceGetPassword;
-jmethodID JNIReferences::methodApplicationInterfaceBarcodeRead;
-jmethodID JNIReferences::methodApplicationInterfaceRunSystemApp;
-jmethodID JNIReferences::methodApplicationInterfaceAudioPlay;
-jmethodID JNIReferences::methodApplicationInterfaceAudioStartRecording;
-jmethodID JNIReferences::methodApplicationInterfaceAudioStopRecording;
-jmethodID JNIReferences::methodApplicationInterfaceAudioRecordInteractive;
-jmethodID JNIReferences::methodApplicationInterfaceImageTakePhoto;
-jmethodID JNIReferences::methodApplicationInterfaceImageCaptureSignature;
-jmethodID JNIReferences::methodApplicationInterfaceLaunchHtmlMap;
-jmethodID JNIReferences::methodApplicationInterfaceGeometryTracePolygon;
-jmethodID JNIReferences::methodApplicationInterfaceGeometryWalkPolygon;
-jmethodID JNIReferences::methodApplicationInterfaceClipboardGetText;
-jmethodID JNIReferences::methodApplicationInterfaceClipboardPutText;
-jmethodID JNIReferences::methodApplicationInterfaceCreatePinShortcut;
-jmethodID JNIReferences::methodApplicationInterfaceShowSelectDocumentDialog;
-
-jclass JNIReferences::classValuePair;
-jmethodID JNIReferences::classValuePairConstructor;
-
-jmethodID JNIReferences::methodCaseTreeNodeConstructor;
-jclass JNIReferences::classCaseTreeNode;
-jmethodID JNIReferences::methodCaseTreeNodeAddChild;
-
-jclass JNIReferences::classCaseTreeUpdate;
-jmethodID JNIReferences::methodCaseTreeUpdateConstructor;
-
-jclass JNIReferences::classUuid;
-jmethodID JNIReferences::methodUuidConstructor;
-
-jclass JNIReferences::classFieldNote;
-jmethodID JNIReferences::classFieldNoteConstructor;
-
-jclass JNIReferences::classAndroidBluetoothAdapter;
-jmethodID JNIReferences::methodAndroidBluetoothAdapterCreate;
-jmethodID JNIReferences::methodAndroidBluetoothAdapterConnectToRemoteDevice;
-jmethodID JNIReferences::methodAndroidBluetoothAdapterAcceptConnection;
-jmethodID JNIReferences::methodAndroidBluetoothAdapterEnable;
-jmethodID JNIReferences::methodAndroidBluetoothAdapterDisable;
-jmethodID JNIReferences::methodAndroidBluetoothAdapterIsEnabled;
-jmethodID JNIReferences::methodAndroidBluetoothAdapterGetName;
-jmethodID JNIReferences::methodAndroidBluetoothAdapterSetName;
-
-jclass JNIReferences::classCaseSummary;
-jmethodID JNIReferences::methodCaseSummaryConstructor;
-
-jclass  JNIReferences::classDeploymentPackage;
-jmethodID  JNIReferences::methodDeploymentPackageConstructor;
-jmethodID  JNIReferences::methodDeploymentPackageGetName;
-jmethodID  JNIReferences::methodDeploymentPackageGetDescription;
-jmethodID  JNIReferences::methodDeploymentPackageGetBuildTime;
-
-jclass JNIReferences::classDate;
-jmethodID  JNIReferences::methodDateConstructorLong;
-jmethodID  JNIReferences::methodDateGetTime;
-
-jclass JNIReferences::classCDEField;
-jmethodID JNIReferences::methodCDEFieldConstructor;
-
-jclass JNIReferences::classAndroidMapUI;
-jmethodID JNIReferences::methodAndroidMapUIConstructor;
-jmethodID JNIReferences::methodAndroidMapUIShow;
-jmethodID JNIReferences::methodAndroidMapUIHide;
-jmethodID JNIReferences::methodAndroidMapUISaveSnapshot;
-jmethodID JNIReferences::methodAndroidMapUIWaitForEvent;
-jmethodID JNIReferences::methodAndroidMapUIAddMarker;
-jmethodID JNIReferences::methodAndroidMapUIClearMarkers;
-jmethodID JNIReferences::methodAndroidMapUIRemoveMarker;
-jmethodID JNIReferences::methodAndroidMapUISetMarkerImage;
-jmethodID JNIReferences::methodAndroidMapUISetMarkerText;
-jmethodID JNIReferences::methodAndroidMapUISetMarkerOnClick;
-jmethodID JNIReferences::methodAndroidMapUISetMarkerOnClickInfoWindow;
-jmethodID JNIReferences::methodAndroidMapUISetMarkerOnDrag;
-jmethodID JNIReferences::methodAndroidMapUISetMarkerDescription;
-jmethodID JNIReferences::methodAndroidMapUISetMarkerLocation;
-jmethodID JNIReferences::methodAndroidMapUIGetMarkerLocation;
-jmethodID JNIReferences::methodAndroidMapUIAddImageButton;
-jmethodID JNIReferences::methodAndroidMapUIAddTextButton;
-jmethodID JNIReferences::methodAndroidMapUIRemoveButton;
-jmethodID JNIReferences::methodAndroidMapUIClearButtons;
-jmethodID JNIReferences::methodAndroidMapUIClear;
-jmethodID JNIReferences::methodAndroidMapUISetBaseMap;
-jmethodID JNIReferences::methodAndroidMapUISetShowCompass;
-jmethodID JNIReferences::methodAndroidMapUISetShowCurrentLocation;
-jmethodID JNIReferences::methodAndroidMapUISetTitle;
-jmethodID JNIReferences::methodAndroidMapUIZoomToPoint;
-jmethodID JNIReferences::methodAndroidMapUIZoomToBounds;
-jmethodID JNIReferences::methodAndroidMapUISetCamera;
-jmethodID JNIReferences::methodAndroidMapUIAddGeometry;
-jmethodID JNIReferences::methodAndroidMapUIRemoveGeometry;
-jmethodID JNIReferences::methodAndroidMapUIClearGeometry;
-
-jclass JNIReferences::classMapEvent;
-jfieldID JNIReferences::fieldMapEventEventCode;
-jmethodID JNIReferences::methodMapEventGetMarkerId;
-jfieldID JNIReferences::fieldMapEventCallbackId;
-jfieldID JNIReferences::fieldMapEventLatitude;
-jfieldID JNIReferences::fieldMapEventLongitude;
-jfieldID JNIReferences::fieldMapEventCameraPosition;
-
-jclass JNIReferences::classMapCameraPosition;
-jmethodID JNIReferences::methodMapCameraPositionConstructor;
-jfieldID JNIReferences::fieldMapCameraPositionLatitude;
-jfieldID JNIReferences::fieldMapCameraPositionLongitude;
-jfieldID JNIReferences::fieldMapCameraPositionZoom;
-jfieldID JNIReferences::fieldMapCameraPositionBearing;
-
-jclass JNIReferences::classHtmlMapActivity;
-jmethodID JNIReferences::methodHtmlMapActivityHandleRequest;
-
-jclass JNIReferences::classAppMappingOptions;
-jmethodID JNIReferences::methodAppMappingOptionsConstructor;
-
-jclass JNIReferences::classBaseMapSelection;
-jmethodID JNIReferences::methodBaseMapSelectionConstructor;
-
-jclass JNIReferences::classGeoJsonFeatureCollection;
-jmethodID JNIReferences::methodGeoJsonFeatureCollectionConstructor;
-jclass JNIReferences::classGeoJsonFeature;
-jmethodID JNIReferences::methodGeoJsonFeatureConstructor;
-jclass JNIReferences::classGeoJsonPoint;
-jmethodID JNIReferences::methodGeoJsonPointConstructor;
-jclass JNIReferences::classGeoJsonMultiPoint;
-jmethodID JNIReferences::methodGeoJsonMultiPointConstructor;
-jclass JNIReferences::classGeoJsonLineString;
-jmethodID JNIReferences::methodGeoJsonLineStringConstructor;
-jclass JNIReferences::classGeoJsonMultiLineString;
-jmethodID JNIReferences::methodGeoJsonMultiLineStringConstructor;
-jclass JNIReferences::classGeoJsonPolygon;
-jmethodID JNIReferences::methodGeoJsonPolygonConstructor;
-jclass JNIReferences::classGeoJsonMultiPolygon;
-jmethodID JNIReferences::methodGeoJsonMultiPolygonConstructor;
-jclass JNIReferences::classGeoJsonGeometryCollection;
-jmethodID JNIReferences::methodGeoJsonGeometryCollectionConstructor;
-
 jint JNI_OnLoad(JavaVM * aVm, void * aReserved)
 {
     JNIEnv * pEnv;
@@ -641,6 +654,89 @@ jint JNI_OnLoad(JavaVM * aVm, void * aReserved)
         ( JNIReferences::classLatLngBounds = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classLatLngBounds)) ) &&
         ( JNIReferences::methodLatLngBoundsConstructor = pEnv->GetMethodID(JNIReferences::classLatLngBounds, "<init>", "(Lcom/google/android/gms/maps/model/LatLng;Lcom/google/android/gms/maps/model/LatLng;)V")) &&
 
+        (JNIReferences::classPffStartModeParameter = pEnv->FindClass("gov/census/cspro/engine/PffStartModeParameter")) &&
+        (JNIReferences::classPffStartModeParameter = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classPffStartModeParameter))) &&
+        (JNIReferences::methodPffStartModeParameterConstructor = pEnv->GetMethodID(JNIReferences::classPffStartModeParameter,"<init>","(ID)V") ) &&
+        (JNIReferences::fieldPffStartModeParameterAction = pEnv->GetFieldID(JNIReferences::classPffStartModeParameter, "action", "I")) &&
+        (JNIReferences::fieldPffStartModeParameterModifyCasePosition = pEnv->GetFieldID(JNIReferences::classPffStartModeParameter, "modifyCasePosition", "D")) &&
+
+        ( JNIReferences::classActionInvokerListener = pEnv->FindClass("gov/census/cspro/engine/ActionInvokerListener") ) &&
+        ( JNIReferences::classActionInvokerListener = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classActionInvokerListener)) ) &&
+        ( JNIReferences::methodActionInvokerListener_onGetDisplayOptions = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onGetDisplayOptions", "(I)Ljava/lang/String;") ) &&
+        ( JNIReferences::methodActionInvokerListener_onSetDisplayOptions = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onSetDisplayOptions", "(Ljava/lang/String;I)Ljava/lang/Boolean;") ) &&
+        ( JNIReferences::methodActionInvokerListener_onSetWebViewOptions = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onSetWebViewOptions", "(Ljava/lang/String;)V") ) &&
+        ( JNIReferences::methodActionInvokerListener_onClose = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onClose", "(Ljava/lang/String;I)Ljava/lang/Boolean;") ) &&
+        ( JNIReferences::methodActionInvokerListener_onEngineProgramControlExecuted = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onEngineProgramControlExecuted", "()Z") ) &&
+        ( JNIReferences::methodActionInvokerListener_onPostWebMessage = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onPostWebMessage", "(Ljava/lang/String;Ljava/lang/String;)V") ) &&
+        ( JNIReferences::methodActionInvokerListener_onConsoleLog = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onConsoleLog", "(Ljava/lang/String;)V") ) &&
+
+        ( JNIReferences::classActionInvokerActivityResult = pEnv->FindClass("gov/census/cspro/ActionInvokerActivityResult") ) &&
+        ( JNIReferences::classActionInvokerActivityResult = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classActionInvokerActivityResult)) ) &&
+        ( JNIReferences::methodActionInvokerActivityResultConstructor = pEnv->GetMethodID(JNIReferences::classActionInvokerActivityResult,"<init>","(Ljava/lang/String;Ljava/lang/String;)V") ) &&
+
+        ( JNIReferences::classVirtualFile = pEnv->FindClass("gov/census/cspro/html/VirtualFile") ) &&
+        ( JNIReferences::classVirtualFile = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classVirtualFile)) ) &&
+        ( JNIReferences::methodVirtualFileConstructor = pEnv->GetMethodID(JNIReferences::classVirtualFile,"<init>","([BLjava/lang/String;)V") ) &&
+
+        (JNIReferences::classBluetoothObexTransport = pEnv->FindClass("gov/census/cspro/smartsync/p2p/BluetoothObexTransport")) &&
+        (JNIReferences::classBluetoothObexTransport = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classBluetoothObexTransport))) &&
+        (JNIReferences::methodBluetoothObexTransportConstructor = pEnv->GetMethodID(JNIReferences::classBluetoothObexTransport, "<init>", "(Landroid/bluetooth/BluetoothSocket;)V")) &&
+        (JNIReferences::methodBluetoothObexTransportRead = pEnv->GetMethodID(JNIReferences::classBluetoothObexTransport, "read", "([BII)I")) &&
+        (JNIReferences::methodBluetoothObexTransportWrite = pEnv->GetMethodID(JNIReferences::classBluetoothObexTransport, "write", "([B)V")) &&
+        (JNIReferences::methodBluetoothObexTransportClose = pEnv->GetMethodID(JNIReferences::classBluetoothObexTransport, "close", "()V")) &&
+
+        (JNIReferences::classAndroidHttpConnection = pEnv->FindClass("gov/census/cspro/smartsync/http/AndroidHttpConnection")) &&
+        (JNIReferences::classAndroidHttpConnection = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classAndroidHttpConnection))) &&
+        (JNIReferences::methodAndroidHttpConnectionConstructor = pEnv->GetMethodID(JNIReferences::classAndroidHttpConnection, "<init>", "()V")) &&
+        (JNIReferences::methodAndroidHttpConnectionRequest = pEnv->GetMethodID(JNIReferences::classAndroidHttpConnection, "request", "(Ljava/lang/String;Ljava/lang/String;Lgov/census/cspro/smartsync/http/IStreamWrapper;I[Ljava/lang/String;)Lgov/census/cspro/smartsync/http/HttpResponse;")) &&
+        (JNIReferences::methodAndroidHttpConnectionSetListener = pEnv->GetMethodID(JNIReferences::classAndroidHttpConnection, "setListener", "(Lgov/census/cspro/smartsync/SyncListenerWrapper;)V")) &&
+
+        (JNIReferences::classHttpResponse = pEnv->FindClass("gov/census/cspro/smartsync/http/HttpResponse")) &&
+        (JNIReferences::classHttpResponse = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classHttpResponse))) &&
+        (JNIReferences::methodHttpResponseGetHttpStatus = pEnv->GetMethodID(JNIReferences::classHttpResponse, "getHttpStatus", "()I")) &&
+        (JNIReferences::methodHttpResponseGetHeaders = pEnv->GetMethodID(JNIReferences::classHttpResponse, "getHeaders", "()Ljava/util/List;")) &&
+        (JNIReferences::methodHttpResponseGetBody = pEnv->GetMethodID(JNIReferences::classHttpResponse, "getBody", "()Ljava/io/InputStream;")) &&
+        (JNIReferences::methodHttpResponseClose = pEnv->GetMethodID(JNIReferences::classHttpResponse, "close", "()V")) &&
+
+        (JNIReferences::classInputStream = pEnv->FindClass("java/io/InputStream")) &&
+        (JNIReferences::classInputStream = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classInputStream))) &&
+        (JNIReferences::methodInputStreamRead = pEnv->GetMethodID(JNIReferences::classInputStream, "read", "([B)I")) &&
+        (JNIReferences::methodInputStreamClose = pEnv->GetMethodID(JNIReferences::classInputStream, "close", "()V")) &&
+
+        (JNIReferences::classOStreamWrapper = pEnv->FindClass("gov/census/cspro/smartsync/http/OStreamWrapper")) &&
+        (JNIReferences::classOStreamWrapper = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classOStreamWrapper))) &&
+        (JNIReferences::methodOStreamWrapperConstructor = pEnv->GetMethodID(JNIReferences::classOStreamWrapper, "<init>", "(J)V")) &&
+        (JNIReferences::fieldOStreamWrapperNativeOStream = pEnv->GetFieldID(JNIReferences::classOStreamWrapper, "nativeOStream", "J")) &&
+
+        (JNIReferences::classIStreamWrapper = pEnv->FindClass("gov/census/cspro/smartsync/http/IStreamWrapper")) &&
+        (JNIReferences::classIStreamWrapper = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classIStreamWrapper))) &&
+        (JNIReferences::methodIStreamWrapperConstructor = pEnv->GetMethodID(JNIReferences::classIStreamWrapper, "<init>", "(J)V")) &&
+        (JNIReferences::fieldIStreamWrapperNativeIStream = pEnv->GetFieldID(JNIReferences::classIStreamWrapper, "nativeIStream", "J")) &&
+
+        (JNIReferences::classSyncListenerWrapper = pEnv->FindClass("gov/census/cspro/smartsync/SyncListenerWrapper")) &&
+        (JNIReferences::classSyncListenerWrapper = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classSyncListenerWrapper))) &&
+        (JNIReferences::methodSyncListenerWrapperConstructor = pEnv->GetMethodID(JNIReferences::classSyncListenerWrapper, "<init>", "(J)V")) &&
+        (JNIReferences::fieldSyncListenerWrapperNativeListener = pEnv->GetFieldID(JNIReferences::classSyncListenerWrapper, "nativeListener", "J")) &&
+
+        (JNIReferences::classAndroidFtpConnection = pEnv->FindClass("gov/census/cspro/smartsync/ftp/AndroidFtpConnection")) &&
+        (JNIReferences::classAndroidFtpConnection = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classAndroidFtpConnection))) &&
+        (JNIReferences::methodAndroidFtpConnectionConstructor = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "<init>", "()V")) &&
+        (JNIReferences::methodAndroidFtpConnectionConnect = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "connect", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V")) &&
+        (JNIReferences::methodAndroidFtpConnectionDisconnect = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "disconnect", "()V")) &&
+        (JNIReferences::methodAndroidFtpConnectionDownload = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "download", "(Ljava/lang/String;Ljava/lang/String;)V")) &&
+        (JNIReferences::methodAndroidFtpConnectionUpload = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "upload", "(Ljava/lang/String;Ljava/lang/String;)V")) &&
+        (JNIReferences::methodAndroidFtpConnectionUploadStream = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "upload", "(Ljava/io/InputStream;JLjava/lang/String;)V")) &&
+        (JNIReferences::methodAndroidFtpConnectionGetDirectoryListing = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "getDirectoryListing", "(Ljava/lang/String;)[Lgov/census/cspro/util/FileInfo;")) &&
+        (JNIReferences::methodAndroidFtpConnectionSetListener = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "setListener", "(Lgov/census/cspro/smartsync/SyncListenerWrapper;)V")) &&
+        (JNIReferences::methodAndroidFtpConnectionGetLastModifiedTime= pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "getLastModifiedTime", "(Ljava/lang/String;)J")) &&
+
+        (JNIReferences::classFileInfo = pEnv->FindClass("gov/census/cspro/util/FileInfo")) &&
+        (JNIReferences::classFileInfo = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classFileInfo))) &&
+        (JNIReferences::methodFileInfoGetName = pEnv->GetMethodID(JNIReferences::classFileInfo, "getName", "()Ljava/lang/String;")) &&
+        (JNIReferences::methodFileInfoGetIsDirectory = pEnv->GetMethodID(JNIReferences::classFileInfo, "getIsDirectory", "()Z")) &&
+        (JNIReferences::methodFileInfoGetSize = pEnv->GetMethodID(JNIReferences::classFileInfo, "getSize", "()J")) &&
+        (JNIReferences::methodFileInfoGetLastModifiedTimeSeconds = pEnv->GetMethodID(JNIReferences::classFileInfo, "getLastModifiedTimeSeconds", "()J")) &&
+
         ( JNIReferences::classApplicationInterface = pEnv->FindClass("gov/census/cspro/engine/ApplicationInterface") ) &&
         ( JNIReferences::classApplicationInterface = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classApplicationInterface)) ) &&
         ( JNIReferences::methodApplicationInterfaceRefreshNotes = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"refreshNotes","()V") ) &&
@@ -651,11 +747,11 @@ jint JNI_OnLoad(JavaVM * aVm, void * aReserved)
         ( JNIReferences::methodApplicationInterfaceChoiceDialog = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"choiceDialog","(Ljava/lang/String;[Ljava/lang/String;)J") ) &&
         ( JNIReferences::methodApplicationInterfaceErrmsg = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"exerrmsg","(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)J") ) &&
         ( JNIReferences::methodApplicationInterfaceEditnote = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"exeditnote","(Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/String;") ) &&
+        ( JNIReferences::methodApplicationInterfaceGpsOpen = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"gpsOpen","()Z") ) &&
+        ( JNIReferences::methodApplicationInterfaceGpsClose = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"gpsClose","()Z") ) &&
         ( JNIReferences::methodApplicationInterfaceGpsRead = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"gpsRead","(IILjava/lang/String;)Ljava/lang/String;") ) &&
         ( JNIReferences::methodApplicationInterfaceGpsReadLast = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"gpsReadLast","()Ljava/lang/String;") ) &&
         ( JNIReferences::methodApplicationInterfaceGpsReadInteractive = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"gpsReadInteractive","(ZLgov/census/cspro/engine/BaseMapSelection;Ljava/lang/String;D)Ljava/lang/String;") ) &&
-        ( JNIReferences::methodApplicationInterfaceGpsOpen = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"gpsOpen","()Z") ) &&
-        ( JNIReferences::methodApplicationInterfaceGpsClose = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"gpsClose","()Z") ) &&
         ( JNIReferences::methodApplicationInterfaceUserbar = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"exuserbar","(Z[Ljava/lang/String;)V") ) &&
         ( JNIReferences::methodApplicationInterfaceShow = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"exshow","([Ljava/lang/String;[I[Ljava/lang/String;Ljava/lang/String;)J") ) &&
         ( JNIReferences::methodApplicationInterfaceSelect = pEnv->GetStaticMethodID(JNIReferences::classApplicationInterface,"exselcase","([Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/String;") ) &&
@@ -733,65 +829,6 @@ jint JNI_OnLoad(JavaVM * aVm, void * aReserved)
         ( JNIReferences::methodAndroidBluetoothAdapterIsEnabled = pEnv->GetMethodID(JNIReferences::classAndroidBluetoothAdapter,"isEnabled","()Z") ) &&
         ( JNIReferences::methodAndroidBluetoothAdapterGetName = pEnv->GetMethodID(JNIReferences::classAndroidBluetoothAdapter,"getName","()Ljava/lang/String;") ) &&
         ( JNIReferences::methodAndroidBluetoothAdapterSetName = pEnv->GetMethodID(JNIReferences::classAndroidBluetoothAdapter,"setName","(Ljava/lang/String;)Ljava/lang/String;") ) &&
-
-        (JNIReferences::classBluetoothObexTransport = pEnv->FindClass("gov/census/cspro/smartsync/p2p/BluetoothObexTransport")) &&
-        (JNIReferences::classBluetoothObexTransport = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classBluetoothObexTransport))) &&
-        (JNIReferences::methodBluetoothObexTransportConstructor = pEnv->GetMethodID(JNIReferences::classBluetoothObexTransport, "<init>", "(Landroid/bluetooth/BluetoothSocket;)V")) &&
-        (JNIReferences::methodBluetoothObexTransportRead = pEnv->GetMethodID(JNIReferences::classBluetoothObexTransport, "read", "([BII)I")) &&
-        (JNIReferences::methodBluetoothObexTransportWrite = pEnv->GetMethodID(JNIReferences::classBluetoothObexTransport, "write", "([B)V")) &&
-        (JNIReferences::methodBluetoothObexTransportClose = pEnv->GetMethodID(JNIReferences::classBluetoothObexTransport, "close", "()V")) &&
-
-        (JNIReferences::classAndroidHttpConnection = pEnv->FindClass("gov/census/cspro/smartsync/http/AndroidHttpConnection")) &&
-        (JNIReferences::classAndroidHttpConnection = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classAndroidHttpConnection))) &&
-        (JNIReferences::methodAndroidHttpConnectionConstructor = pEnv->GetMethodID(JNIReferences::classAndroidHttpConnection, "<init>", "()V")) &&
-        (JNIReferences::methodAndroidHttpConnectionRequest = pEnv->GetMethodID(JNIReferences::classAndroidHttpConnection, "request", "(Ljava/lang/String;Ljava/lang/String;Lgov/census/cspro/smartsync/http/IStreamWrapper;I[Ljava/lang/String;)Lgov/census/cspro/smartsync/http/HttpResponse;")) &&
-        (JNIReferences::methodAndroidHttpConnectionSetListener = pEnv->GetMethodID(JNIReferences::classAndroidHttpConnection, "setListener", "(Lgov/census/cspro/smartsync/SyncListenerWrapper;)V")) &&
-
-        (JNIReferences::classHttpResponse = pEnv->FindClass("gov/census/cspro/smartsync/http/HttpResponse")) &&
-        (JNIReferences::classHttpResponse = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classHttpResponse))) &&
-        (JNIReferences::methodHttpResponseGetHttpStatus = pEnv->GetMethodID(JNIReferences::classHttpResponse, "getHttpStatus", "()I")) &&
-        (JNIReferences::methodHttpResponseGetHeaders = pEnv->GetMethodID(JNIReferences::classHttpResponse, "getHeaders", "()Ljava/util/List;")) &&
-        (JNIReferences::methodHttpResponseGetBody = pEnv->GetMethodID(JNIReferences::classHttpResponse, "getBody", "()Ljava/io/InputStream;")) &&
-        (JNIReferences::methodHttpResponseClose = pEnv->GetMethodID(JNIReferences::classHttpResponse, "close", "()V")) &&
-
-        (JNIReferences::classInputStream = pEnv->FindClass("java/io/InputStream")) &&
-        (JNIReferences::classInputStream = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classInputStream))) &&
-        (JNIReferences::methodInputStreamRead = pEnv->GetMethodID(JNIReferences::classInputStream, "read", "([B)I")) &&
-        (JNIReferences::methodInputStreamClose = pEnv->GetMethodID(JNIReferences::classInputStream, "close", "()V")) &&
-
-        (JNIReferences::classOStreamWrapper = pEnv->FindClass("gov/census/cspro/smartsync/http/OStreamWrapper")) &&
-        (JNIReferences::classOStreamWrapper = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classOStreamWrapper))) &&
-        (JNIReferences::methodOStreamWrapperConstructor = pEnv->GetMethodID(JNIReferences::classOStreamWrapper, "<init>", "(J)V")) &&
-        (JNIReferences::fieldOStreamWrapperNativeOStream = pEnv->GetFieldID(JNIReferences::classOStreamWrapper, "nativeOStream", "J")) &&
-
-        (JNIReferences::classIStreamWrapper = pEnv->FindClass("gov/census/cspro/smartsync/http/IStreamWrapper")) &&
-        (JNIReferences::classIStreamWrapper = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classIStreamWrapper))) &&
-        (JNIReferences::methodIStreamWrapperConstructor = pEnv->GetMethodID(JNIReferences::classIStreamWrapper, "<init>", "(J)V")) &&
-        (JNIReferences::fieldIStreamWrapperNativeIStream = pEnv->GetFieldID(JNIReferences::classIStreamWrapper, "nativeIStream", "J")) &&
-
-        (JNIReferences::classSyncListenerWrapper = pEnv->FindClass("gov/census/cspro/smartsync/SyncListenerWrapper")) &&
-        (JNIReferences::classSyncListenerWrapper = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classSyncListenerWrapper))) &&
-        (JNIReferences::methodSyncListenerWrapperConstructor = pEnv->GetMethodID(JNIReferences::classSyncListenerWrapper, "<init>", "(J)V")) &&
-        (JNIReferences::fieldSyncListenerWrapperNativeListener = pEnv->GetFieldID(JNIReferences::classSyncListenerWrapper, "nativeListener", "J")) &&
-
-        (JNIReferences::classAndroidFtpConnection = pEnv->FindClass("gov/census/cspro/smartsync/ftp/AndroidFtpConnection")) &&
-        (JNIReferences::classAndroidFtpConnection = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classAndroidFtpConnection))) &&
-        (JNIReferences::methodAndroidFtpConnectionConstructor = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "<init>", "()V")) &&
-        (JNIReferences::methodAndroidFtpConnectionConnect = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "connect", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V")) &&
-        (JNIReferences::methodAndroidFtpConnectionDisconnect = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "disconnect", "()V")) &&
-        (JNIReferences::methodAndroidFtpConnectionDownload = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "download", "(Ljava/lang/String;Ljava/lang/String;)V")) &&
-        (JNIReferences::methodAndroidFtpConnectionUpload = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "upload", "(Ljava/lang/String;Ljava/lang/String;)V")) &&
-        (JNIReferences::methodAndroidFtpConnectionUploadStream = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "upload", "(Ljava/io/InputStream;JLjava/lang/String;)V")) &&
-        (JNIReferences::methodAndroidFtpConnectionGetDirectoryListing = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "getDirectoryListing", "(Ljava/lang/String;)[Lgov/census/cspro/util/FileInfo;")) &&
-        (JNIReferences::methodAndroidFtpConnectionSetListener = pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "setListener", "(Lgov/census/cspro/smartsync/SyncListenerWrapper;)V")) &&
-        (JNIReferences::methodAndroidFtpConnectionGetLastModifiedTime= pEnv->GetMethodID(JNIReferences::classAndroidFtpConnection, "getLastModifiedTime", "(Ljava/lang/String;)J")) &&
-
-        (JNIReferences::classFileInfo = pEnv->FindClass("gov/census/cspro/util/FileInfo")) &&
-        (JNIReferences::classFileInfo = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classFileInfo))) &&
-        (JNIReferences::methodFileInfoGetName = pEnv->GetMethodID(JNIReferences::classFileInfo, "getName", "()Ljava/lang/String;")) &&
-        (JNIReferences::methodFileInfoGetIsDirectory = pEnv->GetMethodID(JNIReferences::classFileInfo, "getIsDirectory", "()Z")) &&
-        (JNIReferences::methodFileInfoGetSize = pEnv->GetMethodID(JNIReferences::classFileInfo, "getSize", "()J")) &&
-        (JNIReferences::methodFileInfoGetLastModifiedTimeSeconds = pEnv->GetMethodID(JNIReferences::classFileInfo, "getLastModifiedTimeSeconds", "()J")) &&
 
         ( JNIReferences::classCaseSummary = pEnv->FindClass("gov/census/cspro/data/CaseSummary") ) &&
         ( JNIReferences::classCaseSummary = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classCaseSummary)) ) &&
@@ -911,30 +948,6 @@ jint JNI_OnLoad(JavaVM * aVm, void * aReserved)
         (JNIReferences::classGeoJsonGeometryCollection = pEnv->FindClass("gov/census/cspro/maps/geojson/GeometryCollection")) &&
         (JNIReferences::classGeoJsonGeometryCollection = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classGeoJsonGeometryCollection))) &&
         (JNIReferences::methodGeoJsonGeometryCollectionConstructor = pEnv->GetMethodID(JNIReferences::classGeoJsonGeometryCollection,"<init>","(Ljava/util/List;)V") ) &&
-
-        (JNIReferences::classPffStartModeParameter = pEnv->FindClass("gov/census/cspro/engine/PffStartModeParameter")) &&
-        (JNIReferences::classPffStartModeParameter = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classPffStartModeParameter))) &&
-        (JNIReferences::methodPffStartModeParameterConstructor = pEnv->GetMethodID(JNIReferences::classPffStartModeParameter,"<init>","(ID)V") ) &&
-        (JNIReferences::fieldPffStartModeParameterAction = pEnv->GetFieldID(JNIReferences::classPffStartModeParameter, "action", "I")) &&
-        (JNIReferences::fieldPffStartModeParameterModifyCasePosition = pEnv->GetFieldID(JNIReferences::classPffStartModeParameter, "modifyCasePosition", "D")) &&
-
-        ( JNIReferences::classActionInvokerListener = pEnv->FindClass("gov/census/cspro/engine/ActionInvokerListener") ) &&
-        ( JNIReferences::classActionInvokerListener = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classActionInvokerListener)) ) &&
-        ( JNIReferences::methodActionInvokerListener_onGetDisplayOptions = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onGetDisplayOptions", "(I)Ljava/lang/String;") ) &&
-        ( JNIReferences::methodActionInvokerListener_onSetDisplayOptions = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onSetDisplayOptions", "(Ljava/lang/String;I)Ljava/lang/Boolean;") ) &&
-        ( JNIReferences::methodActionInvokerListener_onSetWebViewOptions = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onSetWebViewOptions", "(Ljava/lang/String;)V") ) &&
-        ( JNIReferences::methodActionInvokerListener_onClose = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onClose", "(Ljava/lang/String;I)Ljava/lang/Boolean;") ) &&
-        ( JNIReferences::methodActionInvokerListener_onEngineProgramControlExecuted = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onEngineProgramControlExecuted", "()Z") ) &&
-        ( JNIReferences::methodActionInvokerListener_onPostWebMessage = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onPostWebMessage", "(Ljava/lang/String;Ljava/lang/String;)V") ) &&
-        ( JNIReferences::methodActionInvokerListener_onConsoleLog = pEnv->GetMethodID(JNIReferences::classActionInvokerListener, "onConsoleLog", "(Ljava/lang/String;)V") ) &&
-
-        ( JNIReferences::classActionInvokerActivityResult = pEnv->FindClass("gov/census/cspro/ActionInvokerActivityResult") ) &&
-        ( JNIReferences::classActionInvokerActivityResult = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classActionInvokerActivityResult)) ) &&
-        ( JNIReferences::methodActionInvokerActivityResultConstructor = pEnv->GetMethodID(JNIReferences::classActionInvokerActivityResult,"<init>","(Ljava/lang/String;Ljava/lang/String;)V") ) &&
-
-        ( JNIReferences::classVirtualFile = pEnv->FindClass("gov/census/cspro/html/VirtualFile") ) &&
-        ( JNIReferences::classVirtualFile = reinterpret_cast<jclass>(pEnv->NewGlobalRef(JNIReferences::classVirtualFile)) ) &&
-        ( JNIReferences::methodVirtualFileConstructor = pEnv->GetMethodID(JNIReferences::classVirtualFile,"<init>","([BLjava/lang/String;)V") ) &&
 
         true ) // simply here so that && can be on the last assignment line
     {
